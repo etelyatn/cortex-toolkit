@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "f09c0880663984147c9025090d54df61c7d7fdd6",
-    "plugin_ref": "f09c0880663984147c9025090d54df61c7d7fdd6",
+    "plugin_commit": "2b950a57a67dc6fe20551595eb3bf248d57b6cc4",
+    "plugin_ref": "2b950a57",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1761,7 +1761,8 @@
       "live_coding_compile": [],
       "wait_ready": [
         "reopen_assets",
-        "timeout"
+        "timeout",
+        "timeout_s"
       ],
       "capture_stats": [
         "filter",
