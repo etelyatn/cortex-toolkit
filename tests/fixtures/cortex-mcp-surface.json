@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "61f3f33d59fcfbd62aa6968de99627bb58f0fcf2",
-    "plugin_ref": "origin/main",
+    "plugin_commit": "948774b80e48b8fd27454c644ea00d5fe00c8f16",
+    "plugin_ref": "948774b80e48b8fd27454c644ea00d5fe00c8f16",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -156,6 +156,7 @@
       "export_migration_analysis",
       "reparent",
       "rename_member",
+      "clear_recovery_block",
       "adopt_native_member",
       "adopt_scs_into_native",
       "swap_scs_component_class",
@@ -1144,6 +1145,10 @@
         "old",
         "persist_embedded",
         "save"
+      ],
+      "clear_recovery_block": [
+        "asset_path",
+        "dry_run"
       ],
       "adopt_native_member": [
         "acknowledged_losses",
