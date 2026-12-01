@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "61f3f33d59fcfbd62aa6968de99627bb58f0fcf2",
-    "plugin_ref": "origin/main",
+    "plugin_commit": "2b950a57a67dc6fe20551595eb3bf248d57b6cc4",
+    "plugin_ref": "2b950a57",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -156,6 +156,7 @@
       "export_migration_analysis",
       "reparent",
       "rename_member",
+      "clear_recovery_block",
       "adopt_native_member",
       "adopt_scs_into_native",
       "swap_scs_component_class",
@@ -168,6 +169,7 @@
     "umg": [
       "add_widget",
       "remove_widget",
+      "replace_widget",
       "reparent",
       "get_tree",
       "get_widget",
@@ -798,6 +800,7 @@
       ],
       "remove_nodes": [
         "asset_path",
+        "cascade_exec_chain",
         "dry_run",
         "graph_name",
         "keep_node_ids",
@@ -1092,7 +1095,8 @@
       ],
       "find_variable_references": [
         "asset_path",
-        "variable"
+        "variable",
+        "variable_name"
       ],
       "export_text_inventory": [
         "asset_path",
@@ -1144,6 +1148,10 @@
         "old",
         "persist_embedded",
         "save"
+      ],
+      "clear_recovery_block": [
+        "asset_path",
+        "dry_run"
       ],
       "adopt_native_member": [
         "acknowledged_losses",
@@ -1227,11 +1235,18 @@
         "name",
         "parent",
         "parent_name",
+        "slot",
         "slot_index",
         "widget_class"
       ],
       "remove_widget": [
         "asset_path",
+        "widget_name"
+      ],
+      "replace_widget": [
+        "asset_path",
+        "keep_variable",
+        "widget_class",
         "widget_name"
       ],
       "reparent": [
@@ -1244,6 +1259,7 @@
         "asset_path",
         "depth",
         "include_property_bindings",
+        "max_depth",
         "max_nodes",
         "names_only"
       ],
@@ -1745,7 +1761,8 @@
       "live_coding_compile": [],
       "wait_ready": [
         "reopen_assets",
-        "timeout"
+        "timeout",
+        "timeout_s"
       ],
       "capture_stats": [
         "filter",
@@ -2064,6 +2081,7 @@
         "deep_scan",
         "limit",
         "max_blueprints",
+        "not_scanned_limit",
         "path_filter",
         "scope",
         "symbol"
