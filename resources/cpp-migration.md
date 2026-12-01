@@ -812,7 +812,9 @@ When removing migrated Blueprint content, always clean consumers before producer
 2. Disconnect migrated event graph nodes — use `graph_cmd` `disconnect` to break the exec
    output pin on each event entry node (the pin name comes from `get_subgraph`, normally `then`),
    then remove the dead chains with `blueprint_cmd` `delete_orphaned_nodes` (event entry nodes
-   are preserved). Never delete nodes one by one with `graph.remove_node`.
+   are preserved). To retire the event entry itself with the chain it exclusively owns, use
+   `graph_cmd` `remove_nodes` with the event's `node_ids` and `cascade_exec_chain: true`
+   (preview, then apply). Never delete nodes one by one with `graph.remove_node`.
 3. Remove migrated functions — verify compile after each
 4. Remove migrated variables — verify compile after each
 5. Remove migrated SCS components — verify compile after each

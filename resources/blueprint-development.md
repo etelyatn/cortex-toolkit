@@ -152,6 +152,8 @@ Read commands (`get_subgraph`, `search_nodes`) accept a `compact` boolean (defau
 
 **Whole-graph/custom-event removal:** use `blueprint_cmd(command="remove_graph")` with preview then apply; pass the preview response's `validation_hash` as the apply request's `expected_validation_hash` (it commits to the live fingerprint; `expected_fingerprint` = `fingerprint_before` is optional and checked when supplied). This route is distinct from `graph.apply_patch`; see the [MCP tool reference](mcp-tool-reference.md#blueprint).
 
+**One EventGraph event with the chain it owns:** `graph_cmd` `remove_nodes` with `node_ids` for the event (from `get_subgraph`) and `cascade_exec_chain: true`, preview then apply. The cascade adds only downstream exec nodes driven exclusively from the removal set; a shared node stays. `remove_graph` does not take event names.
+
 **`graph_cmd` `add_node` node types** (use short name or full `UK2Node_*` name):
 
 | Short Name | Notes |
@@ -902,7 +904,7 @@ clean starting package; it happens only after a verified readback and is never i
   without a `patch`: that route was removed and is refused
 - Calling `graph_cmd` `add_node` or `connect` N times in separate tool calls to reach the same result
   — build one intent and preview/apply it
-- Calling `graph_cmd` `remove_node` N times for bulk deletion — whole function/macro/extra-event/custom-event removal uses `blueprint_cmd(command="remove_graph")`; supported node-island changes still use one reviewed patch
+- Calling `graph_cmd` `remove_node` N times for bulk deletion — whole function/macro/extra-event/custom-event removal uses `blueprint_cmd(command="remove_graph")`; one EventGraph event with its exclusively owned chain uses `graph_cmd` `remove_nodes` with `cascade_exec_chain: true`; supported node-island changes still use one reviewed patch
 - Never substitute `core_cmd(batch_query)` composition, `editor_cmd(run_python)` or raw add/connect calls
   when `graph.apply_patch` is missing or refuses: stop and report the blocker
 
