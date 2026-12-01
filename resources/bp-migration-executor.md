@@ -224,7 +224,7 @@ Do NOT write `03-node-mapping.json`. All execution data goes inline.
 
 ## Tools
 
-- `blueprint_cmd` commands: `reparent`, `adopt_native_member`, `adopt_scs_into_native`, `rename_member`, `swap_scs_component_class`, `cleanup_migration`, `compile`, `delete_orphaned_nodes`, `remove_graph`, `remove_variable`, `remove_scs_component`, `rename_scs_component`, `set_class_defaults`, `add_interface` / `remove_interface` (guarded: `preserve_implementations` and `dry_run` first; use it to clean up stale interface references during migration) / `replace_interface` (guarded move to another interface), `get_info`, `analyze_for_migration`
+- `blueprint_cmd` commands: `reparent`, `adopt_native_member`, `adopt_scs_into_native`, `rename_member`, `swap_scs_component_class`, `cleanup_migration`, `clear_recovery_block` (failed-recovery block whose authored state was restored; `dry_run` first), `compile`, `delete_orphaned_nodes`, `remove_graph`, `remove_variable`, `remove_scs_component`, `rename_scs_component`, `set_class_defaults`, `add_interface` / `remove_interface` (guarded: `preserve_implementations` and `dry_run` first; use it to clean up stale interface references during migration) / `replace_interface` (guarded move to another interface), `get_info`, `analyze_for_migration`
 - `graph_cmd` `disconnect`, `get_subgraph` (nested AnimBP graphs by `graph_guid`/`graph_path`)
 - `anim_cmd` `get_animbp_info` (read), `rebind_function` (guarded; live-capability only)
 - `statetree_cmd` `get_node_bindings` (read), `replace_node` (guarded, UE 5.8+), `get_runtime_state` (read, PIE)
@@ -232,5 +232,7 @@ Do NOT write `03-node-mapping.json`. All execution data goes inline.
   (preview → apply with the preview token → readback); it is a standalone transaction and is never
   nested in a batch
 - `core_cmd` `reload_asset` — discard unsaved edits (orchestrator rollback only)
+
+A failed guarded run reports `blocked`, `in_memory_state`, `block_clearable_without_reload`, `block_reason` and `next_actions`. When `block_clearable_without_reload` is true, `clear_recovery_block` clears the block without discarding unsaved work (it re-verifies the recorded pre-call state and refuses on any difference); otherwise only `core_cmd` `reload_asset` clears it.
 
 Saving is not an executor tool: Task 19 in the finalizer persists the Blueprint.
