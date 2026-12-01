@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "92e465bd172ae7794dc3f846923c1e049531f9fc",
-    "plugin_ref": "92e465bd17",
+    "plugin_commit": "6633f6ae2e2b939b48fa6c4c71fc4723691e7a8b",
+    "plugin_ref": "6633f6ae",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -2080,6 +2080,7 @@
         "deep_scan",
         "limit",
         "max_blueprints",
+        "not_scanned_limit",
         "path_filter",
         "scope",
         "symbol"
