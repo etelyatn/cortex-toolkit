@@ -514,7 +514,7 @@ After the C++ class is created and the Blueprint is reparented, remove redundant
 
 ```
 1. Run analyze_for_migration and inspect scs_collisions
-2. For adoptable collisions, run set_class_defaults with recommended_params (often Name@self)
+2. For adoptable collisions, run set_class_defaults with recommended_params (often Name@self) and "save": true (without it the change stays in memory only)
 3. For blocking collisions, run rename_scs_component with the recommended new_name
 4. Generate C++ class with CreateDefaultSubobject in constructor
 5. Build project

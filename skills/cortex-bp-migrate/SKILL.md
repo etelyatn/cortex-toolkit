@@ -201,11 +201,11 @@ Record `backup_path`, `backup_verified`, `blueprint_hash`, `vcs`, `git_commit_be
 **Persistence points.** Mutations stay in memory (dirty package) until something writes the package, and every write persists the whole package including earlier staged edits:
 
 - `blueprint_cmd` `rename_scs_component` and `remove_scs_component` always write the package (they have no `save` option). `rename_scs_component` also saves each dependent Blueprint it touches (children); its response lists them per dependent.
-- `blueprint_cmd` `cleanup_migration` and `set_class_defaults` write the package unless `save` is `false`. **Always pass `"save": false`** to them during EXECUTE.
+- `blueprint_cmd` `cleanup_migration` writes the package unless `save` is `false`; `set_class_defaults` writes it only with `save: true` (every response reports `saved`). **Always pass `"save": false`** to them during EXECUTE.
 - `blueprint_cmd` `save` (the finalize save task) and `core_cmd` `save_asset` write the package.
 - `blueprint_cmd` `reparent`, `compile`, `remove_variable` and `delete_orphaned_nodes`, and `graph_cmd` `disconnect`, only stage changes.
 
-Set `asset_persisted: true` in the frontmatter **before** issuing any call that can write the package (every call in the first three bullets, including `cleanup_migration` or `set_class_defaults` when `save` is not explicitly `false`), in the same edit that records the task. The flag is conservative bookkeeping: if the call then fails or is interrupted, it stays `true`.
+Set `asset_persisted: true` in the frontmatter **before** issuing any call that can write the package (every call in the first three bullets, including `cleanup_migration` when `save` is not explicitly `false` and `set_class_defaults` with `save: true`), in the same edit that records the task. The flag is conservative bookkeeping: if the call then fails or is interrupted, it stays `true`.
 
 **Dependent write set (complete before the first `rename_scs_component`; never repaired afterwards).** `rename_scs_component` saves every dependent Blueprint it finds, and a package that was saved without a pre-write copy cannot be restored. So the copies must exist first:
 
