@@ -40,7 +40,7 @@ case-insensitive message filter `contains`.
 
 **Single interaction:** Use `qa_cmd(command="interact")` — it handles look-at + key press + timeout in one call. `look_at` aims from the player's camera viewpoint and reports `view_origin`.
 
-**Cursor-driven gameplay:** `inject_mouse` moves are Slate pointer events; code that reads the OS cursor through the scene viewport (`GetMousePosition`, deprojection) does not see them. Use a Cortex Replay recording for cursor-driven gameplay (`resources/replay-workflow.md`).
+**Cursor-driven gameplay:** `inject_mouse` `move` now places the real OS cursor when the screen point is inside the PIE viewport, so Slate/UMG hover persists (`cursor_moved` confirms it). Code that reads the OS cursor through the scene viewport (`GetMousePosition`, deprojection) should use `set_pie_cursor` with viewport pixels from `umg.get_live_widgets` geometry, or a Cortex Replay recording (`resources/replay-workflow.md`).
 
 **Hold mechanics (charge, sprint, aim):**
 ```
