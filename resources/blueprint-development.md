@@ -446,7 +446,7 @@ set_class_defaults(
 - `save` (default: false) -- save the Blueprint package to disk after setting properties; without it the change stays in memory and the package dirty
 - `echo` (default: `"diff"`) -- per-property echo mode: `diff|full|none` (see above)
 
-Every response reports `saved`: the success data, each batch `per_item` entry, and the error `details` of a refusal. A refused request (for example a type mismatch) rolls back every applied value and leaves the package exactly as clean or dirty as it was; it never saves. Pass `compile=false` when making multiple batches of changes, then compile and save once at the end.
+Every response reports `saved`: the success data, each batch `per_item` entry, and the error `details` of a refusal. A refused request (for example a type mismatch) rolls back every applied value and leaves the package exactly as clean or dirty as it was (it stays dirty if a value cannot be restored); it never saves. Pass `compile=false` when making multiple batches of changes, then compile and save once at the end.
 
 ### Optional Parameters and Omission Semantics
 
