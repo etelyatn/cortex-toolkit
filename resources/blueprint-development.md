@@ -401,7 +401,7 @@ set_class_defaults(
         "bCanJump": true
     }
 )
-# Auto-compiles and auto-saves by default
+# Auto-compiles by default; saves only with save=True (the response always reports `saved`)
 # Per-property results carry `changed` in every mode; the value echo depends on `echo` (below)
 ```
 
@@ -443,10 +443,10 @@ set_class_defaults(
 ### Options
 
 - `compile` (default: true) -- auto-compile after setting properties
-- `save` (default: true) -- auto-save Blueprint to disk after setting properties
+- `save` (default: false) -- save the Blueprint package to disk after setting properties; without it the change stays in memory and the package dirty
 - `echo` (default: `"diff"`) -- per-property echo mode: `diff|full|none` (see above)
 
-Set both to `false` when making multiple batches of changes, then manually compile and save at the end.
+Every response reports `saved`: the success data, each batch `per_item` entry, and the error `details` of a refusal. A refused request (for example a type mismatch) rolls back every applied value and leaves the package exactly as clean or dirty as it was (it stays dirty if a value cannot be restored); it never saves. Pass `compile=false` when making multiple batches of changes, then compile and save once at the end.
 
 ### Optional Parameters and Omission Semantics
 

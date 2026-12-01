@@ -259,7 +259,7 @@ blueprint_cmd(command="save", params={"asset_path": "/Game/Blueprints/BP_HelloWo
 ### Configure Class Defaults (CDO)
 ```
 blueprint_cmd(get_class_defaults, blueprint_path)                 ← discover settable property METADATA (paged, no values)
-→ blueprint_cmd(set_class_defaults, blueprint_path, properties)   ← set defaults with auto-compile + auto-save
+→ blueprint_cmd(set_class_defaults, blueprint_path, properties)   ← set defaults (auto-compiles; saves only with save=true)
 ```
 
 **Example: Configure a Character Blueprint**
@@ -280,7 +280,7 @@ blueprint_cmd(command="set_class_defaults", params={
 })
 # Every property result carries `changed`; the value echo depends on `echo`
 # (default "diff": no echo when unchanged, `changes` for a struct root, a previous/new pair for a scalar)
-# Auto-compiles and auto-saves by default
+# Auto-compiles by default; saves only with "save": true (the response always reports `saved`)
 ```
 
 For component object-reference properties, bare component names are accepted when
@@ -805,7 +805,7 @@ Blueprint MCP workflows are validated by the benchmark testing framework in `Plu
 | `test_e2e.py` | Blueprint CRUD lifecycle, variable/function ops, compilation, error cases |
 | `test_mcp_scenarios.py` | Blueprint Lifecycle scenario (create + structure + graph wiring + compile) |
 | `test_blueprint_composites.py` | `blueprint_compose` composite tool end-to-end |
-| `test_class_defaults.py` | CDO get/set with auto-compile and auto-save |
+| `test_class_defaults.py` | CDO get/set with auto-compile; save only with `save: true` |
 
 Run to validate after modifying Blueprint MCP tools or C++ command handlers.
 
