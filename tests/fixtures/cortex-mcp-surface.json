@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "948774b80e48b8fd27454c644ea00d5fe00c8f16",
-    "plugin_ref": "948774b80e48b8fd27454c644ea00d5fe00c8f16",
+    "plugin_commit": "353d762fb78b666eb42440de3c5035b14c0db2a7",
+    "plugin_ref": "353d762fb78b666eb42440de3c5035b14c0db2a7",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -799,6 +799,7 @@
       ],
       "remove_nodes": [
         "asset_path",
+        "cascade_exec_chain",
         "dry_run",
         "graph_name",
         "keep_node_ids",
