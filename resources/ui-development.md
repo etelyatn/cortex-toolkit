@@ -26,7 +26,7 @@ Build game UI using UMG widgets — menus, HUDs, dialogs, popups, and complex in
 
 ## UMG Tools
 
-- **Tree:** `add_widget`, `remove_widget`, `reparent`, `get_tree`, `get_widget`, `list_widget_classes`, `duplicate_widget`, `rename_widget`
+- **Tree:** `add_widget`, `replace_widget`, `remove_widget`, `reparent`, `get_tree`, `get_widget`, `list_widget_classes`, `duplicate_widget`, `rename_widget`
 
 `get_tree` is bounded rather than paged: `depth` (root = level 0) and `max_nodes` cap the traversal,
 `names_only=true` keeps hierarchy/name/child counts but drops class identity, and the response reports
@@ -55,6 +55,14 @@ Use `slot.` prefix with `set_property`/`get_property` for slot-level layout cont
 `slot_properties` and `slot_type` for the selected widget. Note: root widgets have no
 slot — using `slot.` prefix on a root widget returns an error.
 
+`add_widget` also accepts `slot: {"HorizontalAlignment": "Fill", "Padding": {"Left": 4, ...}}` in the
+same call: keys are the parent slot class's editable `UPROPERTY` names, validated before construction,
+and `Fill` is accepted as the `HAlign_Fill`/`VAlign_Fill` shorthand. `remove_widget` returns the removed
+`parent`, `slot_index`, `slot` summary and `slot_properties`; pass `slot_properties` straight back to
+`add_widget.slot`. When swapping a child in an existing screen, use `replace_widget` instead of
+add+remove: it keeps the existing panel slot object (padding, alignment, size rules, anchors, z-order)
+and the old name by default, and refuses a widget with children.
+
 **Designer property bindings:** existing `get_widget` / `get_tree` accept
 `include_property_bindings=true`. Require `property_binding_state.reader_complete=true`
 and retain its whole-asset fingerprint. Widget reads filter targets; tree reads include
@@ -75,7 +83,7 @@ See `resources/umg-patterns.md` for binding payload examples.
 
 **Animations:** `create_animation`, `list_animations`, `remove_animation`, `list_animation_bindings`, `ensure_animation_binding`, `set_animation_property_track`, `remove_animation_binding`
 
-- `list_animation_bindings`: inspects canonical `FWidgetAnimationBinding` records, possessables, tracks, channels, and returns a version-2 content-guard `fingerprint`. Opt into per-track `property_path`, evaluation state and sections/channels with `include_track_content: true`; a detailed read over the response ceiling returns `RESPONSE_TOO_LARGE` with `reader_complete: false`, never a partial page.
+- `list_animation_bindings`: inspects canonical `FWidgetAnimationBinding` records, possessables, tracks, channels, and returns a version-2 content-guard `fingerprint`. Omit `animation_name` for a compact all-animations index (`animation_count`, per-animation binding counts and sorted target `widgets`, `pagination` over the animation list); `include_track_content`/`expected_fingerprint` require a named animation. Opt into per-track `property_path`, evaluation state and sections/channels with `include_track_content: true`; a detailed read over the response ceiling returns `RESPONSE_TOO_LARGE` with `reader_complete: false`, never a partial page.
 - `ensure_animation_binding`: creates or resolves the ordinary Designer-widget binding (`widget_name`; `is_root_widget` stays `false`). Requires the content-guard `expected_fingerprint`; `dry_run` defaults to `true`.
 - `set_animation_property_track`: creates, replaces or clears exactly one `float`, `FLinearColor` or `FSlateColor` property track on an existing binding via `selector` + `property_path` + `track`. Both color properties use `type: "color"` with linear RGBA keys. Sections optionally accept `completion_mode: "RestoreState"` (default) or `"KeepState"`. `track: null` clears one property track and keeps the binding. Same fingerprint guard and `dry_run` default.
 - `remove_animation_binding`: surgically removes a single animation binding by selector (`{widget_name, slot_widget_name, binding_guid, is_root_widget}`) using optimistic locking (`expected_fingerprint`). Preserves shared MovieScene possessables and tracks. Defaults to `dry_run: true` and `save: false`.

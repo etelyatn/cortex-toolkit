@@ -185,10 +185,25 @@ umg_cmd(command="set_property", params={"asset_path": "/Game/UI/WBP_Screen", "wi
 umg_cmd(command="get_tree",       params={"asset_path": "/Game/UI/WBP_Screen"})
 # identify target widgets, then:
 umg_cmd(command="set_property",   params={"asset_path": "/Game/UI/WBP_Screen", "widget_name": "TxtTitle", "property_path": "ColorAndOpacity.R", "value": 1.0})
-umg_cmd(command="add_widget",     params={"asset_path": "/Game/UI/WBP_Screen", "parent_name": "PnlRoot", "widget_class": "Button", "name": "BtnConfirm"})
+umg_cmd(command="add_widget",     params={"asset_path": "/Game/UI/WBP_Screen", "parent_name": "PnlRoot", "widget_class": "Button", "name": "BtnConfirm", "slot": {"HorizontalAlignment": "Fill", "VerticalAlignment": "Fill"}})
 umg_cmd(command="remove_widget",  params={"asset_path": "/Game/UI/WBP_Screen", "widget_name": "BtnOld"})
 umg_cmd(command="get_tree",       params={"asset_path": "/Game/UI/WBP_Screen"})  # verify
 ```
+
+### Replace a Child Without Losing Its Layout
+`add_widget` + `remove_widget` creates a fresh slot with engine defaults. To swap a leaf in place and
+keep its padding, alignment, size rule, canvas anchors/offsets and z-order, use `replace_widget`:
+```python
+# Default: same name and variable flag; existing UPanelSlot survives unchanged.
+umg_cmd(command="replace_widget", params={"asset_path": "/Game/UI/WBP_Screen", "widget_name": "ImgBackground", "widget_class": "Border"})
+
+# Explicit variable flag.
+umg_cmd(command="replace_widget", params={"asset_path": "/Game/UI/WBP_Screen", "widget_name": "ImgBackground", "widget_class": "Border", "keep_variable": True})
+```
+The replacement always inherits the old name; to rename it, call `umg_cmd(rename_widget)` afterwards, which
+rewrites graph variables/events, Designer property bindings and animation bindings. A widget with children
+or named-slot content is refused — remove or reparent them first. To restore a layout elsewhere,
+`remove_widget` returns `slot_properties`, which is exactly what `add_widget.slot` accepts.
 
 ### Bounded Tree Reads (get_tree)
 

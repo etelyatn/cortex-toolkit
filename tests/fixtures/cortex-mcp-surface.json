@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "353d762fb78b666eb42440de3c5035b14c0db2a7",
-    "plugin_ref": "353d762fb78b666eb42440de3c5035b14c0db2a7",
+    "plugin_commit": "f09c0880663984147c9025090d54df61c7d7fdd6",
+    "plugin_ref": "f09c0880663984147c9025090d54df61c7d7fdd6",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -169,6 +169,7 @@
     "umg": [
       "add_widget",
       "remove_widget",
+      "replace_widget",
       "reparent",
       "get_tree",
       "get_widget",
@@ -1094,7 +1095,8 @@
       ],
       "find_variable_references": [
         "asset_path",
-        "variable"
+        "variable",
+        "variable_name"
       ],
       "export_text_inventory": [
         "asset_path",
@@ -1233,11 +1235,18 @@
         "name",
         "parent",
         "parent_name",
+        "slot",
         "slot_index",
         "widget_class"
       ],
       "remove_widget": [
         "asset_path",
+        "widget_name"
+      ],
+      "replace_widget": [
+        "asset_path",
+        "keep_variable",
+        "widget_class",
         "widget_name"
       ],
       "reparent": [
@@ -1250,6 +1259,7 @@
         "asset_path",
         "depth",
         "include_property_bindings",
+        "max_depth",
         "max_nodes",
         "names_only"
       ],
@@ -2070,6 +2080,7 @@
         "deep_scan",
         "limit",
         "max_blueprints",
+        "not_scanned_limit",
         "path_filter",
         "scope",
         "symbol"
