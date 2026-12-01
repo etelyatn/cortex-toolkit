@@ -350,6 +350,7 @@ blueprint_cmd(command="adopt_native_member", params={
 | `adopt_scs_into_native` | `asset_path`, `mappings` (`[{scs_node, native_component}]`) | `copy` (any of `transform`, `properties`, `attach`; default all), `remove_scs` (false; required when the SCS node has the inherited component's name), `dry_run`, `expected_fingerprint`, `compile` (true), `save` (false), `acknowledged_losses` |
 | `swap_scs_component_class` | `asset_path`, `component_name`, `new_class` | `dry_run`, `expected_fingerprint`, `compile` (true), `save` (false), `acknowledged_losses` |
 | `remove_variable` | `asset_path`, `name` | `dry_run`, `expected_fingerprint`, `compile` (false), `save` (false), `remove_referencing_nodes` (false), `acknowledged_losses` |
+| `clear_recovery_block` | `asset_path` | `dry_run` (false; verifies `would_clear`, clears nothing) |
 
 **Reparent recovery and embedded widget templates.** A failed `reparent` restores the Blueprint including its generated-class CDO values (`rollback_cdo_restored`) and lists `reload_packages` (`[{package, file, was_dirty_before}]`) with a `reload_instruction`: other loaded packages the failed run marked dirty. Reload them from disk before saving anything (`was_dirty_before: true` means the reload also discards earlier unsaved edits). The reparent plan reports `type_changing_call_sites` / `type_changing_call_site_count` (nodes that call through a variable or binding whose type becomes a base class under the new parent; `resolves_on_new_type: false` means the compile would break that link) as a non-blocking `warnings` entry. For a Widget Blueprint, `reparent` and `set_class_defaults` report `embedded_instances` (other loaded Widget Blueprints whose embedded templates still hold the old default) and a `reparent` apply reports `dropped_overrides` (instance overrides whose property no longer exists on the class); `resync_embedded: true` copies the new default into exactly the stale templates, never over an intentional override. When any template stays stale (or was captured before the mutation and no longer resolves), the response adds `embedded_stale_owners` (`[{asset_path, widget_names, null_widget_names}]`) and an `embedded_instruction` (also in `warnings`): do not compile, save, or runtime-check those owners until they are resynced or a fresh Editor process discards the in-memory state; a null template cannot be repaired by a resync. `adopt_native_member` also plans `engine_already_adopted` for a same-named native property that is not Blueprint visible once the Blueprint variable no longer exists; while the variable still exists the "not Blueprint visible" refusal remains.
 
@@ -362,6 +363,8 @@ blueprint_cmd(command="adopt_native_member", params={
 **Error codes:** `AMBIGUOUS_CLASS` (short class name matches several classes; the refusal lists the candidates, pass the full path), `INVALID_PARENT_CLASS` (family change), `NAME_COLLISION` (blocking collision; for `reparent` with SCS collisions use `compile: false` then `adopt_scs_into_native`), `POTENTIAL_DATA_LOSS`, `MEMBER_REFERENCED` (get/set nodes would be destroyed; use `adopt_native_member` or `remove_referencing_nodes: true`), `MISSING_PROPERTY_REDIRECT`, `READBACK_MISMATCH` (the Blueprint was restored), `STALE_PRECONDITION`, `INVALID_FIELD`, `INVALID_OPERATION`.
 
 **Outcome fields (every guarded command):** `apply_status` (`dry_run` / `applied` / `failed`), `compile_status` (`skipped` when no compile ran), `readback_status` (`matched` / `mismatched` / `skipped`), `rollback_status` (`not_needed` / `restored` / `unverified`; `unverified` also sets `blocked` and stops further mutation), `save_status` (`skipped` / `saved` / `failed`), `error_count`, `warning_count`, `diagnostics`, `fingerprint_before`, `fingerprint_after`. Treat only `readback_status: matched` as success; `reparent` reports `reparented: true` only after readback.
+
+A `blocked` result also carries `in_memory_state` (`pre_call_state_restored`, `content_restored_compiled_state_unverified`, `in_memory_state_unverified`), `block_clearable_without_reload`, `block_reason` and `next_actions`. When the recorded failed checks are only `generated_state`/`recovery_compile`, `blueprint_cmd(command="clear_recovery_block", params={"asset_path": ...})` re-verifies the pre-call snapshot, migration fingerprint and graph authoring hash and clears the block without a reload (`dry_run` first reports `would_clear`); it refuses `STALE_PRECONDITION` when the asset was edited and `INVALID_OPERATION` when a content or operation-owned check failed. Only `core_cmd` `reload_asset` clears those content-failed blocks.
 
 ### cleanup_migration
 
@@ -514,7 +517,7 @@ After the C++ class is created and the Blueprint is reparented, remove redundant
 
 ```
 1. Run analyze_for_migration and inspect scs_collisions
-2. For adoptable collisions, run set_class_defaults with recommended_params (often Name@self)
+2. For adoptable collisions, run set_class_defaults with recommended_params (often Name@self) and "save": true (without it the change stays in memory only)
 3. For blocking collisions, run rename_scs_component with the recommended new_name
 4. Generate C++ class with CreateDefaultSubobject in constructor
 5. Build project
@@ -809,7 +812,9 @@ When removing migrated Blueprint content, always clean consumers before producer
 2. Disconnect migrated event graph nodes — use `graph_cmd` `disconnect` to break the exec
    output pin on each event entry node (the pin name comes from `get_subgraph`, normally `then`),
    then remove the dead chains with `blueprint_cmd` `delete_orphaned_nodes` (event entry nodes
-   are preserved). Never delete nodes one by one with `graph.remove_node`.
+   are preserved). To retire the event entry itself with the chain it exclusively owns, use
+   `graph_cmd` `remove_nodes` with the event's `node_ids` and `cascade_exec_chain: true`
+   (preview, then apply). Never delete nodes one by one with `graph.remove_node`.
 3. Remove migrated functions — verify compile after each
 4. Remove migrated variables — verify compile after each
 5. Remove migrated SCS components — verify compile after each
