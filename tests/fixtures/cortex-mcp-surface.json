@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "2b950a57a67dc6fe20551595eb3bf248d57b6cc4",
-    "plugin_ref": "2b950a57",
+    "plugin_commit": "29814d6908d1fbe9b4858492229eb09e9f6b4dde",
+    "plugin_ref": "29814d6908",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -873,6 +873,7 @@
         "graph_name",
         "horizontal_spacing",
         "mode",
+        "node_ids",
         "subgraph_path",
         "vertical_spacing"
       ],
@@ -885,6 +886,7 @@
         "dry_run",
         "expected_fingerprint",
         "expected_validation_hash",
+        "layout",
         "migration",
         "nodes",
         "patch_id",

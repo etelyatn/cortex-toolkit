@@ -122,8 +122,14 @@ storage mode and an unresolvable class/object path all fail preflight.
 
 1. Inspect the exact asset and the exact graph or implementation target.
 2. Build the intent from live canonical selectors and tags: `client_id` (1–32 ASCII letters, digits,
-   `_` or `-`; `entry` is reserved), `node_class`, `params`, tagged `defaults` and optional
-   `position`; `connections` and `disconnect` endpoints whose `from`/`to` carry exactly one identity (`client_id`, `node_guid`,
+   `_` or `-`; `entry` is reserved), `node_class`, `params`, tagged `defaults`, and an optional
+   `position` or `placement {relative_to, side, gap?, offset?}`. `placement.relative_to` accepts a
+   `client_id` of this patch (including a later one), an existing node id/GUID, or the reserved
+   `entry`/`result`/`parent_call` locator; placements resolve in dependency order and a cycle is
+   refused. A node with neither is auto-placed from its planned links (exec insertion between its
+   neighbours, pure source left of its consumer, otherwise beside its single neighbour) and
+   collision-checked; explicit `position` stays exact. `layout: {make_room: true}` opts in to
+   shifting the established downstream exec closure when an insertion does not fit. `connections` and `disconnect` endpoints whose `from`/`to` carry exactly one identity (`client_id`, `node_guid`,
    `entry: true` for the implementation entry, `result: true` for the single function result node, or `parent_call: true` for the single parent-call node a BlueprintCallable override gets) plus `pin`.
 3. Obtain the fingerprint and send the intent with `dry_run=true`, `compile=true`, `save=false`.
 4. Keep `patch_id`, the returned `node_mappings`, `validation_hash` and the previewed intent
