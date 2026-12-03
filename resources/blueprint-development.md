@@ -916,7 +916,8 @@ clean starting package; it happens only after a verified readback and is never i
 - Auto-layout runs automatically as the final batch step — no manual call needed
 
 **Editing existing graphs (adding/removing nodes or connections):**
-- A guarded patch does not reformat the graph and a no-op changes nothing at all, so layout stays a separate, optional command: offer `graph_cmd(command="auto_layout")` (or `mode: "full"`) once after a successful apply if the user wants readability. Never fold layout into the patch.
+- A guarded patch places its created nodes: explicit `position` is exact, `placement` goes beside an anchor, and a node with neither is auto-placed from its links and collision-checked. `layout: {make_room: true}` opts in to moving established downstream nodes; the result lists `node_positions` and `layout.shifted_nodes`.
+- A guarded patch still does not reformat the whole graph and a no-op changes nothing at all. Offer `graph_cmd(command="auto_layout")` (or `mode: "full"`) once after a successful apply only when the user wants a full reformat; for only the patch's nodes use `mode: "incremental", node_ids: [...]` so a legitimate node at `(0,0)` is preserved. Never fold a full layout into the patch.
 - After completing **structural** edits with the raw `graph_cmd` route (`add_node`, `remove_node`, `connect`, `disconnect`), ask the user ONCE:
   "The graph has been updated. Would you like me to reformat the node layout for better readability?"
 - If yes: call `graph_cmd(command="auto_layout", params={"mode": "full"})`
