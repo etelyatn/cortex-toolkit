@@ -1,7 +1,7 @@
 {
   "provenance": {
     "plugin_commit": "50b6f32bca293b2adf57864327a13fec78b9e584",
-    "plugin_ref": "fix/287-large-read-contract",
+    "plugin_ref": "50b6f32bca293b2adf57864327a13fec78b9e584",
     "plugin_dirty": false
   },
   "exposed_tools": [
