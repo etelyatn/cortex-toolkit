@@ -214,6 +214,10 @@ or named-slot content is refused — remove or reparent them first. To restore a
 - `names_only` — keep hierarchy/name/child counts, drop class identity (`class`, `is_user_widget`,
   `widget_blueprint`).
 - `include_property_bindings` — unchanged; appends the asset-wide `property_binding_state`.
+- `out_path` — write the complete tree document to a file and return only `asset_path`, `out_path`,
+  `total_widgets`, `returned_widgets`, `tree_complete` and `bytes`. This is the route when the tree does
+  not fit the inline response; the file carries the same document the inline read would return
+  (fingerprint included).
 
 The response reports exact asset-wide `total_widgets` (never reduced by the budget),
 `returned_widgets`, `tree_complete` (`!(depth cut || node cut)`) and `reasons` (one entry per cut
@@ -227,15 +231,19 @@ children as absent. A branch stopped by either budget keeps its real `child_coun
 umg_cmd(command="get_tree", params={"asset_path": "/Game/UI/WBP_Inventory", "depth": 3, "names_only": True})
 # Exact total widget count without a full tree
 umg_cmd(command="get_tree", params={"asset_path": "/Game/UI/WBP_Inventory", "depth": 0, "max_nodes": 1})
+# Complete tree to a file when the inline response would be too large
+umg_cmd(command="get_tree", params={"asset_path": "/Game/UI/WBP_Inventory",
+                                    "out_path": "Saved/Cortex/Inventory.tree.json"})
 ```
 
-There is no pagination: re-request with a smaller `depth`/`max_nodes` or `names_only=true`. When
-`include_property_bindings=true` and the combined payload exceeds the response ceiling the command
-returns a refusal envelope (`_error="RESPONSE_TOO_LARGE"`, `reader_complete=false`, `asset_path`,
-`total_widgets`, `returned_widgets`, `max_response_chars`) with no `root` — narrow the request instead
-of retrying.
+There is no pagination: pass `out_path` for the complete tree, or re-request with a smaller
+`depth`/`max_nodes` or `names_only=true`. When `out_path` is absent and the combined payload (including
+`include_property_bindings=true`) exceeds the response ceiling, the command returns a refusal envelope
+(`_error="RESPONSE_TOO_LARGE"`, `reader_complete=false`, `asset_path`, `total_widgets`,
+`returned_widgets`, `max_response_chars`, and a `hint` naming `out_path`) with no `root` — narrow the
+request or write it to a file instead of retrying unchanged.
 
-Non-`names_only` nodes also carry `is_variable` and, when the widget has a slot, a `slot` summary (`type` plus layout values, same shape as `get_widget`). This makes nodes larger, so fewer fit one response — prefer `names_only=true` with `depth`/`max_nodes` on big screens and `get_widget` for detail.
+Non-`names_only` nodes also carry `is_variable` and, when the widget has a slot, a `slot` summary (`type` plus layout values, same shape as `get_widget`). This makes nodes larger, so fewer fit one response — use `out_path` for the complete tree, or prefer `names_only=true` with `depth`/`max_nodes` on big screens and `get_widget` for detail.
 
 ### Widget Migration Workflow (BindWidget, Rename, Values, Text, CommonUI)
 

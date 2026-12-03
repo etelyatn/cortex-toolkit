@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "26386bfa60a39d3b76d2905a509fce8962e21b7f",
-    "plugin_ref": "26386bfa60",
+    "plugin_commit": "50b6f32bca293b2adf57864327a13fec78b9e584",
+    "plugin_ref": "50b6f32bca293b2adf57864327a13fec78b9e584",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1263,7 +1263,8 @@
         "include_property_bindings",
         "max_depth",
         "max_nodes",
-        "names_only"
+        "names_only",
+        "out_path"
       ],
       "get_widget": [
         "asset_path",
