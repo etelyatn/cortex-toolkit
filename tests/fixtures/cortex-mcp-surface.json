@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "53886c29e31407d5cf1cc01302dc7d2f40f5c61f",
-    "plugin_ref": "53886c29e3",
+    "plugin_commit": "65f6f0a83000de86f8d41f6341957dd38d7ce72a",
+    "plugin_ref": "65f6f0a830",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1691,6 +1691,7 @@
       ],
       "inject_input_action": [
         "action_name",
+        "allow_editor_shortcut",
         "delivery",
         "duration_ms",
         "value"
