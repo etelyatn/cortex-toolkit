@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "50b6f32bca293b2adf57864327a13fec78b9e584",
-    "plugin_ref": "50b6f32bca293b2adf57864327a13fec78b9e584",
+    "plugin_commit": "53886c29e31407d5cf1cc01302dc7d2f40f5c61f",
+    "plugin_ref": "53886c29e3",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -430,7 +430,8 @@
     "core": {
       "get_operation_schema": [
         "command",
-        "domain"
+        "domain",
+        "operations"
       ],
       "save_asset": [
         "asset_path",
@@ -1676,6 +1677,7 @@
       ],
       "inject_key": [
         "action",
+        "allow_editor_shortcut",
         "duration_ms",
         "key"
       ],
@@ -1683,11 +1685,14 @@
         "action",
         "button",
         "delta",
+        "target",
         "x",
         "y"
       ],
       "inject_input_action": [
         "action_name",
+        "delivery",
+        "duration_ms",
         "value"
       ],
       "inject_input_continuous": [
