@@ -42,6 +42,8 @@ case-insensitive message filter `contains`.
 
 **Cursor-driven gameplay:** `inject_mouse` `move` now places the real OS cursor when the screen point is inside the PIE viewport, so Slate/UMG hover persists (`cursor_moved` confirms it). Code that reads the OS cursor through the scene viewport (`GetMousePosition`, deprojection) should use `set_pie_cursor` with viewport pixels from `umg.get_live_widgets` geometry, or a Cortex Replay recording (`resources/replay-workflow.md`).
 
+**World-space `UWidgetComponent` UI:** Use `qa_cmd(command="interact_widget", params={"actor": ..., "action": "click", "widget_name": ...})` (or local `"x"`/`"y"` and `"component"` when an actor has multiple `WidgetComponent`s) for actions `click`, `press`, `release`, `hover`, and `scroll` (`scroll_delta`), with `"button"` (`left`/`right`/`middle`).
+
 **Hold mechanics (charge, sprint, aim):**
 ```
 editor_cmd(command="inject_input_sequence", params={
