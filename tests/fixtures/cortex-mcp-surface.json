@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "b5becafb00ea392b0ad2e2351627a0d48471eb11",
-    "plugin_ref": "b5becafb00",
+    "plugin_commit": "959325ea9da28bea0bd86d197752038b94aba79c",
+    "plugin_ref": "959325ea9d",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -432,6 +432,7 @@
       "get_operation_schema": [
         "command",
         "domain",
+        "operation",
         "operations"
       ],
       "save_asset": [
@@ -909,6 +910,7 @@
       ],
       "list": [
         "exclude_types",
+        "name_filter",
         "path",
         "type"
       ],
@@ -1693,6 +1695,8 @@
         "action",
         "button",
         "delta",
+        "hold_ms",
+        "space",
         "target",
         "x",
         "y"
@@ -1722,7 +1726,9 @@
         "output_path",
         "panel"
       ],
-      "get_viewport_info": [],
+      "get_viewport_info": [
+        "target"
+      ],
       "set_viewport_camera": [
         "allow_during_pie",
         "location",

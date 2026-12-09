@@ -1007,37 +1007,56 @@ no save command; use a mutation's `save=true` option, or `core.save_asset` where
 ## Editor (`editor_cmd`)
 
 - **PIE lifecycle:** `start_pie` (only `mode`: `selected_viewport`, the default, plays inside the active level viewport; `new_window` opens a floating PIE window; any other value is `INVALID_FIELD` naming both and changes no PIE state; there is no map override or player-spawn parameter), `stop_pie`, `get_pie_state`, `pause_pie`, `resume_pie`, `restart_pie` (same `mode`)
-- **Viewport:** `get_viewport_info`, `capture_screenshot`, `set_viewport_camera`, `focus_actor`, `set_viewport_mode`
+- **Viewport:** `get_viewport_info` (`target`: `auto` default — the PIE viewport while PIE plays, else the editor —, `editor`, or `pie`; the reply names `source` and `pie_active`, and PIE adds the viewport's pixel resolution, its `viewport_origin` in screen space and the player camera), `capture_screenshot`, `set_viewport_camera`, `focus_actor`, `set_viewport_mode`
 - **Editor UI capture:** `capture_editor_panel(asset_path?, panel?, output_path?)` renders an Editor panel to PNG (asset editor, Details panel, graph, or a whole window)
 - **Utilities:** `get_editor_state`, `get_recent_logs`, `execute_console_command`, `set_time_dilation`, `get_world_info`, `capture_stats`
 - **Blueprint editor:** `focus_node(asset_path, node_id, graph_name?, graph_guid?)` opens the Blueprint editor on a node; `graph_guid` (from `graph.list_graphs`, nested graphs included) selects the graph when several share a name.
 - **Turnaround** (deferred; the router widens its receive window; the native server honours a per-command deferred timeout instead of its 30 s default): `live_coding_compile` (no params; patches only when Live Coding is already running, never starts it; blocks the editor until the patch is built, so transport timeouts must cover the compile — native bound 1800 s, router window 1830 s; new reflected types need a full build), `wait_ready` (`reopen_assets` array — a map path is refused and reported under `failed`; `timeout` (or its alias `timeout_s`, exactly one) seconds >0 and <=3600, default 120, the transport waits it plus a grace; conditions are Asset Registry loaded and no asset compilation pending — Blueprint compiles are synchronous and not observable; returns `ready`, `waited_seconds`, `opened`, `failed`, or `TIMEOUT`)
 - **Input injection** (requires active PIE): `inject_key`, `inject_mouse`, `inject_input_action`, `inject_input_continuous`, `inject_input_sequence`, `set_pie_cursor`
 
-`inject_mouse` takes required `action: "click" | "move" | "scroll"`, optional numeric screen-space
+`inject_mouse` takes required `action: "click" | "move" | "scroll"`, optional numeric
 `x`/`y` (current cursor by default), optional `button: "left" | "right" | "middle"` (default left
-for click), and numeric `delta` required for scroll. It has no duration parameter or object-valued
-delta. A handled Slate dispatch does not prove the intended UI control received a click. `move`
-places the real OS cursor and the viewport's cached cursor position at the screen point when it is
-inside the PIE viewport, then dispatches the Slate move, so Slate/UMG hover survives the engine's
-real-cursor re-sample; the reply adds `cursor_moved`, and it is `false` (Slate-only move) outside the
-viewport, without a platform cursor or PIE player viewport, or under hidden-cursor capture. `click`
-and `scroll` stay Slate-only. For cursor-driven gameplay and `GetMousePosition`/deprojection use
+for click), and numeric `delta` required for scroll. It has no object-valued delta. A handled Slate
+dispatch does not prove the intended UI control received a click.
+
+`space` (`"screen"` default, or `"viewport"`) selects what `x`/`y` mean. `viewport` takes PIE
+viewport pixels — the pixels a PIE `capture_screenshot` returns — and maps them through the viewport
+geometry (DPI included); the reply echoes `viewport_x`/`viewport_y` and reports the resolved screen
+point as `x`/`y`. A pixel outside the viewport is `INVALID_FIELD`. This is the way to click a point
+found in a screenshot: no title-bar offset or window-origin arithmetic.
+
+`click` is a real press/release sequence: `target=auto` moves to the point first (Slate-only), and
+the release lands on a later tick after `hold_ms` (0–2000 ms, default 50; click only). That is what a
+list/tile/table row needs, because it captures the mouse on the press and runs selection and its
+item-click delegate on the release. The reply is therefore **deferred until the release** and carries
+`press_handled` and `release_handled` separately (`dispatched` is gone); a deferred click cannot run
+inside `core.batch_query`, and a mouse `click` step inside `inject_input_sequence` answers after the
+press while its release still lands on the next tick. A session that ends between the press and the
+release answers `OperationCancelled`. `move` places the real OS cursor and the viewport's cached
+cursor position at the screen point when it is inside the PIE viewport, then dispatches the Slate
+move, so Slate/UMG hover survives the engine's real-cursor re-sample; the reply adds `cursor_moved`,
+and it is `false` (Slate-only move) outside the viewport, without a platform cursor or PIE player
+viewport, or under hidden-cursor capture. `move` and `scroll` report `handled`. `click` and `scroll`
+never move the OS cursor. For cursor-driven gameplay and `GetMousePosition`/deprojection use
 `set_pie_cursor(x, y)` with PIE viewport pixels: it moves the real OS cursor, the reply carries the
 read-back `player_mouse_position`, positions outside the viewport are `INVALID_FIELD`, hidden-cursor
 mouse capture is `INVALID_OPERATION`, and the cursor is restored after PIE when untouched.
+
 `inject_mouse` also takes `target: "auto" | "pie_window"` (default `auto`). `pie_window` hit-tests only
 the PIE window's own Slate hierarchy and routes the pointer move/down/up/wheel event there, so a click
 reaches the PIE viewport/UMG even when another window covers the point; it does not move the OS cursor,
 but a click can focus/capture the PIE viewport as a real click does. A point outside the PIE viewport, a
 hidden/non-input PIE window, or a mouse capture held outside PIE is `INVALID_OPERATION`; the cursor is
-restored after each event. `dispatched` reports whether a widget handled the event: a located move over
-a passive widget can return `false` while still delivering hover, and success does not imply handling.
+restored after each event. `handled`/`press_handled`/`release_handled` report whether a widget handled
+the event: a located move over a passive widget can return `false` while still delivering hover, and
+success does not imply handling.
 
 `inject_key` refuses a key whose **active primary or secondary** `FPlayWorldCommands` chord (matched
 against the modifiers currently held down) would execute an editor PIE command (Escape stops PIE, F8
 ejects/possesses, F10 steps, and the pause/abort/step chords) with `INVALID_OPERATION`; pass
-`allow_editor_shortcut: true` to dispatch it deliberately. `action: "release"` is never refused. The
+`allow_editor_shortcut: true` to dispatch it deliberately. `action: "release"` is never refused. Its
+reply reports `press_handled` (press, tap) or `release_handled` (release) — whether Slate handled the
+event; a tap release lands later and is not reported. The
 default Escape binding is machine-specific: if StopPlaySession is rebound (for example to Shift+Escape),
 plain Escape is not refused.
 
@@ -1047,7 +1066,7 @@ currently mapped to the action (the same `QueryKeysMappedToAction` query CommonU
 of them (preferring a keyboard key over gamepad/mouse); use `inject_key` when a specific key is required.
 A CommonUI button bound through `TriggeringEnhancedInputAction` reacts in this mode; plain action injection
 reaches Enhanced Input delegates but not CommonUI's key routing. The reply carries `delivery`, the chosen
-`key`, all `mapped_keys`, and `dispatched`; an action with no mapped key is `INVALID_OPERATION`. If that
+`key`, all `mapped_keys`, and `press_handled`; an action with no mapped key is `INVALID_OPERATION`. If that
 chosen key is an active PlayWorld shortcut, the call is refused unless `allow_editor_shortcut: true`.
 The CommonUI path reuses the same key query in tests but no `UCommonButtonBase` fixture was exercised; verify
 the game response through QA state/assertions.

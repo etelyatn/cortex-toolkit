@@ -64,7 +64,7 @@ editor_cmd(command="inject_input_sequence", params={
 ```
 
 **Input failure signatures:**
-- `dispatched: true` but no game state change → input reached Slate but was not bound / no game mode active
+- `press_handled: true` / `handled: true` but no game state change → input reached Slate but was not bound / no game mode active
 - `PIE_NOT_ACTIVE` error → PIE stopped or was never started
 - `INVALID_FIELD` error → bad key name or action string (fix the scenario)
 - `qa_cmd(command="wait_for")` timeout after input → mechanic not responding; file as MAJOR
