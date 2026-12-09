@@ -1029,7 +1029,8 @@ mouse capture is `INVALID_OPERATION`, and the cursor is restored after PIE when 
 `inject_mouse` also takes `target: "auto" | "pie_window"` (default `auto`). `pie_window` hit-tests only
 the PIE window's own Slate hierarchy and routes the pointer move/down/up/wheel event there, so a click
 reaches the PIE viewport/UMG even when another window covers the point; it does not move the OS cursor
-or change OS focus. A point outside the PIE viewport is `INVALID_OPERATION`; the reply echoes `target`.
+or change OS focus. A point outside the PIE viewport, or a mouse capture held outside PIE, is
+`INVALID_OPERATION`; the cursor is restored after each event; the reply echoes `target`.
 
 `inject_key` refuses a key whose active or default `FPlayWorldCommands` chord would execute an editor PIE
 command (Escape stops PIE, F8 ejects/possesses, F10 steps, and the pause/abort/step chords) with
