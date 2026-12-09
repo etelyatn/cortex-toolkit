@@ -27,11 +27,9 @@ Analyze Blueprint graphs to trace execution flow, identify logic errors, and dia
      - `graph_cmd(command="search_nodes", params={"asset_path": ..., "node_class": "UK2Node_Event"})` - event entry points
      - `graph_cmd(command="search_nodes", params={"asset_path": ..., "function_name": "SetVisibility"})` - visibility changes
      - `graph_cmd(command="search_nodes", params={"asset_path": ..., "node_class": "UK2Node_IfThenElse"})` - branches
-   - Then trace from each result using `graph_cmd(command="get_subgraph")`:
-     1. Read the `then` pin's `connections[0].node_id`
-     2. Call `get_subgraph` with that node_id in `node_ids`
-     3. Repeat until the exec chain ends or hits a branch (follow both `True` and `False` paths)
-     4. Use `entry.get("connections", [])` defensively; the field is absent (not empty) when disconnected
+   - Then read each result's whole routine in one call: `graph_cmd(command="get_subgraph", params={"asset_path": ..., "node_ids": [<entry id>], "expand": "all", "include_edges": True})` returns the entry, its downstream exec chain (both branch paths) and the pure getters/casts feeding it; `expand: "exec"` skips the getters, `expand_depth` limits the hops
+     - Each node carries `included_by` (`selected`/`exec`/`data`), `via_node` and `depth`; `expand_truncated: true` means `expand_depth` cut the routine
+     - Use `entry.get("connections", [])` defensively; the field is absent (not empty) when disconnected
    - Re-run `get_subgraph` after any compile operation, because node IDs are invalidated
 6. **Check variables** — use the Blueprint structure tools to verify variable types and defaults
 7. **Identify the issue** — common problems:
