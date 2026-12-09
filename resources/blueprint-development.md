@@ -151,9 +151,11 @@ impact_analysis(
 
 Read commands (`get_subgraph`, `search_nodes`) accept a `compact` boolean (default `true`). See "Compact vs Verbose Graph Reads" above. `search_nodes` with no filter returns every node of the selected graph (`graph_name`), paged through `limit`/`cursor`; `blueprint_cmd` `graph_metrics` reports the live logic budget (`asset_paths` measures several Blueprints in one call; `totals` carries the expanded unit `functional_nodes = direct_functional_nodes + macro_expansion_nodes` with `macro_instances`, plus the authored unit `all_nodes` and the `entry_nodes`/`result_nodes`/`unreachable_nodes`/`disabled_nodes` buckets). `blueprint_cmd` `find_variable_references` lists the get/set nodes of one variable with the live entries that reach them and their consumers; `blueprint_cmd` `search` also matches variable get/set nodes by variable name (`variable_get`/`variable_set`). When `graph_metrics` reports `max_getter_fanout` above 1, `graph_cmd` `split_getter` gives each consumer of a pure getter its own get node. `add_node` accepts `placement: {relative_to, side, gap?}` as an alternative to `position`; `remove_nodes` previews `override_events` (callers of an override event) before you remove it.
 
-**Whole-graph/custom-event removal:** use `blueprint_cmd(command="remove_graph")` with preview then apply; pass the preview response's `validation_hash` as the apply request's `expected_validation_hash` (it commits to the live fingerprint; `expected_fingerprint` = `fingerprint_before` is optional and checked when supplied). This route is distinct from `graph.apply_patch`; see the [MCP tool reference](mcp-tool-reference.md#blueprint).
+**Whole-graph/event removal:** use `blueprint_cmd(command="remove_graph")` with preview then apply; pass the preview response's `validation_hash` as the apply request's `expected_validation_hash` (it commits to the live fingerprint; `expected_fingerprint` = `fingerprint_before` is optional and checked when supplied). It addresses function, macro and extra event graphs, custom events, and overridden parent events by member name. This route is distinct from `graph.apply_patch`; see the [MCP tool reference](mcp-tool-reference.md#blueprint).
 
-**One EventGraph event with the chain it owns:** `graph_cmd` `remove_nodes` with `node_ids` for the event (from `get_subgraph`) and `cascade_exec_chain: true`, preview then apply. The cascade adds only downstream exec nodes driven exclusively from the removal set; a shared node stays. `remove_graph` does not take event names.
+**One EventGraph event with the chain it owns:** `graph_cmd` `remove_nodes` with `node_ids` for the event (from `get_subgraph`) and `cascade_exec_chain: true`, preview then apply. The cascade adds only downstream exec nodes driven exclusively from the removal set; a shared node stays. `remove_graph` also takes an overridden event's member name directly.
+
+**Clearing a function body:** `graph_cmd` `remove_nodes` with `keep_node_ids` naming the function's entry and result nodes removes every other node in one transaction, including macro instances and pure nodes shared with nodes outside the body.
 
 **`graph_cmd` `add_node` node types** (use short name or full `UK2Node_*` name):
 
@@ -905,7 +907,7 @@ clean starting package; it happens only after a verified readback and is never i
   without a `patch`: that route was removed and is refused
 - Calling `graph_cmd` `add_node` or `connect` N times in separate tool calls to reach the same result
   — build one intent and preview/apply it
-- Calling `graph_cmd` `remove_node` N times for bulk deletion — whole function/macro/extra-event/custom-event removal uses `blueprint_cmd(command="remove_graph")`; one EventGraph event with its exclusively owned chain uses `graph_cmd` `remove_nodes` with `cascade_exec_chain: true`; supported node-island changes still use one reviewed patch
+- Calling `graph_cmd` `remove_node` N times for bulk deletion — whole function/macro/extra-event/custom-event/overridden-event removal uses `blueprint_cmd(command="remove_graph")`; one EventGraph event with its exclusively owned chain uses `graph_cmd` `remove_nodes` with `cascade_exec_chain: true`; a function body clear uses `keep_node_ids` with the entry and result; supported node-island changes still use one reviewed patch
 - Never substitute `core_cmd(batch_query)` composition, `editor_cmd(run_python)` or raw add/connect calls
   when `graph.apply_patch` is missing or refuses: stop and report the blocker
 
