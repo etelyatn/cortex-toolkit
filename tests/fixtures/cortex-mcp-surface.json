@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "b5becafb00ea392b0ad2e2351627a0d48471eb11",
-    "plugin_ref": "b5becafb00",
+    "plugin_commit": "2c3d6398370c68ba68e93e0410a26a72e384281d",
+    "plugin_ref": "2c3d639837",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -432,6 +432,7 @@
       "get_operation_schema": [
         "command",
         "domain",
+        "operation",
         "operations"
       ],
       "save_asset": [
@@ -909,6 +910,7 @@
       ],
       "list": [
         "exclude_types",
+        "name_filter",
         "path",
         "type"
       ],
