@@ -304,6 +304,8 @@ Keep widget label references and localized format templates in editable Widget B
 
 Hand-over of Blueprint state to a native parent is done by guarded commands, not by deleting variables. **Never use `cleanup_migration` or `remove_variable` to move a variable into C++**: removing the variable destroys every get/set node that names it. `adopt_native_member` retargets those nodes to the native property, carries the default, placed-instance values and child CDOs, and reads the result back fail-closed.
 
+**Record the Blueprint default before the native build.** When a native parent gains a property with the same name and type, the next Blueprint load/compile conforms the variable away, and the Blueprint's saved default is not carried over (the native default is observed). A later `adopt_native_member` reports `engine_already_adopted` and cannot recover the old value. Capture it first with `export_snapshot` or `get_class_defaults`, then pass it as `mappings[].default`; otherwise acknowledge `default_unverified:<variable>` to keep the native value.
+
 All of the commands below are routed through `blueprint_cmd`, are strict (unknown params are refused), take `dry_run`, an optional `expected_fingerprint` (copy it from a `dry_run`; a stale one refuses `STALE_PRECONDITION`) and an explicit `compile` / `save`. Run every one with `dry_run: true` first and read `required_acknowledgment`, `collisions`, `referencing_nodes` and `save_game_findings` before applying.
 
 **Workflow (variables):**

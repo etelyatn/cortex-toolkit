@@ -126,7 +126,9 @@ storage mode and an unresolvable class/object path all fail preflight.
    `position` or `placement {relative_to, side, gap?, offset?}`. `placement.relative_to` accepts a
    `client_id` of this patch (including a later one), an existing node id/GUID, or the reserved
    `entry`/`result`/`parent_call` locator; placements resolve in dependency order and a cycle is
-   refused. A node with neither is auto-placed from its planned links (exec insertion between its
+   refused. For a `graph_ref` target with exactly one live function entry or result node, `entry`
+   and `result` also resolve without a prior graph read; implementation targets keep the planned
+   `entry`/`result`/`parent_call` locators, and an ambiguous graph still needs GUIDs. A node with neither is auto-placed from its planned links (exec insertion between its
    neighbours, pure source left of its consumer, otherwise beside its single neighbour) and
    collision-checked; explicit `position` stays exact. `layout: {make_room: true}` opts in to
    shifting the established downstream exec closure when an insertion does not fit. `connections` and `disconnect` endpoints whose `from`/`to` carry exactly one identity (`client_id`, `node_guid`,
