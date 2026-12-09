@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "571055f4896769f02866457dfac8fefbc11dac22",
-    "plugin_ref": "571055f489",
+    "plugin_commit": "2eba32a943888e0635810bffb997f115de8d5743",
+    "plugin_ref": "2eba32a943888e0635810bffb997f115de8d5743",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1979,6 +1979,7 @@
         "template"
       ],
       "open_level": [
+        "asset_path",
         "force",
         "path",
         "save_current"
