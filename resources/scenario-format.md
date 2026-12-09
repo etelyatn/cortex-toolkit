@@ -47,4 +47,8 @@ Use `editor.inject_key` or `editor.inject_input_sequence` when `qa.interact` is 
 - Include explicit timeouts for deferred commands.
 - Prefer short, atomic steps for easier triage.
 - After any `editor.inject_*` step, always follow with `qa.wait_for` or `qa.observe_state` to verify the game reacted — direct input tools only confirm Slate dispatch.
+- A refused step ends the sequence; later steps do not run. PlayWorld shortcuts are checked before any step
+  runs, so an earlier `press` cannot leave a key held. Set `allow_editor_shortcut` on that key step to dispatch
+  a deliberate editor shortcut. Key steps also accept `duration_ms`; mouse steps accept `target`, and action
+  steps accept `delivery`/`duration_ms`/`allow_editor_shortcut`.
 - Do not run two `editor.inject_input_sequence` commands concurrently (single callback slot limitation).

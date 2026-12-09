@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "7d7b11570649c7454c04c764d2d5ca61f1378a38",
-    "plugin_ref": "7d7b11570649c7454c04c764d2d5ca61f1378a38",
+    "plugin_commit": "b5becafb00ea392b0ad2e2351627a0d48471eb11",
+    "plugin_ref": "b5becafb00",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -339,7 +339,8 @@
       "set_actor_property",
       "set_random_seed",
       "assert_state",
-      "broadcast_delegate"
+      "broadcast_delegate",
+      "interact_widget"
     ],
     "reflect": [
       "class_hierarchy",
@@ -430,7 +431,8 @@
     "core": {
       "get_operation_schema": [
         "command",
-        "domain"
+        "domain",
+        "operations"
       ],
       "save_asset": [
         "asset_path",
@@ -1442,6 +1444,8 @@
       "get_live_widgets": [
         "include_properties",
         "max_instances",
+        "transition_timeout",
+        "wait_for_transitions",
         "widget_class",
         "widgets"
       ],
@@ -1449,6 +1453,8 @@
         "include_properties",
         "label",
         "max_instances",
+        "transition_timeout",
+        "wait_for_transitions",
         "widget_class",
         "widgets"
       ],
@@ -1679,6 +1685,7 @@
       ],
       "inject_key": [
         "action",
+        "allow_editor_shortcut",
         "duration_ms",
         "key"
       ],
@@ -1686,11 +1693,15 @@
         "action",
         "button",
         "delta",
+        "target",
         "x",
         "y"
       ],
       "inject_input_action": [
         "action_name",
+        "allow_editor_shortcut",
+        "delivery",
+        "duration_ms",
         "value"
       ],
       "inject_input_continuous": [
@@ -2054,6 +2065,16 @@
         "args",
         "component",
         "delegate"
+      ],
+      "interact_widget": [
+        "action",
+        "actor",
+        "button",
+        "component",
+        "scroll_delta",
+        "widget_name",
+        "x",
+        "y"
       ]
     },
     "reflect": {
