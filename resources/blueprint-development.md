@@ -99,6 +99,7 @@ When analyzing a Blueprint's graphs, call all graph reads in parallel — not se
 1. Call `graph_cmd(list_graphs)` once to get graph names and top-level graph `kind` metadata
 2. Call `graph_cmd(get_subgraph)` or `graph_cmd(find_event_handler)` for **all relevant graphs in parallel** in a single message
 3. Call `graph_cmd(trace_exec)` or `graph_cmd(find_function_calls)` for target execution paths **in parallel** across graphs
+4. To read one routine (an event or function entry with its calls, feeding getters and result nodes, the unit `graph_metrics` counts), call `graph_cmd(get_subgraph)` with the entry in `node_ids` and `expand: "all"` instead of dumping the whole graph
 
 Never query graphs one-by-one in sequential tool calls.
 

@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "f96616ec6bf69246114abe6b4a1b8260b46100f5",
-    "plugin_ref": "f96616ec6b",
+    "plugin_commit": "2352882acd261274d2abeeaf1d9a4236aad30c31",
+    "plugin_ref": "2352882a",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -339,7 +339,8 @@
       "set_actor_property",
       "set_random_seed",
       "assert_state",
-      "broadcast_delegate"
+      "broadcast_delegate",
+      "interact_widget"
     ],
     "reflect": [
       "class_hierarchy",
@@ -1443,6 +1444,8 @@
       "get_live_widgets": [
         "include_properties",
         "max_instances",
+        "transition_timeout",
+        "wait_for_transitions",
         "widget_class",
         "widgets"
       ],
@@ -1450,6 +1453,8 @@
         "include_properties",
         "label",
         "max_instances",
+        "transition_timeout",
+        "wait_for_transitions",
         "widget_class",
         "widgets"
       ],
@@ -2060,6 +2065,16 @@
         "args",
         "component",
         "delegate"
+      ],
+      "interact_widget": [
+        "action",
+        "actor",
+        "button",
+        "component",
+        "scroll_delta",
+        "widget_name",
+        "x",
+        "y"
       ]
     },
     "reflect": {
