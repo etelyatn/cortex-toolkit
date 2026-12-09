@@ -69,7 +69,7 @@ editor_cmd(command="inject_input_sequence", params={
 - `INVALID_FIELD` error → bad key name or action string (fix the scenario)
 - `qa_cmd(command="wait_for")` timeout after input → mechanic not responding; file as MAJOR
 
-**Known limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm Slate dispatch, not game receipt. Always verify effects with `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` after injecting input.
+**Known limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm Slate dispatch, not game receipt. Always verify effects with `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` after injecting input. A sequence step that is refused ends the sequence with that step's error (PlayWorld shortcuts are checked before any step runs); `allow_editor_shortcut` on the step overrides. Steps may also carry `target` for mouse and `delivery`/`duration_ms` for action steps.
 
 **Typed/sustained Enhanced Input:**
 ```python
@@ -86,7 +86,8 @@ editor_cmd(command="inject_input_continuous", params={
 Use the actual loaded action path and its value type; axis meanings come from the
 project's binding, not Cortex. `action_name` takes an object path, a package path
 (`/Game/Input/IA_Move`, loaded if needed) or a loaded action's name. `inject_input_action`
-lasts one frame. Continuous start/update/stop return immediately; a positive start-only
+with `delivery: "inject"` lasts one frame; `delivery: "mapped_keys"` presses one mapped key for
+`duration_ms` (default 100). Continuous start/update/stop return immediately; a positive start-only
 `duration_ms` also replies at once with `injecting: true`, holds the action for the duration
 and then stops it, so you can observe the held state in between (must fit the native float delay).
 Input values must be actual JSON numbers, not numeric strings; Axis1D must fit float.

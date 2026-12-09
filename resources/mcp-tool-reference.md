@@ -175,7 +175,7 @@ Do not conflate them:
 - `get_data_catalog` — unified project data overview (cached 10 min)
 - `refresh_cache` — clear all cached MCP responses
 - `schema_status` — check if `.cortex/schema/` exists, per-domain freshness and version (no editor required)
-- `get_operation_schema` — live editor construction contract for one command (`domain`, `command`) or a batch (`operations: [{domain, command}, ...]`, max 200; per-entry `error{code,message,details}`); a single lookup returns `source`, `editor_instance_id`, `plugin_build_id`, `router`, `domain`, `command`, and `params`. A capabilities cache never proves a command is executable.
+- `get_operation_schema` — live editor construction contract for one command (`domain`, `command`) or a batch (`operations: [{domain, command}, ...]`, max 200; per-entry `error{code,message,details}`). `operations` is mutually exclusive with `domain`/`command` (`INVALID_FIELD`), and a malformed entry refuses the whole call (`INVALID_FIELD`) instead of returning a per-entry error. `source`, `editor_instance_id` and `plugin_build_id` are top-level; the batch reply adds `count` and `operations[]`, and every error entry repeats `domain`/`command`. A single lookup returns `source`, `editor_instance_id`, `plugin_build_id`, `router`, `domain`, `command`, and `params`. A capabilities cache never proves a command is executable.
 - `batch_query` — the MCP-facing batch: run multiple commands in one round-trip with `$ref` resolution (see `resources/batch-pipeline-guide.md`); the router forwards it to the editor's native `batch` command, which `core_cmd` does not expose under that name. Requires exactly one non-empty `commands` or `steps` array and accepts `stop_on_error`, `rollback_on_error`, and `verify_rollback`. The latter two publish graph-rollback metadata only; actual rollback behavior depends on the editor implementation.
 - `switch_editor` — select target editor by PID or index when multiple editors are running
 - `shutdown` — graceful editor shutdown. `force` (strict boolean, default `false`): with unsaved packages and no `force` the command is refused with `UNSAVED_CHANGES` (`details.dirty_packages` = `[{package, file}]`, `details.count`) and arms nothing, so the editor keeps running and a repeat is refused the same way; `force: true` discards the dirty flags, exits and reports `discarded_count`/`discarded_packages`.
@@ -447,7 +447,7 @@ A user-defined struct (UDS) or enum (UDE) is replaced by a native `USTRUCT`/`UEN
 - **Text inventory and migration verification:** `export_text_inventory`, `export_snapshot`, `compare_snapshots`, `compile_all`
 - **Project-wide analysis export:** `export_migration_analysis`
 
-`export_snapshot(asset_path, out_path, sections?)` writes a deterministic migration snapshot to a file and returns only `asset_path`, `out_path`, `format_version` and `counts` (`variables[].default` is read from the CDO; `components` records this Blueprint's own overrides of inherited components; own SCS nodes carry `attached_to_inherited`); `compare_snapshots(before, after, report_path?)` diffs two snapshot files into `added`/`removed`/`changed`/`moved` per section (a CDO property whose declaring class changed with an equal value is `moved`, decided on the value alone with a `type_change` marker and float/double compared at float precision; an empty compared set and duplicate record keys are refused) and limits the inline report to 40000 characters (`RESPONSE_TOO_LARGE` — pass `report_path`). `compile_all(out_path, path_prefix | paths, types?)` compiles a folder or an explicit list through the single-asset compile (assets blocked after a failed recovery are skipped with a reason; one garbage collection at the end; synchronous, router window 1800 s), writes the per-asset report and returns `out_path`, `totals` and `first_failures`. All file paths must resolve under the project `Saved`, `Content` or `Config`. FText values in class defaults, `cdo_delta` and snapshots carry the localization identity: literals report `namespace` (empty is valid) and `key`, string-table texts keep `string_table.{table_id,key}`, and `compare_snapshots`/`TextDescriptorsEqual` compare identities case-sensitively, so a case-only key change is a reported change and a complete identity no longer marks the record `incomplete`. A plain literal pin write (a caller that supplied no identity) accepts an engine-assigned namespace/key on readback.
+`export_snapshot(asset_path, out_path, sections?)` writes a deterministic migration snapshot to a file and returns only `asset_path`, `out_path`, `format_version` and `counts` (`variables[].default` is read from the CDO; `components` records this Blueprint's own overrides of inherited components; own SCS nodes carry `attached_to_inherited`); `compare_snapshots(before, after, report_path?)` diffs two snapshot files into `added`/`removed`/`changed`/`moved` per section (a CDO property whose declaring class changed with an equal value is `moved`, decided on the value alone with a `type_change` marker and float/double compared at float precision; an empty compared set and duplicate record keys are refused) and limits the inline report to 40000 characters (`RESPONSE_TOO_LARGE` — pass `report_path`). `compile_all(out_path, path_prefix | paths, types?)` compiles a folder or an explicit list through the single-asset compile (assets blocked after a failed recovery are skipped with a reason; one garbage collection at the end; synchronous, router window 1800 s), writes the per-asset report and returns `out_path`, `totals` and `first_failures`. All file paths must resolve under the project `Saved`, `Content` or `Config`. FText values in class defaults, `cdo_delta` and snapshots carry the localization identity: literals report `namespace` (empty is valid) and `key`, string-table texts keep `string_table.{table_id,key}`, and `compare_snapshots`/`TextDescriptorsEqual` compare identities and the display `value` case-sensitively, so a case-only key change is a reported change and a complete identity no longer marks the record `incomplete`. A plain literal pin write (a caller that supplied no identity) accepts an engine-assigned namespace/key on readback; a readback literal without identity still carries `PARTIAL_TEXT_METADATA`. On write, `namespace` and `key` must be supplied together (strings; namespace may be empty, key must be non-empty).
 
 `graph_metrics` (read-only; exactly one of `asset_path` or `asset_paths`, optional `thresholds` `{max_nodes_per_entry: 10, max_nodes_per_blueprint: 30}`) measures only logic that can run. Scope: every ubergraph and function graph plus every interface-implementation graph, limited to K2-schema graphs (Widget Blueprint graphs included). AnimGraphs and state-machine graphs are skipped, producing no entries and no `unreachable` rows; macro graphs are never measured alone, only through their instances. An **entry** is a node with an exec output and no exec input (events, custom/bound/input events, Enhanced Input and debug-key nodes, function entries). A function entry is always live; other entries are live only when an exec output is linked. A **functional node** is reachable from a live entry by exec flow plus the backward data closure (for a function entry also seeded from its `FunctionResult` nodes), excluding the entry, `FunctionResult`, comments and reroutes; macro instances and collapsed nodes count as the functional nodes of their inner graph (a recursive instance contributes nothing; a body node reached by two instances counts twice; an unresolved instance with no inner graph counts as one functional node). Each entry and `totals` also carry `direct_functional_nodes` (functional nodes counted in the entry's own graph), `macro_instances` (expanded macro/collapsed instances, recursive ones and instances inside another asset's macro graph included) and `macro_expansion_nodes` (functional nodes counted inside their bodies), with `functional_nodes = direct_functional_nodes + macro_expansion_nodes`. `all_nodes` is the authored unit; it equals `direct_functional_nodes + entry_nodes + result_nodes + unreachable_nodes + disabled_nodes + macro_instances` only when every counted instance is an authored node of the Blueprint's own measured graphs and there are no collapsed bodies or local macro graphs. A Blueprint's own macro/collapsed body nodes are counted once in `all_nodes` and per reached instance in `macro_expansion_nodes`; an instance inside another asset's macro graph is not in `all_nodes` at all. Unreachable/disabled findings cover the Blueprint's own graphs and its own macro/collapsed bodies, never a foreign macro graph's nodes. The response has `has_tick` (true only for a live Tick), `totals` (`functional_nodes`, `direct_functional_nodes`, `macro_instances`, `macro_expansion_nodes`, `entry_nodes` (enabled entry nodes), `result_nodes` (reached function result nodes), `all_nodes` (the unique authored nodes of the Blueprint's own graphs, collapsed bodies and tunnels included, comments and reroute knots excluded; each counted once), `unreachable_nodes`, `disabled_nodes`, `ghost_entries`, `entries`), `entries` (`graph`, `name`, `kind`, `node_id`, `live`, `functional_nodes`, `direct_functional_nodes`, `macro_instances`, `macro_expansion_nodes`, `conditionals`, `variable_gets`, `max_getter_fanout`), `unreachable` (per graph, up to 50 node ids), `ghost_entries`, `thresholds`, and `violations` (`scope` entry or blueprint, with `limit`). Non-live entries report `functional_nodes: 0`. `asset_paths` (array, exclusive with `asset_path`) measures several Blueprints in one call: `{assets: [per-asset payload identical to the single-asset response | {asset_path, error: {code, message}}], count}` in request order. An entry whose `max_getter_fanout` is above 1 has a getter feeding several consumers; split it with `graph_cmd` `split_getter`. An oversized response is refused; use `analyze_for_migration` with `sections: ["complexity_metrics"]` for a bounded summary. When the requested path is an `ObjectRedirector`, the payload keeps the requested `asset_path` and adds `resolved_from_redirector` with the destination object path (single and each `asset_paths` row).
 
@@ -1028,20 +1028,29 @@ read-back `player_mouse_position`, positions outside the viewport are `INVALID_F
 mouse capture is `INVALID_OPERATION`, and the cursor is restored after PIE when untouched.
 `inject_mouse` also takes `target: "auto" | "pie_window"` (default `auto`). `pie_window` hit-tests only
 the PIE window's own Slate hierarchy and routes the pointer move/down/up/wheel event there, so a click
-reaches the PIE viewport/UMG even when another window covers the point; it does not move the OS cursor
-or change OS focus. A point outside the PIE viewport, or a mouse capture held outside PIE, is
-`INVALID_OPERATION`; the cursor is restored after each event; the reply echoes `target`.
+reaches the PIE viewport/UMG even when another window covers the point; it does not move the OS cursor,
+but a click can focus/capture the PIE viewport as a real click does. A point outside the PIE viewport, a
+hidden/non-input PIE window, or a mouse capture held outside PIE is `INVALID_OPERATION`; the cursor is
+restored after each event. `dispatched` reports whether a widget handled the event: a located move over
+a passive widget can return `false` while still delivering hover, and success does not imply handling.
 
-`inject_key` refuses a key whose active or default `FPlayWorldCommands` chord would execute an editor PIE
-command (Escape stops PIE, F8 ejects/possesses, F10 steps, and the pause/abort/step chords) with
-`INVALID_OPERATION`; pass `allow_editor_shortcut: true` to dispatch it deliberately.
+`inject_key` refuses a key whose **active primary or secondary** `FPlayWorldCommands` chord (matched
+against the modifiers currently held down) would execute an editor PIE command (Escape stops PIE, F8
+ejects/possesses, F10 steps, and the pause/abort/step chords) with `INVALID_OPERATION`; pass
+`allow_editor_shortcut: true` to dispatch it deliberately. `action: "release"` is never refused. The
+default Escape binding is machine-specific: if StopPlaySession is rebound (for example to Shift+Escape),
+plain Escape is not refused.
 
 `inject_input_action` takes optional `delivery: "inject" | "mapped_keys"` (default `inject`, one frame of
 Enhanced Input value) and, for `mapped_keys`, `duration_ms` (default 100). `mapped_keys` queries the keys
-currently mapped to the action (the same `QueryKeysMappedToAction` query CommonUI uses) and taps them, so
-a CommonUI button bound through `TriggeringEnhancedInputAction` reacts; plain action injection reaches
-Enhanced Input delegates but not CommonUI's key routing. The reply carries `delivery`, `mapped_keys` and
-`dispatched`; an action with no mapped key is `INVALID_OPERATION`.
+currently mapped to the action (the same `QueryKeysMappedToAction` query CommonUI uses) and presses **one**
+of them (preferring a keyboard key over gamepad/mouse); use `inject_key` when a specific key is required.
+A CommonUI button bound through `TriggeringEnhancedInputAction` reacts in this mode; plain action injection
+reaches Enhanced Input delegates but not CommonUI's key routing. The reply carries `delivery`, the chosen
+`key`, all `mapped_keys`, and `dispatched`; an action with no mapped key is `INVALID_OPERATION`. If that
+chosen key is an active PlayWorld shortcut, the call is refused unless `allow_editor_shortcut: true`.
+The CommonUI path reuses the same key query in tests but no `UCommonButtonBase` fixture was exercised; verify
+the game response through QA state/assertions.
 
 `capture_stats(frames?, filter?, max_depth?, min_ms?, timeout_seconds?)` is deferred: it averages the
 engine's hierarchical cycle stats over `frames` (1–600, default 60) and returns `frame_count`,
@@ -1263,10 +1272,14 @@ and tags every reference with `kind`: `member` for a property/call/message refer
 `type` for a cast/spawn/component class-context reference.
 
 `reflect.class_hierarchy` merges on-disk Blueprint descendants from the Asset Registry as `loaded:false` nodes
-with the same `name`/`type`/`class_path` identity as resident nodes; `SKEL_`/`REINST_` classes are filtered.
-The response reports `includes_unloaded_blueprints` (`false` with `unloaded_blueprints_note` while the registry
-scans) and applies `depth`/`max_results` to the merged tree. Registry-only Blueprints are not promoted through
-engine branches pruned by `include_engine=false`.
+with the same `name`/`type`/`class_path`/`asset_path` identity as resident nodes; `SKEL_`/`REINST_` classes are
+filtered. Registry-only nodes are attached under their nearest emitted ancestor when `include_engine=false`
+prunes the engine intermediary, so a project Blueprint under `ACharacter` still appears under `AActor`; any
+record that cannot be placed is counted in `unplaced_unloaded_blueprints` with an `unloaded_blueprints_note`,
+and depth-omitted descendants set `truncated`. `includes_unloaded_blueprints` is false with a note while the
+registry scans, or when `include_blueprint=false`. `loaded` appears only on Blueprint nodes. Counts include
+unloaded nodes; `depth`/`max_results` apply to the merged tree. `class_path` is present on every node.
+
 ---
 
 ## Convention

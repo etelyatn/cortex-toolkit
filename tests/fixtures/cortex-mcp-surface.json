@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "c2b35e9d9c6a5edfab2300ae02845d5ed0c8d621",
-    "plugin_ref": "c2b35e9d9c",
+    "plugin_commit": "f96616ec6bf69246114abe6b4a1b8260b46100f5",
+    "plugin_ref": "f96616ec6b",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -720,6 +720,7 @@
         "graph_name",
         "graph_path",
         "node_class",
+        "query",
         "subgraph_path"
       ],
       "trace_exec": [
@@ -745,6 +746,8 @@
       "get_subgraph": [
         "asset_path",
         "compact",
+        "expand",
+        "expand_depth",
         "graph_guid",
         "graph_name",
         "graph_path",
