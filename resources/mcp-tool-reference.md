@@ -1026,12 +1026,14 @@ point as `x`/`y`. A pixel outside the viewport is `INVALID_FIELD`. This is the w
 found in a screenshot: no title-bar offset or window-origin arithmetic.
 
 `click` is a real press/release sequence: `target=auto` moves to the point first (Slate-only), and
-the release lands on a later tick after `hold_ms` (0–2000 ms, default 50; click only). That is what a
+the release lands on a later tick after `hold_ms` (0–2000 ms, default 50; click only; 0 means the next tick). That is what a
 list/tile/table row needs, because it captures the mouse on the press and runs selection and its
 item-click delegate on the release. The reply is therefore **deferred until the release** and carries
-`press_handled` and `release_handled` separately (`dispatched` is gone); a deferred click cannot run
-inside `core.batch_query`, and a mouse `click` step inside `inject_input_sequence` answers after the
-press while its release still lands on the next tick. A session that ends between the press and the
+`press_handled` and `release_handled` separately (`dispatched` is gone); a click without a
+deferred reply (a `batch_query` step runs that way) is refused with `INVALID_OPERATION` before the press,
+and a mouse `click` step inside `inject_input_sequence` answers after the press while its release still lands
+on the next tick. A click cancelled between press and release answers `OperationCancelled` and sends no
+release, so the pressed widget may hold the capture until the next click or PIE end. A session that ends between the press and the
 release answers `OperationCancelled`. `move` places the real OS cursor and the viewport's cached
 cursor position at the screen point when it is inside the PIE viewport, then dispatches the Slate
 move, so Slate/UMG hover survives the engine's real-cursor re-sample; the reply adds `cursor_moved`,
