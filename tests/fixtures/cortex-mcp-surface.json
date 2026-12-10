@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "2eba32a943888e0635810bffb997f115de8d5743",
-    "plugin_ref": "2eba32a943888e0635810bffb997f115de8d5743",
+    "plugin_commit": "60f29f001d18f9ca61468e3bd062230744d67283",
+    "plugin_ref": "60f29f001d18f9ca61468e3bd062230744d67283",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1695,6 +1695,8 @@
         "action",
         "button",
         "delta",
+        "hold_ms",
+        "space",
         "target",
         "x",
         "y"
@@ -1724,7 +1726,9 @@
         "output_path",
         "panel"
       ],
-      "get_viewport_info": [],
+      "get_viewport_info": [
+        "target"
+      ],
       "set_viewport_camera": [
         "allow_during_pie",
         "location",
