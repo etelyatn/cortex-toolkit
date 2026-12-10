@@ -100,6 +100,7 @@ When analyzing a Blueprint's graphs, call all graph reads in parallel — not se
 2. Call `graph_cmd(get_subgraph)` or `graph_cmd(find_event_handler)` for **all relevant graphs in parallel** in a single message
 3. Call `graph_cmd(trace_exec)` or `graph_cmd(find_function_calls)` for target execution paths **in parallel** across graphs
 4. To read one routine (an event or function entry with its calls, feeding getters and result nodes, the unit `graph_metrics` counts), call `graph_cmd(get_subgraph)` with the entry in `node_ids` and `expand: "all"` instead of dumping the whole graph
+5. When even a mid-size graph would exceed the inline response budget, pass `detail: "summary"` (node identity/metadata plus the edge list, no pin arrays) or `out_path` instead of retrying the same full read
 
 Never query graphs one-by-one in sequential tool calls.
 
@@ -434,6 +435,10 @@ accept component names discovered from the Blueprint. When a component name is a
 the command returns `AMBIGUOUS_COMPONENT_REFERENCE` with candidates such as `OpenSeq@self`
 or `OpenSeq@ParentClass`; pass the qualified candidate to select the intended component.
 
+`"None"` — the Editor's own text-export form for a null reference — clears an object or class
+reference exactly like an empty string or JSON `null`, for hard, soft and instanced references. Values
+copied from a text export can therefore be passed unchanged.
+
 ```python
 set_class_defaults(
     blueprint_path="/Game/Blueprints/BP_Player",
@@ -495,9 +500,11 @@ blueprint_cmd(command="add_interface", params={
 ```
 
 **`interface_path` accepts:**
-- Blueprint interface asset paths: `/Game/Interfaces/BPI_Interactable`
+- Blueprint interface asset paths, in any of these forms: package path (`/Game/Interfaces/BPI_Interactable`), Blueprint object path (`/Game/Interfaces/BPI_Interactable.BPI_Interactable`), or generated class path (`/Game/Interfaces/BPI_Interactable.BPI_Interactable_C`)
 - C++ interface short names: `BlendableInterface`, `ActorTickableInterface`
 - I-prefixed names: `IBlendableInterface` (auto-strips the `I` prefix)
+
+A path whose object name does not exist refuses with `CLASS_NOT_FOUND`, and a resolved Blueprint that is not an interface refuses with `INVALID_OPERATION`; neither falls back to another asset in the package.
 
 **Stub functions:** When an interface defines methods, adding it auto-generates stub function graphs. The `stub_functions` array lists their names so you can wire them up.
 
