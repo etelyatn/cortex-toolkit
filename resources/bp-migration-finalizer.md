@@ -60,7 +60,7 @@ Reparenting changes the class layout, so Blueprints that depend on `BP_Name` can
 
 1. Call `blueprint_cmd(command="recompile_dependents", params={"asset_path": "/Game/.../BP_Name"})`
 2. Verify every dependent reports `status: success`. A dependent that fails is reported to the orchestrator with its `errors`; do not edit it.
-3. `recompile_dependents` recompiles but does not save, so every recompiled dependent is now dirty in the editor and a later Save All would write them silently. Report the list of dirty dependents to the orchestrator. The orchestrator asks the user once: save them explicitly (`blueprint_cmd(command="save", ...)` per dependent) or leave them unsaved, stating that a later Save All will include them.
+3. `recompile_dependents` recompiles but does not save, so every recompiled dependent is now dirty in the editor and a later Save All would write them silently. Read `dirty_packages` in the response (package names that became dirty during this run; packages already dirty are excluded) instead of guessing from `results`. Report the list to the orchestrator. The orchestrator asks the user once: save them explicitly (`blueprint_cmd(command="save", ...)` per dependent) or leave them unsaved, stating that a later Save All will include them.
 4. There is no redirector cleanup: nothing was renamed, so no redirector was created by this migration. Do not call `fixup_redirectors`.
 
 **Backup verification (before returning):** confirm the snapshot is saved on disk with `core_cmd(command="asset_fingerprint", params={"paths": ["<backup_path>"]})` — a non-empty `package_saved_hash` and `is_dirty: false`. `get_info` alone is not enough: it also succeeds for an unsaved in-memory asset.

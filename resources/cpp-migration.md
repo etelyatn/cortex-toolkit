@@ -354,6 +354,8 @@ blueprint_cmd(command="adopt_native_member", params={
 | `remove_variable` | `asset_path`, `name` | `dry_run`, `expected_fingerprint`, `compile` (false), `save` (false), `remove_referencing_nodes` (false), `acknowledged_losses` |
 | `clear_recovery_block` | `asset_path` | `dry_run` (false; verifies `would_clear`, clears nothing) |
 
+**Dirty packages after adoption.** An `adopt_native_member` apply publishes `dirty_packages`: package names that became dirty during the run, excluding packages already dirty. The compile and placed-actor reinstancing can dirty map and instance packages even when every carried value was unchanged (`cdo_delta` empty). Treat the list as the complete set to save or discard deliberately; never assume only the Blueprint package changed.
+
 **Reparent recovery and embedded widget templates.** A failed `reparent` restores the Blueprint including its generated-class CDO values (`rollback_cdo_restored`) and lists `reload_packages` (`[{package, file, was_dirty_before}]`) with a `reload_instruction`: other loaded packages the failed run marked dirty. Reload them from disk before saving anything (`was_dirty_before: true` means the reload also discards earlier unsaved edits). The reparent plan reports `type_changing_call_sites` / `type_changing_call_site_count` (nodes that call through a variable or binding whose type becomes a base class under the new parent; `resolves_on_new_type: false` means the compile would break that link) as a non-blocking `warnings` entry. For a Widget Blueprint, `reparent` and `set_class_defaults` report `embedded_instances` (other loaded Widget Blueprints whose embedded templates still hold the old default) and a `reparent` apply reports `dropped_overrides` (instance overrides whose property no longer exists on the class); `resync_embedded: true` copies the new default into exactly the stale templates, never over an intentional override. When any template stays stale (or was captured before the mutation and no longer resolves), the response adds `embedded_stale_owners` (`[{asset_path, widget_names, null_widget_names}]`) and an `embedded_instruction` (also in `warnings`): do not compile, save, or runtime-check those owners until they are resynced or a fresh Editor process discards the in-memory state; a null template cannot be repaired by a resync. `adopt_native_member` also plans `engine_already_adopted` for a same-named native property that is not Blueprint visible once the Blueprint variable no longer exists; while the variable still exists the "not Blueprint visible" refusal remains.
 
 **Acknowledgement rules.** `POTENTIAL_DATA_LOSS` returns `required_acknowledgment`; apply only with the exact same set. `reparent` takes `variable:<n>`, `scs:<n>` and `save_game:<n>` in `acknowledged_collisions`; every other command takes its keys in `acknowledged_losses`. A `SaveGame` variable that is removed or moved is a finding unless the native property keeps the exact name and exact type and carries `SaveGame` itself: acknowledge `save_game:<variable>` only after confirming existing save files do not matter.
@@ -608,7 +610,8 @@ blueprint_cmd(command="recompile_dependents", params={
 #     {"blueprint": "/Game/Blueprints/BP_EnemyBoss", "status": "success", "errors": []},
 #     {"blueprint": "/Game/Blueprints/BP_EnemyMinion", "status": "success", "errors": []},
 #     ...
-#   ]
+#   ],
+#   "dirty_packages": ["/Game/Blueprints/BP_EnemyBoss", "/Game/Blueprints/BP_EnemyMinion"]
 # }
 ```
 
@@ -622,7 +625,7 @@ blueprint_cmd(command="recompile_dependents", params={
 
 **Error cases:** `BlueprintNotFound` if `asset_path` does not exist.
 
-**Side effect:** the command recompiles dependents but does not save them, so each recompiled dependent is left dirty in the editor. Report them and either save each explicitly (`blueprint_cmd` `save`) with the user's agreement or state that a later Save All will include them.
+**Side effect:** the command recompiles dependents but does not save them, so each recompiled dependent is left dirty in the editor. `dirty_packages` lists the packages that became dirty during this run (packages already dirty are excluded; the failure details carry the same field). Report them and either save each explicitly (`blueprint_cmd` `save`) with the user's agreement or state that a later Save All will include them.
 
 ### rename (archiving the backup only)
 
