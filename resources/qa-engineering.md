@@ -42,7 +42,7 @@ For each scenario step:
 | Multi-key combo or timed sequence | `editor_cmd(command="inject_input_sequence", params={...})` |
 | Wait for a condition after input | `qa_cmd(command="wait_for")` |
 
-**Limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm that the Slate event was dispatched — they cannot verify the game reacted. Always follow direct input with a `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` to check the effect.
+**Limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm that Slate handled the event (`press_handled` / `release_handled` / `handled`) — they cannot verify the game reacted. Always follow direct input with a `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` to check the effect.
 
 ## Session Recording and Replay (Moved to CortexReplay)
 
