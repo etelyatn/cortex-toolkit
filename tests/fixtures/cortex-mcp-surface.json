@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "60f29f001d18f9ca61468e3bd062230744d67283",
-    "plugin_ref": "60f29f001d18f9ca61468e3bd062230744d67283",
+    "plugin_commit": "babe2711674d9870463cea0d95fb253930f1b0ba",
+    "plugin_ref": "babe2711674d9870463cea0d95fb253930f1b0ba",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -748,6 +748,7 @@
       "get_subgraph": [
         "asset_path",
         "compact",
+        "detail",
         "expand",
         "expand_depth",
         "graph_guid",

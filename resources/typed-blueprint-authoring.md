@@ -80,7 +80,7 @@ The native envelope (all fields published by the live schema):
 | `compile` | Compile the target once after a reversible apply. Default `true`. |
 | `save` | Persist after verified readback. Default `false`. |
 | `allow_noop` | Permit an explicitly change-free patch instead of refusing it. Default `false`. |
-| `expected_validation_hash` | Preview token; required when `dry_run=false`. |
+| `expected_validation_hash` | Preview token; required when `dry_run=false`. It commits to the edit and the live fingerprint only: `compile`, `allow_noop` and `save` are execution flags and may differ between preview and apply. |
 
 Booleans are strict JSON booleans and are **never coerced**: `1`, `"true"` and `"false"` fail with
 `INVALID_FIELD` instead of silently selecting a default. Unknown fields fail too — there is no
