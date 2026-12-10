@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "babe2711674d9870463cea0d95fb253930f1b0ba",
-    "plugin_ref": "babe2711674d9870463cea0d95fb253930f1b0ba",
+    "plugin_commit": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
+    "plugin_ref": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
     "plugin_dirty": false
   },
   "exposed_tools": [

@@ -361,9 +361,11 @@ defaults_result = blueprint_cmd(command="set_component_defaults", params={
 ```
 
 `set_component_defaults` only mutates owned SCS component templates, such as components created
-with `add_scs_component`. It does not mutate inherited or native parent components. Inspect
-`partial_failure` and `errors[]` even when the command succeeds. Relative Blueprint paths default
-to `/Game`; absolute mounted paths are valid when the root is project-owned and writable.
+with `add_scs_component`. It does not mutate inherited or native parent components — targeting a
+native component returns `COMPONENT_NOT_FOUND` guiding to `set_class_defaults` (`<PropertyName>.<Field>`),
+and targeting an inherited SCS component points to `set_component_defaults` on the owning parent
+Blueprint. Inspect `partial_failure` and `errors[]` even when the command succeeds. Relative Blueprint
+paths default to `/Game`; absolute mounted paths are valid when the root is project-owned and writable.
 
 **Array property syntax:** `PropertyName[N]` is supported for indexed object-reference array slots
 such as `OverrideMaterials[0]`; it is not generic arbitrary-array editing.
