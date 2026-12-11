@@ -7,6 +7,8 @@ description: Use when the Unreal Editor needs to be started, checked, reconnecte
 
 Single public workflow for editor lifecycle and MCP connectivity.
 
+One MCP server instance talks to one project. The server resolves the editor from `Saved/CortexPort-*.txt` in that project's `Saved/`, ignores a port file whose `project_path` is another project, and refuses a connection to a different editor instead of using it; two Cortex-enabled editors on one machine keep separate ports and only the matching one is used. `editor_restart` forgets the connection's target, including an explicit `CORTEX_PORT` pin, so the relaunched editor is re-discovered from its own port file.
+
 ## Intent Routing
 
 - "open editor", "start editor" -> Start Mode
@@ -105,9 +107,9 @@ Use this when the editor is wedged or must be restarted after code changes.
 3. If the user wants a build, stop and route them to `cortex-build`. Do not run build steps inside this skill.
 4. Call `editor_restart` (`timeout` default 120, `force` default `false`). The restart is not unconditional: `force` is passed to `core.shutdown`, so with dirty packages and `force=false` it is refused with `UNSAVED_CHANGES` (the dirty packages are listed in `dirty_packages`), nothing is shut down and the editor keeps running. Ask the user to save those assets or to confirm discarding them, and only then repeat the call with `force: true`. Never pass `force: true` on your own.
 5. The engine is taken from the running editor (its executable), falling back to the `.uproject` `EngineAssociation`. There is no `UE_56_PATH` and no manual engine selection; if neither resolves, the call fails with `INVALID_OPERATION` before anything is shut down.
-6. Success means the old process exited, the relaunched process published its own port file and `get_status` reported the project. Report `port`, `old_pid` and `new_pid` (the result has no `pid`), `engine_path`, the registered `domains` and `restart_time_seconds`.
+6. Read `state`. `ready` means the old process exited, the relaunched process published its own port file and `get_status` reported the project — report `port`, `old_pid` and `new_pid` (the result has no `pid`), `engine_path`, the registered `domains` and `restart_time_seconds`. `starting` is a positive result, not a failure: the relaunched editor (`editor_pid`) is alive but was not verified within `timeout` (a cold boot can compile shaders for minutes), and `port_file` (that process's own `Saved/CortexPort-{editor_pid}.txt`) is what you wait for. Poll any Cortex command (`core_cmd get_status`) until it answers; do not call `editor_restart` again while it starts — it refuses instead of launching a second editor. A port file that never appears means the Cortex TCP service failed to bind; check the editor log and `Saved/`.
 
-If restart fails, report the error and give the user the relevant manual recovery path. Read the failure fields: `relaunch_attempted: false` means nothing was launched (the engine or the old pid could not be resolved, or `core.shutdown` refused); `editor_running: true` means the relaunched editor (`editor_pid`) is still starting, so wait for its port file rather than launching another; `editor_running: false` means no relaunched editor is running (`exit_code` says why) and the user must launch it manually. `launch_attempts` is 1 unless the first launch exited before reporting a port.
+If the result has `_error`, report it and give the user the relevant manual recovery path. `relaunch_attempted: false` means nothing was launched: no live editor of the project could be resolved (`saved_dir` names the folder searched), the engine could not be resolved, or `core.shutdown` refused. `editor_running: false` means no relaunched editor is running (`exit_code` says why) and the user must launch it manually. `launch_attempts` is 1 unless the first launch exited before reporting a port.
 
 ## Editor Command Notes
 

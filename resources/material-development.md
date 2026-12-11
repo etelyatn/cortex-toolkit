@@ -137,7 +137,7 @@ instead of reading the whole node when you only need one or two values.
 | Type | Value Format | Example |
 |------|-------------|---------|
 | Scalar | float | `0.8` |
-| Vector | RGBA array | `[1.0, 0.0, 0.0, 1.0]` |
+| Vector | RGBA array or Unreal text | `[1.0, 0.0, 0.0, 1.0]` or `"(R=1,G=0,B=0,A=1)"` |
 | Texture | asset path | `"/Game/Textures/T_Brick"` |
 | Static switch | bool | `true` (triggers recompilation) |
 
@@ -251,7 +251,7 @@ The composite tool accepts short names for common material expressions:
 | `DotProduct` | `MaterialExpressionDotProduct` |
 | `Normalize` | `MaterialExpressionNormalize` |
 
-See `_CLASS_MAP` in `MCP/tools/material/composites.py` for the complete list.
+See `EXPRESSION_CLASS_ALIASES` in `MCP/src/cortex_mcp/material_expressions.py` for the complete list. The same table resolves aliases for composite verification, so `Lerp` verifies as `MaterialExpressionLinearInterpolate`.
 
 ### Connection Format: NodeName.PinName
 

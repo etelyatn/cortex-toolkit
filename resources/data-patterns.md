@@ -163,7 +163,7 @@ whitelist over `path|name|class_name|package_path` (default `[path, name, class_
 It is natively paged: `offset`/`limit` (defaults `0`/`50`) slice a deterministic canonical object-path
 order applied *before* paging, so pages are stable. `total_matches` is the exact filtered population
 independent of the page; follow `offset = next_offset` while `is_complete == false`.
-`count_only=true` returns `assets=[]`, `count=0`, exact `total_matches`, `is_complete=true` — use it
+`count_only=true` returns `assets=[]`, `count=total_matches`, `next_offset=total_matches`, `is_complete=true` — use it
 for a cheap population count. Malformed arrays/prefixes/fields refuse `INVALID_FIELD` before any
 registry fetch. (The older scalar `class_filter`/`path_filter` reads and the `total_before_limit` field
 are gone.)

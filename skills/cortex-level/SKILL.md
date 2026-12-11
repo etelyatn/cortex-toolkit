@@ -37,6 +37,9 @@ to inspect, move, spawn, or screenshot something **while PIE is running**, targe
   operations, call `core_cmd(command="batch_query", params={"commands": [...]})` with
   `world: "pie"` on each level step, or call `level_cmd` individually. Batched `level_cmd`
   forms accept a top-level `world`; a malformed value is `INVALID_VALUE` before any item runs.
+  Each batch item names its actor with `target` or the flat `actor` key; conflicting values
+  are `INVALID_FIELD`, and `core.get_operation_schema` lists the per-item fields under
+  `items.item_schema`.
 - PIE actors and the view camera are transient: they disappear when the session stops.
   `duplicate_actor` refuses `world: "pie"` in single and batched forms; use `spawn_actor`
   for runtime actors.
@@ -121,7 +124,7 @@ Review the current level and provide a report:
 2. Use `get_info` for level overview (name, actor count, world type, sublevels, is_world_partition)
 3. Use `list_actors` to enumerate actors (paginate if needed)
 4. Run independent reads in parallel where possible
-5. Use `get_bounds` to understand spatial layout
+5. Use `get_bounds` to understand spatial layout (narrow the filter; `include_actors: true` adds per-actor extents)
 6. Check folder organization — are actors organized logically?
 7. Check for common issues:
    - Actors without folders
