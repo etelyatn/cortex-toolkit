@@ -50,7 +50,8 @@ CORE_FACADE_COMMANDS = [
 
 # Every registration in a module's Module.cpp: namespace, title, version and handler class.
 DOMAIN_REGISTRATION = re.compile(
-    r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*MakeShared<(\w+)>\('
+    r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*'
+    r'(?:MakeShared<(\w+)>\(|(\w+)\s*\))'
 )
 # `FCortexCommandInfo{TEXT("x"), ...}` and the `Commands.Add({TEXT("x"), TEXT("desc")})` form.
 DECLARATION = re.compile(r'(?:FCortexCommandInfo\s*|Commands\.Add\(\s*)\{\s*TEXT\("(\w+)"\)\s*,')
@@ -142,10 +143,24 @@ def declared_domains(tree: Tree) -> dict[str, dict]:
             for name, params in commands.items():
                 all_commands.setdefault(name, set()).update(params)
 
+        module_text = "\n".join(tree.read(rel) for rel in modules[module])
         for registration in registrations:
-            domain, title, version, handler_class = registration.groups()
-            handler_stem = handler_class[1:] if handler_class.startswith("F") else handler_class
-            commands = commands_by_handler.get(handler_stem)
+            domain, title, version, handler_class, handler_variable = registration.groups()
+            if handler_class is None and handler_variable is not None:
+                # `auto Handler = MakeShared<FCortexEditorCommandHandler>();` is passed to
+                # RegisterDomain as a variable; resolve the variable's class.
+                variable_pattern = re.compile(
+                    r'\b' + re.escape(handler_variable) + r'\b\s*=\s*MakeShared<(\w+)>'
+                    r'|TSharedPtr<(\w+)>\s+' + re.escape(handler_variable) + r'\b'
+                )
+                variable_match = variable_pattern.search(module_text)
+                if variable_match:
+                    handler_class = variable_match.group(1) or variable_match.group(2)
+
+            handler_stem = None
+            if handler_class is not None:
+                handler_stem = handler_class[1:] if handler_class.startswith("F") else handler_class
+            commands = commands_by_handler.get(handler_stem) if handler_stem is not None else None
             if commands is None:
                 # Handler file naming does not follow the class name; a single-domain module can
                 # still publish its declarations.

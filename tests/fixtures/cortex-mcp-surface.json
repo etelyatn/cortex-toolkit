@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "20b95ff3ad85a039e7ca7e5209d181b7c08a7dcf",
-    "plugin_ref": "20b95ff3ad85a039e7ca7e5209d181b7c08a7dcf",
+    "plugin_commit": "e077375082889b685f333f289c4d84502640e8cc",
+    "plugin_ref": "e0773750",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1760,7 +1760,8 @@
         "steps"
       ],
       "capture_screenshot": [
-        "output_path"
+        "output_path",
+        "source"
       ],
       "capture_editor_panel": [
         "asset_path",
@@ -1805,6 +1806,7 @@
       ],
       "get_recent_logs": [
         "category",
+        "contains",
         "count_only",
         "limit",
         "severity",
@@ -1940,6 +1942,7 @@
         "folder",
         "limit",
         "offset",
+        "recursive",
         "region",
         "tags",
         "world"
@@ -1953,6 +1956,7 @@
         "class",
         "folder",
         "include_actors",
+        "recursive",
         "region",
         "tags",
         "world"
