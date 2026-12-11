@@ -37,6 +37,9 @@ to inspect, move, spawn, or screenshot something **while PIE is running**, targe
   operations, call `core_cmd(command="batch_query", params={"commands": [...]})` with
   `world: "pie"` on each level step, or call `level_cmd` individually. Batched `level_cmd`
   forms accept a top-level `world`; a malformed value is `INVALID_VALUE` before any item runs.
+  Each batch item names its actor with `target` or the flat `actor` key; conflicting values
+  are `INVALID_FIELD`, and `core.get_operation_schema` lists the per-item fields under
+  `items.item_schema`.
 - PIE actors and the view camera are transient: they disappear when the session stops.
   `duplicate_actor` refuses `world: "pie"` in single and batched forms; use `spawn_actor`
   for runtime actors.
