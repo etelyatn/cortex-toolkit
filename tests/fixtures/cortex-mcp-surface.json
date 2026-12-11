@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "29e911a3084c29ec508840255f1ba43f658e0680",
-    "plugin_ref": "29e911a308",
+    "plugin_commit": "b4b686ca8a272b2e3f06b2fefe563f4fed901189",
+    "plugin_ref": "b4b686ca",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -22,6 +22,7 @@
     "material_cmd",
     "material_compose",
     "material_instance_compose",
+    "object_cmd",
     "profile_operation_schema",
     "qa_cmd",
     "qa_test_step",
@@ -51,7 +52,10 @@
       "delete_folder",
       "shutdown",
       "batch_query",
-      "list_dirty_packages"
+      "describe",
+      "get",
+      "list_dirty_packages",
+      "set"
     ],
     "data": [
       "create_datatable",
@@ -392,6 +396,11 @@
       "get_run",
       "cancel_replay"
     ],
+    "object": [
+      "describe",
+      "get",
+      "set"
+    ],
     "anim": [
       "add_curve",
       "add_montage_section",
@@ -486,7 +495,24 @@
         "stop_on_error",
         "verify_rollback"
       ],
-      "list_dirty_packages": []
+      "describe": [
+        "depth",
+        "filter",
+        "max_properties",
+        "object_path"
+      ],
+      "get": [
+        "object_path",
+        "property_path"
+      ],
+      "list_dirty_packages": [],
+      "set": [
+        "dry_run",
+        "force",
+        "object_path",
+        "property_path",
+        "value"
+      ]
     },
     "data": {
       "create_datatable": [
@@ -1936,6 +1962,7 @@
         "folder",
         "limit",
         "offset",
+        "recursive",
         "region",
         "tags",
         "world"
@@ -1949,6 +1976,7 @@
         "class",
         "folder",
         "include_actors",
+        "recursive",
         "region",
         "tags",
         "world"
@@ -2385,6 +2413,25 @@
       ],
       "cancel_replay": [
         "run_id"
+      ]
+    },
+    "object": {
+      "describe": [
+        "depth",
+        "filter",
+        "max_properties",
+        "object_path"
+      ],
+      "get": [
+        "object_path",
+        "property_path"
+      ],
+      "set": [
+        "dry_run",
+        "force",
+        "object_path",
+        "property_path",
+        "value"
       ]
     },
     "anim": {

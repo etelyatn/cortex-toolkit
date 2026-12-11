@@ -206,9 +206,9 @@ Single tool for all level modifications. Pass an `operations` array:
 - `set_component_property(actor, component, property, value)`
 
 ### Queries and Selection
-- `list_actors(class?, tags?, folder?, region?, limit?, offset?)`
-- `find_actors(pattern)` - wildcard search by label or name
-- `get_bounds(class?, tags?, folder?, region?, include_actors?)`
+- `list_actors(class?, tags?, folder?, recursive?, region?, limit?, offset?)`
+- `find_actors(pattern, include_components?)` - wildcard search by label or name; echoes `matched_by` and hints on zero matches
+- `get_bounds(class?, tags?, folder?, recursive?, region?, include_actors?)`
 - `select_actors(actors, add?)`
 - `get_selection()`
 
@@ -221,6 +221,11 @@ budget can truncate a broad breakdown (`_truncated` metadata). `region` filters 
 accepted shapes are `{"type":"box","center":[x,y,z],"extent":[x,y,z]}` and
 `{"type":"sphere","center":[x,y,z],"radius":N}` with numeric 3-element arrays, and a malformed
 region is `INVALID_VALUE` with both shapes named in the message.
+
+Folder filters on `list_actors` and `get_bounds` include subfolders by default; pass
+`recursive: false` for only the exact folder. Matching is case-insensitive and exact on whole folder
+components, so `folder: "Bench"` matches `Bench` and `Bench/Batch` but not `Benchmark`; `list_actors`
+echoes the normalized applied `folder` and `recursive`.
 
 ### Organization (not in level_compose)
 - `group_actors(actors)` - create editor group (not supported in World Partition)
@@ -286,11 +291,17 @@ Blueprint actors have three identifiers — understanding these prevents common 
 
 **Rule:** Always use the `label` field to target actors. The `name` field (with `_C_N` suffix) is the engine's internal instance name and will fail as an actor identifier.
 
-### Auto-Wildcard in `find_actors`
+### Wildcard Matching in `find_actors`
 
-`find_actors` automatically wraps plain keywords as `*keyword*` for substring matching. No need to add explicit wildcards:
+`find_actors` matches labels and internal names with wildcard matching (`*` matches any run, `?`
+matches one character, case-insensitive); a pattern without wildcards is substring-matched
+(auto-wrapped as `*keyword*`). Punctuation is literal, so this is not a regex: `"BP_Lift.*"` does
+not match `BP_Lift_C` because of the `.` before the wildcard.
 - `find_actors pattern:"Lift"` → matches `BP_Lift`, `LiftPlatform`, etc.
 - `find_actors pattern:"BP_Lift*"` → explicit wildcard still works as-is
+- The response echoes the effective `pattern` and reports `matched_by` (`substring` or `wildcard`).
+  On zero matches it adds `hint`; when a literal substring would match it also adds
+  `suggested_pattern` — retry that pattern before concluding nothing exists.
 
 ## Error Handling
 
