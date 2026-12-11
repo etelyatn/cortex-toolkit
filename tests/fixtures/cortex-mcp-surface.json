@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "f057e4ce3182f3ab66dcd5277fa64b527cc056e6",
-    "plugin_ref": "f057e4ce3182f3ab66dcd5277fa64b527cc056e6",
+    "plugin_commit": "1a7d5ec486685e7e9774570c5b0f46eae4051b50",
+    "plugin_ref": "1a7d5ec486",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -92,7 +92,9 @@
       "compare_data_json",
       "apply_import_ops_json",
       "plan_type_replacement",
-      "verify_type_replacement"
+      "verify_type_replacement",
+      "get_curve",
+      "set_curve_keys"
     ],
     "graph": [
       "get_authoring_context",
@@ -165,7 +167,9 @@
       "remove_interface",
       "replace_interface",
       "set_tick_settings",
-      "set_replication_settings"
+      "set_replication_settings",
+      "get_timeline",
+      "extract_timeline_curve"
     ],
     "umg": [
       "add_widget",
@@ -700,6 +704,19 @@
         "out_path",
         "plan_path",
         "save"
+      ],
+      "get_curve": [
+        "asset_path",
+        "curve",
+        "max_keys"
+      ],
+      "set_curve_keys": [
+        "asset_path",
+        "curve",
+        "default_value",
+        "keys",
+        "post_infinity_extrap",
+        "pre_infinity_extrap"
       ]
     },
     "graph": {
@@ -1242,6 +1259,19 @@
         "replicate_movement",
         "replicates",
         "save"
+      ],
+      "get_timeline": [
+        "asset_path",
+        "max_keys",
+        "timeline_name"
+      ],
+      "extract_timeline_curve": [
+        "asset_path",
+        "dest_path",
+        "retarget",
+        "save",
+        "timeline_name",
+        "track_name"
       ]
     },
     "umg": {
@@ -2120,6 +2150,7 @@
       "find_usages": [
         "class_name",
         "deep_scan",
+        "include_type_references",
         "limit",
         "max_blueprints",
         "not_scanned_limit",
