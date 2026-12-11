@@ -208,9 +208,19 @@ Single tool for all level modifications. Pass an `operations` array:
 ### Queries and Selection
 - `list_actors(class?, tags?, folder?, region?, limit?, offset?)`
 - `find_actors(pattern)` - wildcard search by label or name
-- `get_bounds(class?, tags?, folder?, region?)`
+- `get_bounds(class?, tags?, folder?, region?, include_actors?)`
 - `select_actors(actors, add?)`
 - `get_selection()`
+
+`get_bounds` returns the union of the matched actors' world-space component bounds — `min`/`max`
+corners, `center`, and half-size `extent`, not actor origins. Registered primitive components count,
+non-colliding ones included; per-class `GetComponentsBoundingBox` overrides are honored; an actor
+with no primitive component counts as a point at its location. Pass `include_actors: true` for
+`actors: [{name, label, class, min, max, extent}]`; narrow the filter because the MCP response
+budget can truncate a broad breakdown (`_truncated` metadata). `region` filters test actor origins:
+accepted shapes are `{"type":"box","center":[x,y,z],"extent":[x,y,z]}` and
+`{"type":"sphere","center":[x,y,z],"radius":N}` with numeric 3-element arrays, and a malformed
+region is `INVALID_VALUE` with both shapes named in the message.
 
 ### Organization (not in level_compose)
 - `group_actors(actors)` - create editor group (not supported in World Partition)
@@ -326,7 +336,7 @@ Use these for class analysis, asset dependency checks, and impact assessment —
 - Organize actors in Outliner folders by category (Lighting, Geometry, Gameplay)
 - Use tags for runtime queries (`["destructible", "physics"]`)
 - Check `is_world_partition` before using `group_actors` (not supported in WP)
-- Use `get_bounds` to understand spatial layout before placing new actors
+- Use `get_bounds` to understand spatial layout before placing new actors: `min`/`max`/`extent` are world-space component bounds, and `include_actors: true` adds per-actor extents for a narrowed filter
 - Save with `save: true` in the batch (default) rather than calling `save_level` separately
 
 ## Progress Discipline
