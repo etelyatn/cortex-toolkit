@@ -41,7 +41,7 @@ If it fails:
 
 If the task prompt contains a `prefetched_state` block, use that baseline before re-querying the level. Only fetch more state when the prompt does not already contain what the next step needs.
 
-Every level mutation that touches an asset or actor family guarded by the prompt MUST pass back the provided `expected_fingerprint`. For batched writes, include `expected_fingerprint` on each relevant item.
+Every level mutation that touches an asset or actor family guarded by the prompt MUST pass back the provided `expected_fingerprint`. For batched writes, include `expected_fingerprint` on each relevant item. A batch item names its actor with `target` or the flat `actor` key; setting both with different values is `INVALID_FIELD`, and `core.get_operation_schema` lists each command's per-item fields under `items.item_schema`.
 
 ## Parallelism Contract
 
