@@ -48,7 +48,10 @@ CORE_FACADE_COMMANDS = [
     "batch_query",
 ]
 
-DOMAIN_REGISTRATION = re.compile(r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)')
+# Every registration in a module's Module.cpp: namespace, title, version and handler class.
+DOMAIN_REGISTRATION = re.compile(
+    r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*MakeShared<(\w+)>\('
+)
 # `FCortexCommandInfo{TEXT("x"), ...}` and the `Commands.Add({TEXT("x"), TEXT("desc")})` form.
 DECLARATION = re.compile(r'(?:FCortexCommandInfo\s*|Commands\.Add\(\s*)\{\s*TEXT\("(\w+)"\)\s*,')
 PARAM = re.compile(r'\.(?:Required|Optional)\(\s*TEXT\("(\w+)"\)|\.Param\(\s*TEXT\("(\w+)"\)')
@@ -110,30 +113,44 @@ class Tree:
 def declared_domains(tree: Tree) -> dict[str, dict]:
     """Every domain a native module registers, with the commands (and parameter names) its handlers declare.
 
-    Derived from Source/Cortex*/Private (the module's RegisterDomain call plus its
-    *CommandHandler.cpp declarations), so a new module cannot be forgotten here. The
-    committed capabilities fixture can lag these.
+    Derived from Source/Cortex*/Private (each module's RegisterDomain calls plus its
+    *CommandHandler.cpp declarations), so a new module or a second domain in one module cannot
+    be forgotten here. The committed capabilities fixture can lag these.
     """
     modules = tree.module_files("Module.cpp")
     handlers = tree.module_files("CommandHandler.cpp")
     domains: dict[str, dict] = {}
     for module in sorted(modules):
-        registration = None
+        registrations = []
         for rel in modules[module]:
-            registration = DOMAIN_REGISTRATION.search(tree.read(rel))
-            if registration:
-                break
-        if registration is None:
+            registrations.extend(DOMAIN_REGISTRATION.finditer(tree.read(rel)))
+        if not registrations:
             continue
-        commands: dict[str, set[str]] = {}
+
+        # Declarations stay attached to their handler file so two domains registered by one
+        # module (CortexCore: core and object) do not receive each other's commands.
+        commands_by_handler: dict[str, dict[str, set[str]]] = {}
+        all_commands: dict[str, set[str]] = {}
         for rel in handlers.get(module, []):
             text = tree.read(rel)
+            commands: dict[str, set[str]] = {}
             starts = list(DECLARATION.finditer(text))
             for index, match in enumerate(starts):
                 end = starts[index + 1].start() if index + 1 < len(starts) else len(text)
                 commands.setdefault(match.group(1), set()).update(declared_params(text[match.end():end]))
-        domain, title, version = registration.groups()
-        domains[domain] = {"name": title, "version": version, "commands": commands}
+            commands_by_handler[Path(rel).stem] = commands
+            for name, params in commands.items():
+                all_commands.setdefault(name, set()).update(params)
+
+        for registration in registrations:
+            domain, title, version, handler_class = registration.groups()
+            handler_stem = handler_class[1:] if handler_class.startswith("F") else handler_class
+            commands = commands_by_handler.get(handler_stem)
+            if commands is None:
+                # Handler file naming does not follow the class name; a single-domain module can
+                # still publish its declarations.
+                commands = all_commands if len(registrations) == 1 else {}
+            domains[domain] = {"name": title, "version": version, "commands": commands}
     return domains
 
 

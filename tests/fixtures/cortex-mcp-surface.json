@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
-    "plugin_ref": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
+    "plugin_commit": "20b95ff3ad85a039e7ca7e5209d181b7c08a7dcf",
+    "plugin_ref": "20b95ff3ad85a039e7ca7e5209d181b7c08a7dcf",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -22,6 +22,7 @@
     "material_cmd",
     "material_compose",
     "material_instance_compose",
+    "object_cmd",
     "profile_operation_schema",
     "qa_cmd",
     "qa_test_step",
@@ -92,7 +93,9 @@
       "compare_data_json",
       "apply_import_ops_json",
       "plan_type_replacement",
-      "verify_type_replacement"
+      "verify_type_replacement",
+      "get_curve",
+      "set_curve_keys"
     ],
     "graph": [
       "get_authoring_context",
@@ -129,6 +132,7 @@
       "add_variable",
       "remove_variable",
       "add_function",
+      "add_function_override",
       "remove_graph",
       "get_class_defaults",
       "list_inherited_properties",
@@ -164,7 +168,9 @@
       "remove_interface",
       "replace_interface",
       "set_tick_settings",
-      "set_replication_settings"
+      "set_replication_settings",
+      "get_timeline",
+      "extract_timeline_curve"
     ],
     "umg": [
       "add_widget",
@@ -386,6 +392,11 @@
       "start_replay",
       "get_run",
       "cancel_replay"
+    ],
+    "object": [
+      "describe",
+      "get",
+      "set"
     ],
     "anim": [
       "add_curve",
@@ -699,6 +710,19 @@
         "out_path",
         "plan_path",
         "save"
+      ],
+      "get_curve": [
+        "asset_path",
+        "curve",
+        "max_keys"
+      ],
+      "set_curve_keys": [
+        "asset_path",
+        "curve",
+        "default_value",
+        "keys",
+        "post_infinity_extrap",
+        "pre_infinity_extrap"
       ]
     },
     "graph": {
@@ -966,6 +990,10 @@
         "inputs",
         "name",
         "outputs"
+      ],
+      "add_function_override": [
+        "asset_path",
+        "name"
       ],
       "remove_graph": [
         "asset_path",
@@ -1237,6 +1265,19 @@
         "replicate_movement",
         "replicates",
         "save"
+      ],
+      "get_timeline": [
+        "asset_path",
+        "max_keys",
+        "timeline_name"
+      ],
+      "extract_timeline_curve": [
+        "asset_path",
+        "dest_path",
+        "retarget",
+        "save",
+        "timeline_name",
+        "track_name"
       ]
     },
     "umg": {
@@ -1719,8 +1760,7 @@
         "steps"
       ],
       "capture_screenshot": [
-        "output_path",
-        "source"
+        "output_path"
       ],
       "capture_editor_panel": [
         "asset_path",
@@ -1765,7 +1805,6 @@
       ],
       "get_recent_logs": [
         "category",
-        "contains",
         "count_only",
         "limit",
         "severity",
@@ -1913,6 +1952,7 @@
       "get_bounds": [
         "class",
         "folder",
+        "include_actors",
         "region",
         "tags",
         "world"
@@ -2114,6 +2154,7 @@
       "find_usages": [
         "class_name",
         "deep_scan",
+        "include_type_references",
         "limit",
         "max_blueprints",
         "not_scanned_limit",
@@ -2348,6 +2389,25 @@
       ],
       "cancel_replay": [
         "run_id"
+      ]
+    },
+    "object": {
+      "describe": [
+        "depth",
+        "filter",
+        "max_properties",
+        "object_path"
+      ],
+      "get": [
+        "object_path",
+        "property_path"
+      ],
+      "set": [
+        "dry_run",
+        "force",
+        "object_path",
+        "property_path",
+        "value"
       ]
     },
     "anim": {

@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (13):** `core_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (14):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (3):** `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -240,6 +240,37 @@ Deletion takes one path (not a list or glob) and is permanent; it cannot be undo
 ### Standalone
 
 - `schema_generate` — generate LLM-readable `.cortex/schema/` files from live editor data (requires running editor) *(top-level MCP tool, not routed through core_cmd)*
+
+---
+
+## Object (`object_cmd`)
+
+Generic reflected-property access for any loaded UObject — the long tail that has no domain setter
+(DataAsset fields, plugin settings, anim-sequence settings, arbitrary component defaults,
+world-settings fields, material-instance static switches, Niagara user parameters). Prefer a
+domain setter or `*_compose` where one exists; use `object_cmd` instead of `editor_cmd(run_python)`
+when there is no structured route.
+
+- `describe` — property tree for one object: `object_path`, optional `depth` (1–4, default 1),
+  `max_properties` (1–2000, default 200) and case-insensitive `filter`. Rows carry `path`, `type`,
+  engine-text `value`, `editable` (writable: no EditConst/Transient/Deprecated; CPF_Edit is not required), `category`
+  and `reason` when not editable. Depth descends into struct members and array elements; object
+  references are not descended (describe the referenced object by its own path). A capped walk
+  returns `truncated: true`.
+- `get` — read one `property_path` (dotted, with optional `[index]` array access) as engine text.
+- `set` — write one `property_path` with `value` (engine text when the value is a JSON string;
+  structured JSON for structs, arrays, enums, object references and FText), optional `dry_run`
+  and `force`. Returns `old`, `new`, `applied`, `dry_run`, `forced`. Non-script-package writes are one
+  `FScopedTransaction` undo step; script-package CDOs (native settings) apply without a transaction
+  and are runtime-only, while content-package CDOs (Blueprint class defaults) dirty the package and
+  can be saved. `EditConst`/`Transient`/`Deprecated` properties refuse with
+  `PROPERTY_NOT_EDITABLE` unless `force: true`, which reports a warning. JSON that only partially
+  applies (unknown fields) is refused rather than reported as applied.
+
+Object paths accept asset, actor, component, sub-object and CDO paths. Sub-object paths require the
+owner to be loaded; open the asset or world first. A bare asset path is normalized to its object
+path. Struct fields that are not reflected (for example `FVector` components) have no member path;
+read and write the whole value as engine text (`(X=1,Y=2,Z=3)`).
 
 ---
 
