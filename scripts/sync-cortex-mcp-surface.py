@@ -51,7 +51,7 @@ CORE_FACADE_COMMANDS = [
 # Every registration in a module's Module.cpp: namespace, title, version and handler class.
 DOMAIN_REGISTRATION = re.compile(
     r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*'
-    r'(?:MakeShared<(\w+)>\(|(\w+)\s*\))'
+    r'(?:MakeShared\s*<\s*(\w+)\s*>\s*\(|(\w+)\s*\))'
 )
 # `FCortexCommandInfo{TEXT("x"), ...}` and the `Commands.Add({TEXT("x"), TEXT("desc")})` form.
 DECLARATION = re.compile(r'(?:FCortexCommandInfo\s*|Commands\.Add\(\s*)\{\s*TEXT\("(\w+)"\)\s*,')
@@ -150,8 +150,8 @@ def declared_domains(tree: Tree) -> dict[str, dict]:
                 # RegisterDomain as a variable; resolve the nearest declaration before the call.
                 variable_pattern = re.compile(
                     r'\b' + re.escape(handler_variable)
-                    + r'\b\s*=\s*(?:MakeShared|MakeShareable|TSharedRef|TSharedPtr)<(\w+)>'
-                    r'|(?:TSharedPtr|TSharedRef)<(\w+)>\s+' + re.escape(handler_variable) + r'\b'
+                    + r'\b\s*=\s*(?:MakeShared|MakeShareable|TSharedRef|TSharedPtr)\s*<\s*(\w+)\s*>'
+                    r'|(?:TSharedPtr|TSharedRef)\s*<\s*(\w+)\s*>\s+' + re.escape(handler_variable) + r'\b'
                 )
                 variable_matches = list(variable_pattern.finditer(
                     registration.string[:registration.start()]))
@@ -173,9 +173,15 @@ def declared_domains(tree: Tree) -> dict[str, dict]:
                 if len(suffix_matches) == 1:
                     commands = suffix_matches[0]
             if commands is None:
-                # Handler file naming does not follow the class name; a single-domain module can
-                # still publish its declarations.
-                commands = all_commands if len(registrations) == 1 else {}
+                if len(registrations) == 1:
+                    # Handler file naming does not follow the class name; a single-domain module
+                    # can still publish its declarations.
+                    commands = all_commands
+                else:
+                    raise SystemExit(
+                        f"Cannot map domain '{domain}' in {module} to a *CommandHandler.cpp "
+                        "declaration file; refusing to publish a stale surface"
+                    )
             domains[domain] = {"name": title, "version": version, "commands": commands}
     return domains
 

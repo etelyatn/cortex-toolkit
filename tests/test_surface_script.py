@@ -104,3 +104,18 @@ def test_unprefixed_handler_file_matches_the_class_suffix(sync_module):
 
     assert set(domains["solo"]["commands"]) == {"solo_command"}
     assert domains["solo"]["commands"]["solo_command"] == {"solo_param"}
+
+
+def test_unresolved_multi_domain_registration_refuses(sync_module):
+    module = "Module.cpp"
+    files = {
+        module: (
+            'RegisterDomain(TEXT("one"), TEXT("One"), TEXT("1.0.0"), MakeShared<FOneCommandHandler>());\n'
+            'RegisterDomain(TEXT("two"), TEXT("Two"), TEXT("1.0.0"), MakeShared<FTwoCommandHandler>());\n'
+        ),
+        "UnrelatedHandler.cpp": _handler("unrelated_command", "unrelated_param"),
+    }
+    tree = _FakeTree(files, {"CortexFake": [module]}, {"CortexFake": ["UnrelatedHandler.cpp"]})
+
+    with pytest.raises(SystemExit):
+        sync_module.declared_domains(tree)
