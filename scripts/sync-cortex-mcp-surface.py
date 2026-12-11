@@ -143,24 +143,35 @@ def declared_domains(tree: Tree) -> dict[str, dict]:
             for name, params in commands.items():
                 all_commands.setdefault(name, set()).update(params)
 
-        module_text = "\n".join(tree.read(rel) for rel in modules[module])
         for registration in registrations:
             domain, title, version, handler_class, handler_variable = registration.groups()
             if handler_class is None and handler_variable is not None:
                 # `auto Handler = MakeShared<FCortexEditorCommandHandler>();` is passed to
-                # RegisterDomain as a variable; resolve the variable's class.
+                # RegisterDomain as a variable; resolve the nearest declaration before the call.
                 variable_pattern = re.compile(
-                    r'\b' + re.escape(handler_variable) + r'\b\s*=\s*MakeShared<(\w+)>'
-                    r'|TSharedPtr<(\w+)>\s+' + re.escape(handler_variable) + r'\b'
+                    r'\b' + re.escape(handler_variable)
+                    + r'\b\s*=\s*(?:MakeShared|MakeShareable|TSharedRef|TSharedPtr)<(\w+)>'
+                    r'|(?:TSharedPtr|TSharedRef)<(\w+)>\s+' + re.escape(handler_variable) + r'\b'
                 )
-                variable_match = variable_pattern.search(module_text)
-                if variable_match:
+                variable_matches = list(variable_pattern.finditer(
+                    registration.string[:registration.start()]))
+                if variable_matches:
+                    variable_match = variable_matches[-1]
                     handler_class = variable_match.group(1) or variable_match.group(2)
 
             handler_stem = None
             if handler_class is not None:
                 handler_stem = handler_class[1:] if handler_class.startswith("F") else handler_class
             commands = commands_by_handler.get(handler_stem) if handler_stem is not None else None
+            if commands is None and handler_stem is not None:
+                # Class names may carry a module prefix (FObjectCommandHandler vs
+                # CortexObjectCommandHandler); accept one unambiguous suffix match.
+                suffix_matches = [
+                    declarations for stem, declarations in commands_by_handler.items()
+                    if stem.endswith(handler_stem)
+                ]
+                if len(suffix_matches) == 1:
+                    commands = suffix_matches[0]
             if commands is None:
                 # Handler file naming does not follow the class name; a single-domain module can
                 # still publish its declarations.

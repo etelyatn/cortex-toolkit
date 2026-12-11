@@ -13,6 +13,7 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | Domain | When to use | Skills | Key MCP Tools |
 |--------|-------------|--------|---------------|
 | Blueprint | Create/edit BP logic, wire nodes, variables, migrate to C++ | `cortex-blueprint` `cortex-bp-migrate` | `blueprint_cmd` `graph_cmd` `blueprint_compose` |
+| Object | Generic reflected property describe/get/set | — | `object_cmd` |
 | Data | DataTables, GameplayTags, balance data | `cortex-data` | `data_cmd` |
 | Level | Place/move actors, organize content, sublevels | `cortex-level` | `level_cmd` `level_compose` |
 | Material | Materials, parameters, shader graphs | `cortex-material` | `material_cmd` `material_compose` `material_instance_compose` |
