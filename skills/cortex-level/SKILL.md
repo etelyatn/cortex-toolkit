@@ -121,7 +121,7 @@ Review the current level and provide a report:
 2. Use `get_info` for level overview (name, actor count, world type, sublevels, is_world_partition)
 3. Use `list_actors` to enumerate actors (paginate if needed)
 4. Run independent reads in parallel where possible
-5. Use `get_bounds` to understand spatial layout
+5. Use `get_bounds` to understand spatial layout (narrow the filter; `include_actors: true` adds per-actor extents)
 6. Check folder organization — are actors organized logically?
 7. Check for common issues:
    - Actors without folders

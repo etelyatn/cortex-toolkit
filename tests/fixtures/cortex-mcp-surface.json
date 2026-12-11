@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
-    "plugin_ref": "5f946fc03e8ca063fe94d751e46cd72df4e06c7f",
+    "plugin_commit": "f057e4ce3182f3ab66dcd5277fa64b527cc056e6",
+    "plugin_ref": "f057e4ce3182f3ab66dcd5277fa64b527cc056e6",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -129,6 +129,7 @@
       "add_variable",
       "remove_variable",
       "add_function",
+      "add_function_override",
       "remove_graph",
       "get_class_defaults",
       "list_inherited_properties",
@@ -966,6 +967,10 @@
         "inputs",
         "name",
         "outputs"
+      ],
+      "add_function_override": [
+        "asset_path",
+        "name"
       ],
       "remove_graph": [
         "asset_path",
@@ -1913,6 +1918,7 @@
       "get_bounds": [
         "class",
         "folder",
+        "include_actors",
         "region",
         "tags",
         "world"
