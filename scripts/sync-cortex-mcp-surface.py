@@ -48,7 +48,11 @@ CORE_FACADE_COMMANDS = [
     "batch_query",
 ]
 
-DOMAIN_REGISTRATION = re.compile(r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)')
+# Every registration in a module's Module.cpp: namespace, title, version and handler class.
+DOMAIN_REGISTRATION = re.compile(
+    r'RegisterDomain\(\s*TEXT\("(\w+)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*TEXT\("([^"]*)"\)\s*,\s*'
+    r'(?:MakeShared\s*<\s*(\w+)\s*>\s*\(|(\w+)\s*\))'
+)
 # `FCortexCommandInfo{TEXT("x"), ...}` and the `Commands.Add({TEXT("x"), TEXT("desc")})` form.
 DECLARATION = re.compile(r'(?:FCortexCommandInfo\s*|Commands\.Add\(\s*)\{\s*TEXT\("(\w+)"\)\s*,')
 PARAM = re.compile(r'\.(?:Required|Optional)\(\s*TEXT\("(\w+)"\)|\.Param\(\s*TEXT\("(\w+)"\)')
@@ -110,30 +114,75 @@ class Tree:
 def declared_domains(tree: Tree) -> dict[str, dict]:
     """Every domain a native module registers, with the commands (and parameter names) its handlers declare.
 
-    Derived from Source/Cortex*/Private (the module's RegisterDomain call plus its
-    *CommandHandler.cpp declarations), so a new module cannot be forgotten here. The
-    committed capabilities fixture can lag these.
+    Derived from Source/Cortex*/Private (each module's RegisterDomain calls plus its
+    *CommandHandler.cpp declarations), so a new module or a second domain in one module cannot
+    be forgotten here. The committed capabilities fixture can lag these.
     """
     modules = tree.module_files("Module.cpp")
     handlers = tree.module_files("CommandHandler.cpp")
     domains: dict[str, dict] = {}
     for module in sorted(modules):
-        registration = None
+        registrations = []
         for rel in modules[module]:
-            registration = DOMAIN_REGISTRATION.search(tree.read(rel))
-            if registration:
-                break
-        if registration is None:
+            registrations.extend(DOMAIN_REGISTRATION.finditer(tree.read(rel)))
+        if not registrations:
             continue
-        commands: dict[str, set[str]] = {}
+
+        # Declarations stay attached to their handler file so two domains registered by one
+        # module (CortexCore: core and object) do not receive each other's commands.
+        commands_by_handler: dict[str, dict[str, set[str]]] = {}
+        all_commands: dict[str, set[str]] = {}
         for rel in handlers.get(module, []):
             text = tree.read(rel)
+            commands: dict[str, set[str]] = {}
             starts = list(DECLARATION.finditer(text))
             for index, match in enumerate(starts):
                 end = starts[index + 1].start() if index + 1 < len(starts) else len(text)
                 commands.setdefault(match.group(1), set()).update(declared_params(text[match.end():end]))
-        domain, title, version = registration.groups()
-        domains[domain] = {"name": title, "version": version, "commands": commands}
+            commands_by_handler[Path(rel).stem] = commands
+            for name, params in commands.items():
+                all_commands.setdefault(name, set()).update(params)
+
+        for registration in registrations:
+            domain, title, version, handler_class, handler_variable = registration.groups()
+            if handler_class is None and handler_variable is not None:
+                # `auto Handler = MakeShared<FCortexEditorCommandHandler>();` is passed to
+                # RegisterDomain as a variable; resolve the nearest declaration before the call.
+                variable_pattern = re.compile(
+                    r'\b' + re.escape(handler_variable)
+                    + r'\b\s*=\s*(?:MakeShared|MakeShareable|TSharedRef|TSharedPtr)\s*<\s*(\w+)\s*>'
+                    r'|(?:TSharedPtr|TSharedRef)\s*<\s*(\w+)\s*>\s+' + re.escape(handler_variable) + r'\b'
+                )
+                variable_matches = list(variable_pattern.finditer(
+                    registration.string[:registration.start()]))
+                if variable_matches:
+                    variable_match = variable_matches[-1]
+                    handler_class = variable_match.group(1) or variable_match.group(2)
+
+            handler_stem = None
+            if handler_class is not None:
+                handler_stem = handler_class[1:] if handler_class.startswith("F") else handler_class
+            commands = commands_by_handler.get(handler_stem) if handler_stem is not None else None
+            if commands is None and handler_stem is not None:
+                # Class names may carry a module prefix (FObjectCommandHandler vs
+                # CortexObjectCommandHandler); accept one unambiguous suffix match.
+                suffix_matches = [
+                    declarations for stem, declarations in commands_by_handler.items()
+                    if stem.endswith(handler_stem)
+                ]
+                if len(suffix_matches) == 1:
+                    commands = suffix_matches[0]
+            if commands is None:
+                if len(registrations) == 1:
+                    # Handler file naming does not follow the class name; a single-domain module
+                    # can still publish its declarations.
+                    commands = all_commands
+                else:
+                    raise SystemExit(
+                        f"Cannot map domain '{domain}' in {module} to a *CommandHandler.cpp "
+                        "declaration file; refusing to publish a stale surface"
+                    )
+            domains[domain] = {"name": title, "version": version, "commands": commands}
     return domains
 
 

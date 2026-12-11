@@ -8,11 +8,12 @@ Config: `.cortex/config.yaml` plus optional local `.cortex/config.local.yaml` | 
 On MCP parameter errors, re-read the tool's docstring — never guess parameter names.
 Rule: multiple actions on one asset -> `*_compose` (single batch call). Single operations -> `*_cmd` router.
 
-Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the UE editor and MCP connection. Use `cortex-setup` for onboarding, schema refresh, and next-step guidance, and `cortex-build` for compile/build requests. The AI may use `editor_cmd` for editor/PIE interaction and `core_cmd` for asset lifecycle operations.
+Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the UE editor and MCP connection. Use `cortex-setup` for onboarding, schema refresh, and next-step guidance, and `cortex-build` for compile/build requests. The AI may use `editor_cmd` for editor/PIE interaction, `core_cmd` for asset lifecycle operations, and `object_cmd` for generic reflected property describe/get/set (the long tail, instead of `run_python`).
 
 | Domain | When to use | Skills | Key MCP Tools |
 |--------|-------------|--------|---------------|
 | Blueprint | Create/edit BP logic, wire nodes, variables, migrate to C++ | `cortex-blueprint` `cortex-bp-migrate` | `blueprint_cmd` `graph_cmd` `blueprint_compose` |
+| Object | Generic reflected property describe/get/set | — | `object_cmd` |
 | Data | DataTables, GameplayTags, balance data | `cortex-data` | `data_cmd` |
 | Level | Place/move actors, organize content, sublevels | `cortex-level` | `level_cmd` `level_compose` |
 | Material | Materials, parameters, shader graphs | `cortex-material` | `material_cmd` `material_compose` `material_instance_compose` |

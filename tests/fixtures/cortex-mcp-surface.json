@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "5701a770d9641344a46e43d08e421ca08300ff27",
-    "plugin_ref": "5701a770d9",
+    "plugin_commit": "e077375082889b685f333f289c4d84502640e8cc",
+    "plugin_ref": "e0773750",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -52,10 +52,7 @@
       "delete_folder",
       "shutdown",
       "batch_query",
-      "describe",
-      "get",
-      "list_dirty_packages",
-      "set"
+      "list_dirty_packages"
     ],
     "data": [
       "create_datatable",
@@ -495,24 +492,7 @@
         "stop_on_error",
         "verify_rollback"
       ],
-      "describe": [
-        "depth",
-        "filter",
-        "max_properties",
-        "object_path"
-      ],
-      "get": [
-        "object_path",
-        "property_path"
-      ],
-      "list_dirty_packages": [],
-      "set": [
-        "dry_run",
-        "force",
-        "object_path",
-        "property_path",
-        "value"
-      ]
+      "list_dirty_packages": []
     },
     "data": {
       "create_datatable": [
