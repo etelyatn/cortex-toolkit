@@ -988,6 +988,14 @@ component carry `properties` (at most the first 20 admitted `CPF_Edit|CPF_Bluepr
 The four property keys are absent because they were not requested — never because a component has no
 properties, which `properties_complete` distinguishes from a truncated page.
 
+`set_actor_property` / `get_actor_property` accept `Component.Property` paths. The component part is
+an instance name from `list_components` (for example `LightComponent0`) or an unambiguous component
+class name (`PointLightComponent`, optionally `UPointLightComponent`). `get_component_property` /
+`set_component_property` take the same identifier in `component` and a flat property name in
+`property`. An instance name wins over a class match; two or more components of the same class
+refuse with `AMBIGUOUS_COMPONENT` and `candidates`. `remove_component` still requires an exact
+instance name, and `describe_class` lists the full property set for a component class.
+
 ### Composite
 
 - `level_compose` — atomic placement of multiple actors with transforms in a single batch

@@ -126,7 +126,11 @@ level_cmd("find_actors", params={"pattern": "*Destructible*"}) → level_compose
 level_cmd("list_components", params={"actor": "..."}) → level_cmd("get_component_property", params={"actor": "...", "component": "...", "property": "..."})
 ```
 `list_components` defaults to metadata only. Pass `include_properties=true` to read an inline snapshot of each
-component's first 20 editable values (see the response reference below for the cap metadata).
+component's first 20 editable values (see the response reference below for the cap metadata). The `name` field is
+the instance path prefix (`LightComponent0.Intensity`); an unambiguous component class name also works as the
+prefix (`PointLightComponent.Intensity`, optionally `UPointLightComponent`). Two components of the same class
+require the instance name (`AMBIGUOUS_COMPONENT` otherwise). `describe_class` lists a component class's full
+admitted property set when the 20-value sample is not enough.
 
 ### Add and Configure Component
 ```
@@ -291,9 +295,9 @@ level_compose(
     operations=[
         {"op": "spawn", "id": "fill", "class": "PointLight",
          "label": "FillLight", "folder": "Lighting",
-         "properties": {"PointLightComponent0.Intensity": 8000.0}},
+         "properties": {"PointLightComponent.Intensity": 8000.0}},
         {"op": "modify", "actor": "KeyLight",
-         "properties": {"PointLightComponent0.LightColor": {"R": 255, "G": 200, "B": 150, "A": 255}}},
+         "properties": {"PointLightComponent.LightColor": {"R": 255, "G": 200, "B": 150, "A": 255}}},
         {"op": "delete", "actor": "OldRimLight"}
     ],
     stop_on_error=False,
@@ -330,15 +334,15 @@ level_compose(
             "folder": "Lighting",
             "tags": ["indoor", "dynamic"],
             "properties": {
-                "PointLightComponent0.Intensity": 8000.0,
-                "PointLightComponent0.LightColor": {"R": 255, "G": 200, "B": 150, "A": 255}
+                "PointLightComponent.Intensity": 8000.0,
+                "PointLightComponent.LightColor": {"R": 255, "G": 200, "B": 150, "A": 255}
             }
         }
     ]
 )
 ```
 
-**Property paths:** `"Component.Property"` -> `set_component_property`; `"Property"` -> `set_actor_property`.
+**Property paths:** `"Component.Property"` -> `set_component_property`; `"Property"` -> `set_actor_property`. `Component` accepts an instance name from `list_components` or an unambiguous component class name (`PointLightComponent`, optionally `UPointLightComponent`); same-class duplicates require the instance name and otherwise refuse with `AMBIGUOUS_COMPONENT`.
 
 ## Response Format Reference
 
