@@ -138,7 +138,7 @@ material_compose(
         {"name": "BaseColor", "class": "TextureSampleParameter2D", "params": {"Texture": "/Game/Textures/T_Base"}},
         {"name": "Normal", "class": "TextureSampleParameter2D", "params": {"Texture": "/Game/Textures/T_Normal"}},
         {"name": "ORM", "class": "TextureSampleParameter2D", "params": {"Texture": "/Game/Textures/T_ORM"}},
-        {"name": "TintColor", "class": "VectorParameter", "params": {"ParameterName": "TintColor", "DefaultValue": [1,1,1,1]}},
+        {"name": "TintColor", "class": "VectorParameter", "params": {"ParameterName": "TintColor", "DefaultValue": "(R=1,G=1,B=1,A=1)"}},
         {"name": "Multiply", "class": "Multiply"}
     ],
     connections=[
@@ -152,6 +152,9 @@ material_compose(
     ]
 )
 ```
+
+Struct-valued `params` accept the Unreal text form (`"(R=1,G=1,B=1,A=1)"`), a JSON object
+(`{"R": 1, "G": 1, "B": 1, "A": 1}`), or a positional array (`[1,1,1,1]`).
 
 **Success response:**
 ```json
