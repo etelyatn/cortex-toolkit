@@ -132,7 +132,7 @@ Single tool for all level modifications. Pass an `operations` array:
 
 **`stop_on_error`:** `true` when ops depend on each other via `$ops[]` refs; `false` for independent modifications.
 
-**`properties` format:** `"ComponentName.PropertyName"` -> `set_component_property`; `"PropertyName"` -> `set_actor_property`
+**`properties` format:** `"Component.Property"` -> `set_component_property`; `"Property"` -> `set_actor_property`. `Component` is a component instance name from `list_components` (for example `LightComponent0`) or an unambiguous component class name (`PointLightComponent`, optionally `UPointLightComponent`). A class that matches two or more components refuses with `AMBIGUOUS_COMPONENT`; use the instance name from `list_components` then. Discover paths with `list_components(include_properties=true)` (name, class, bounded 20-property sample) and `describe_class` (full class property list).
 
 ### Example - Build a lighting rig
 
@@ -141,11 +141,11 @@ Single tool for all level modifications. Pass an `operations` array:
   "operations": [
     {"op": "spawn", "id": "sun", "class": "DirectionalLight",
      "rotation": [-45, 0, 0], "label": "Sun", "folder": "Lighting",
-     "properties": {"DirectionalLightComponent0.Intensity": 10}},
+     "properties": {"DirectionalLightComponent.Intensity": 10}},
     {"op": "spawn", "id": "sky", "class": "SkyLight",
      "label": "SkyLight", "folder": "Lighting"},
     {"op": "modify", "actor": "OldFillLight", "folder": "Lighting/Deprecated",
-     "properties": {"PointLightComponent0.Intensity": 0}}
+     "properties": {"PointLightComponent.Intensity": 0}}
   ],
   "stop_on_error": true,
   "save": true
