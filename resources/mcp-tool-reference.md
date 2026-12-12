@@ -658,12 +658,15 @@ See `blueprint-patterns.md` for node class short names and full node type table.
 
 ## Material (`material_cmd`)
 
-- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`
+- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`, `get_statistics`
+- **Material functions:** `create_material_function`, `list_material_functions`, `get_material_function`, `update_material_function`, `publish_material_function`, `delete_material_function`
 - **Root inputs:** `set_material_input`
 - **Instances:** `list_instances`, `get_instance`, `create_instance`, `delete_instance`
 - **Parameters:** `list_parameters`, `get_parameter`, `set_parameter`, `set_parameters`, `reset_parameter`
+  On an instance, each `list_parameters` entry carries `is_overridden` (this instance's own override only), `current_value` (own override), `parent_value` (immediate parent's effective value), `effective_value` (own override or inherited value) and `default_value` (chain-resolved default). `get_instance` lists the instance's own scalar, vector, texture and static-switch overrides.
 - **Graph:** `list_nodes`, `get_node`, `add_node`, `remove_node`, `list_connections`, `connect`, `disconnect`, `auto_layout`, `set_node_property`, `get_node_pins`
 - **Collections:** `list_collections`, `get_collection`, `create_collection`, `delete_collection`, `add_collection_parameter`, `remove_collection_parameter`, `set_collection_parameter`
+  `create_collection` accepts an optional `parameters` array (`[{name, type: scalar|vector, default_value}]`); entries are validated before the package exists and seeding builds the collection's uniform-buffer layout and world instances.
   `delete_collection` deletes the collection and its package file; it refuses non-writable mounts and, without `force`, a collection other packages reference (`HAS_REFERENCES`).
 - **Dynamic Instances (PIE):** `list_dynamic_instances`, `get_dynamic_instance`, `create_dynamic_instance`, `destroy_dynamic_instance`, `set_dynamic_parameter`, `get_dynamic_parameter`, `list_dynamic_parameters`, `set_dynamic_parameters`, `reset_dynamic_parameter`
 
@@ -671,6 +674,55 @@ See `blueprint-patterns.md` for node class short names and full node type table.
 keeps the previous full editable read. A selected read keys `properties` by the requested selector and
 validates the root segment against the same editable admission as the full read (a dotted path cannot
 cross a non-editable root); an unknown or non-editable name refuses `PropertyNotFound`.
+
+`get_statistics` reads compiled shader cost for a material or material instance:
+
+```python
+material_cmd(command="get_statistics", params={
+    "asset_path": "/Game/Materials/M_Simple",
+    "platform": "PCD3D_SM6",   # optional EShaderPlatform name; defaults to the current max platform
+    "quality": "high",         # optional low|medium|high|epic or 0..3
+    "compile": True,           # optional; synchronously compiles a preview resource first
+})
+# -> {"compiled": true, "platform": "PCD3D_SM6", "quality": "High",
+#     "instruction_count": 123,
+#     "representative_shaders": [{"shader_type_index": 0, "description": "Base pass shader", "instructions": 123}],
+#     "texture_samples": {"vs": 0, "ps": 1}, "sampler_count": {"used": 1, "max": 16},
+#     "interpolator_scalars": {"uv": 0, "custom": 0, "total": 0},
+#     "virtual_texture_samples": 0, "virtual_texture_stacks": 0,
+#     "shader_errors": [], "offline_compiler_available": true,
+#     "statistics_basis": "Material Editor Stats panel sources: ..."}
+```
+
+`compile=false` (the default) never compiles: it reports `compiled: false` and any compile errors
+when the requested platform/quality has no game-thread shader map. `compile=true` blocks on real
+shader work and gets a long MCP receive window. `instruction_count` is the maximum representative
+instruction count (worst representative pass); use `representative_shaders` to see each pass. There is
+no fabricated `estimated_cost` field — instruction counts, texture samples, samplers and interpolator
+scalars are the cost inputs. `FMaterialStatsUtils::GetRepresentativeInstructionCounts` is not exported,
+so Cortex reproduces the panel loop with `GetRepresentativeShaderTypesAndDescriptions` and
+`FMaterialShaderMap`/`FShaderMapContent` accessors. Refusals: unknown platform/quality
+(`INVALID_FIELD`), a material function asset (`INVALID_FIELD` from the material resolver).
+
+Material function lifecycle:
+
+```python
+material_cmd(command="create_material_function", params={"asset_path": "/Game/Functions", "name": "MF_Fresnel"})
+# author the function with the normal graph commands using its asset path
+material_cmd(command="add_node", params={"asset_path": "/Game/Functions/MF_Fresnel", "expression_class": "MaterialExpressionFunctionOutput"})
+material_cmd(command="publish_material_function", params={"asset_path": "/Game/Functions/MF_Fresnel"})
+
+# call it from a material
+material_cmd(command="add_node", params={"asset_path": "/Game/Materials/M_Foo", "expression_class": "MaterialFunctionCall"})
+material_cmd(command="set_node_property", params={"asset_path": "/Game/Materials/M_Foo", "node_id": "<call node>",
+                                                   "property_name": "MaterialFunction", "value": "/Game/Functions/MF_Fresnel"})
+```
+
+`get_material_function` returns `description`, `user_exposed_caption`, `expose_to_library`,
+`library_categories`, `node_count` and the `inputs`/`outputs` signature. `update_material_function`
+accepts those metadata fields and does not save implicitly. `publish_material_function` runs
+`UpdateMaterialFunction` and saves the package; `delete_material_function` refuses referenced
+functions unless `force=true`.
 
 Graph commands also accept a material function asset path. Reads return `asset_kind` (`material`,
 `material_function`, `material_function_instance`). A material function has no virtual `MaterialResult`

@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "plugin_commit": "5e94f14ce0c3bf32bc519b5bc91e41cf708122d4",
-    "plugin_ref": "main",
-    "plugin_dirty": true
+    "plugin_commit": "0b844a09a218d319143b8174211f3992c1a3eabe",
+    "plugin_ref": "0b844a09",
+    "plugin_dirty": false
   },
   "exposed_tools": [
     "anim_cmd",
@@ -266,6 +266,13 @@
       "get_instance",
       "create_instance",
       "delete_instance",
+      "get_statistics",
+      "create_material_function",
+      "list_material_functions",
+      "get_material_function",
+      "update_material_function",
+      "publish_material_function",
+      "delete_material_function",
       "list_parameters",
       "get_parameter",
       "set_parameter",
@@ -1751,6 +1758,37 @@
       "delete_instance": [
         "asset_path"
       ],
+      "get_statistics": [
+        "asset_path",
+        "compile",
+        "platform",
+        "quality"
+      ],
+      "create_material_function": [
+        "asset_path",
+        "name"
+      ],
+      "list_material_functions": [
+        "path",
+        "recursive"
+      ],
+      "get_material_function": [
+        "asset_path"
+      ],
+      "update_material_function": [
+        "asset_path",
+        "description",
+        "expose_to_library",
+        "library_categories",
+        "user_exposed_caption"
+      ],
+      "publish_material_function": [
+        "asset_path"
+      ],
+      "delete_material_function": [
+        "asset_path",
+        "force"
+      ],
       "list_parameters": [
         "asset_path"
       ],
@@ -1847,7 +1885,8 @@
       ],
       "create_collection": [
         "asset_path",
-        "name"
+        "name",
+        "parameters"
       ],
       "delete_collection": [
         "asset_path",
