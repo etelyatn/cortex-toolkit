@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "e077375082889b685f333f289c4d84502640e8cc",
-    "plugin_ref": "e0773750",
+    "plugin_commit": "10d4fab8fa331deafd86190485086661fe356ead",
+    "plugin_ref": "10d4fab8fa331deafd86190485086661fe356ead",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -50,9 +50,14 @@
       "asset_fingerprint",
       "delete_asset",
       "delete_folder",
+      "list_dirty_packages",
       "shutdown",
-      "batch_query",
-      "list_dirty_packages"
+      "batch_query"
+    ],
+    "object": [
+      "describe",
+      "get",
+      "set"
     ],
     "data": [
       "create_datatable",
@@ -85,6 +90,8 @@
       "list_curve_tables",
       "get_curve_table",
       "update_curve_table_row",
+      "get_curve",
+      "set_curve_keys",
       "export_datatable_json",
       "export_string_table_json",
       "export_data_assets_json",
@@ -93,9 +100,7 @@
       "compare_data_json",
       "apply_import_ops_json",
       "plan_type_replacement",
-      "verify_type_replacement",
-      "get_curve",
-      "set_curve_keys"
+      "verify_type_replacement"
     ],
     "graph": [
       "get_authoring_context",
@@ -131,6 +136,7 @@
       "rename",
       "add_variable",
       "remove_variable",
+      "change_variable_type",
       "add_function",
       "add_function_override",
       "remove_graph",
@@ -139,6 +145,8 @@
       "list_settable_defaults",
       "set_class_defaults",
       "configure_timeline",
+      "get_timeline",
+      "extract_timeline_curve",
       "set_component_defaults",
       "list_scs_components",
       "add_scs_component",
@@ -168,9 +176,7 @@
       "remove_interface",
       "replace_interface",
       "set_tick_settings",
-      "set_replication_settings",
-      "get_timeline",
-      "extract_timeline_curve"
+      "set_replication_settings"
     ],
     "umg": [
       "add_widget",
@@ -205,11 +211,44 @@
       "set_animation_property_track",
       "check_native_bindings",
       "get_embedded_widget_values",
+      "get_embedded_widget_diff",
       "get_commonui_info",
       "get_live_widgets",
       "snapshot_live_widgets",
-      "diff_live_widgets",
-      "get_embedded_widget_diff"
+      "diff_live_widgets"
+    ],
+    "editor": [
+      "start_pie",
+      "stop_pie",
+      "pause_pie",
+      "resume_pie",
+      "get_pie_state",
+      "restart_pie",
+      "inject_key",
+      "inject_mouse",
+      "set_pie_cursor",
+      "inject_input_action",
+      "inject_input_continuous",
+      "inject_input_sequence",
+      "capture_screenshot",
+      "capture_editor_panel",
+      "get_viewport_info",
+      "set_viewport_camera",
+      "focus_actor",
+      "focus_node",
+      "set_viewport_mode",
+      "execute_console_command",
+      "get_cvar",
+      "set_cvar",
+      "list_cvars",
+      "get_recent_logs",
+      "set_time_dilation",
+      "get_editor_state",
+      "get_world_info",
+      "run_python",
+      "live_coding_compile",
+      "wait_ready",
+      "capture_stats"
     ],
     "material": [
       "list_materials",
@@ -254,39 +293,6 @@
       "set_dynamic_parameters",
       "reset_dynamic_parameter"
     ],
-    "editor": [
-      "start_pie",
-      "stop_pie",
-      "pause_pie",
-      "resume_pie",
-      "get_pie_state",
-      "restart_pie",
-      "inject_key",
-      "inject_mouse",
-      "inject_input_action",
-      "inject_input_continuous",
-      "inject_input_sequence",
-      "capture_screenshot",
-      "capture_editor_panel",
-      "get_viewport_info",
-      "set_viewport_camera",
-      "focus_actor",
-      "focus_node",
-      "set_viewport_mode",
-      "execute_console_command",
-      "get_cvar",
-      "set_cvar",
-      "list_cvars",
-      "get_recent_logs",
-      "set_time_dilation",
-      "get_editor_state",
-      "get_world_info",
-      "run_python",
-      "live_coding_compile",
-      "wait_ready",
-      "capture_stats",
-      "set_pie_cursor"
-    ],
     "level": [
       "spawn_actor",
       "delete_actor",
@@ -316,6 +322,7 @@
       "group_actors",
       "ungroup_actors",
       "get_info",
+      "set_pie_view",
       "list_sublevels",
       "load_sublevel",
       "unload_sublevel",
@@ -330,8 +337,7 @@
       "duplicate_level",
       "rename_level",
       "delete_level",
-      "export_class_instances",
-      "set_pie_view"
+      "export_class_instances"
     ],
     "qa": [
       "observe_state",
@@ -343,9 +349,9 @@
       "wait_for",
       "teleport_player",
       "set_actor_property",
+      "broadcast_delegate",
       "set_random_seed",
       "assert_state",
-      "broadcast_delegate",
       "interact_widget"
     ],
     "reflect": [
@@ -392,11 +398,6 @@
       "start_replay",
       "get_run",
       "cancel_replay"
-    ],
-    "object": [
-      "describe",
-      "get",
-      "set"
     ],
     "anim": [
       "add_curve",
@@ -482,6 +483,7 @@
         "force",
         "recursive"
       ],
+      "list_dirty_packages": [],
       "shutdown": [
         "force"
       ],
@@ -491,8 +493,26 @@
         "steps",
         "stop_on_error",
         "verify_rollback"
+      ]
+    },
+    "object": {
+      "describe": [
+        "depth",
+        "filter",
+        "max_properties",
+        "object_path"
       ],
-      "list_dirty_packages": []
+      "get": [
+        "object_path",
+        "property_path"
+      ],
+      "set": [
+        "dry_run",
+        "force",
+        "object_path",
+        "property_path",
+        "value"
+      ]
     },
     "data": {
       "create_datatable": [
@@ -645,6 +665,19 @@
         "row_name",
         "table_path"
       ],
+      "get_curve": [
+        "asset_path",
+        "curve",
+        "max_keys"
+      ],
+      "set_curve_keys": [
+        "asset_path",
+        "curve",
+        "default_value",
+        "keys",
+        "post_infinity_extrap",
+        "pre_infinity_extrap"
+      ],
       "export_datatable_json": [
         "fields",
         "include_schema",
@@ -710,19 +743,6 @@
         "out_path",
         "plan_path",
         "save"
-      ],
-      "get_curve": [
-        "asset_path",
-        "curve",
-        "max_keys"
-      ],
-      "set_curve_keys": [
-        "asset_path",
-        "curve",
-        "default_value",
-        "keys",
-        "post_infinity_extrap",
-        "pre_infinity_extrap"
       ]
     },
     "graph": {
@@ -985,6 +1005,16 @@
         "remove_referencing_nodes",
         "save"
       ],
+      "change_variable_type": [
+        "acknowledged_losses",
+        "asset_path",
+        "compile",
+        "dry_run",
+        "expected_fingerprint",
+        "save",
+        "type",
+        "variable"
+      ],
       "add_function": [
         "asset_path",
         "inputs",
@@ -1051,6 +1081,19 @@
         "loop",
         "timeline_name",
         "tracks"
+      ],
+      "get_timeline": [
+        "asset_path",
+        "max_keys",
+        "timeline_name"
+      ],
+      "extract_timeline_curve": [
+        "asset_path",
+        "dest_path",
+        "retarget",
+        "save",
+        "timeline_name",
+        "track_name"
       ],
       "set_component_defaults": [
         "asset_path",
@@ -1265,19 +1308,6 @@
         "replicate_movement",
         "replicates",
         "save"
-      ],
-      "get_timeline": [
-        "asset_path",
-        "max_keys",
-        "timeline_name"
-      ],
-      "extract_timeline_curve": [
-        "asset_path",
-        "dest_path",
-        "retarget",
-        "save",
-        "timeline_name",
-        "track_name"
       ]
     },
     "umg": {
@@ -1482,6 +1512,9 @@
         "asset_path",
         "widget_name"
       ],
+      "get_embedded_widget_diff": [
+        "asset_path"
+      ],
       "get_commonui_info": [
         "asset_path"
       ],
@@ -1504,9 +1537,131 @@
       ],
       "diff_live_widgets": [
         "label"
+      ]
+    },
+    "editor": {
+      "start_pie": [
+        "mode"
       ],
-      "get_embedded_widget_diff": [
-        "asset_path"
+      "stop_pie": [],
+      "pause_pie": [],
+      "resume_pie": [],
+      "get_pie_state": [],
+      "restart_pie": [
+        "mode"
+      ],
+      "inject_key": [
+        "action",
+        "allow_editor_shortcut",
+        "duration_ms",
+        "key"
+      ],
+      "inject_mouse": [
+        "action",
+        "button",
+        "delta",
+        "hold_ms",
+        "space",
+        "target",
+        "x",
+        "y"
+      ],
+      "set_pie_cursor": [
+        "x",
+        "y"
+      ],
+      "inject_input_action": [
+        "action_name",
+        "allow_editor_shortcut",
+        "delivery",
+        "duration_ms",
+        "value"
+      ],
+      "inject_input_continuous": [
+        "action_name",
+        "duration_ms",
+        "mode",
+        "value"
+      ],
+      "inject_input_sequence": [
+        "steps"
+      ],
+      "capture_screenshot": [
+        "output_path",
+        "source"
+      ],
+      "capture_editor_panel": [
+        "asset_path",
+        "output_path",
+        "panel"
+      ],
+      "get_viewport_info": [
+        "target"
+      ],
+      "set_viewport_camera": [
+        "allow_during_pie",
+        "location",
+        "rotation"
+      ],
+      "focus_actor": [
+        "actor",
+        "actor_name",
+        "actor_path"
+      ],
+      "focus_node": [
+        "asset_path",
+        "graph_guid",
+        "graph_name",
+        "node_id"
+      ],
+      "set_viewport_mode": [
+        "mode"
+      ],
+      "execute_console_command": [
+        "command"
+      ],
+      "get_cvar": [
+        "name"
+      ],
+      "set_cvar": [
+        "name",
+        "value"
+      ],
+      "list_cvars": [
+        "limit",
+        "pattern"
+      ],
+      "get_recent_logs": [
+        "category",
+        "contains",
+        "count_only",
+        "limit",
+        "severity",
+        "since_cursor",
+        "since_seconds",
+        "until_cursor"
+      ],
+      "set_time_dilation": [
+        "factor"
+      ],
+      "get_editor_state": [],
+      "get_world_info": [],
+      "run_python": [
+        "code",
+        "run_next_tick"
+      ],
+      "live_coding_compile": [],
+      "wait_ready": [
+        "reopen_assets",
+        "timeout",
+        "timeout_s"
+      ],
+      "capture_stats": [
+        "filter",
+        "frames",
+        "max_depth",
+        "min_ms",
+        "timeout_seconds"
       ]
     },
     "material": {
@@ -1716,131 +1871,6 @@
         "slot_index"
       ]
     },
-    "editor": {
-      "start_pie": [
-        "mode"
-      ],
-      "stop_pie": [],
-      "pause_pie": [],
-      "resume_pie": [],
-      "get_pie_state": [],
-      "restart_pie": [
-        "mode"
-      ],
-      "inject_key": [
-        "action",
-        "allow_editor_shortcut",
-        "duration_ms",
-        "key"
-      ],
-      "inject_mouse": [
-        "action",
-        "button",
-        "delta",
-        "hold_ms",
-        "space",
-        "target",
-        "x",
-        "y"
-      ],
-      "inject_input_action": [
-        "action_name",
-        "allow_editor_shortcut",
-        "delivery",
-        "duration_ms",
-        "value"
-      ],
-      "inject_input_continuous": [
-        "action_name",
-        "duration_ms",
-        "mode",
-        "value"
-      ],
-      "inject_input_sequence": [
-        "steps"
-      ],
-      "capture_screenshot": [
-        "output_path",
-        "source"
-      ],
-      "capture_editor_panel": [
-        "asset_path",
-        "output_path",
-        "panel"
-      ],
-      "get_viewport_info": [
-        "target"
-      ],
-      "set_viewport_camera": [
-        "allow_during_pie",
-        "location",
-        "rotation"
-      ],
-      "focus_actor": [
-        "actor",
-        "actor_name",
-        "actor_path"
-      ],
-      "focus_node": [
-        "asset_path",
-        "graph_guid",
-        "graph_name",
-        "node_id"
-      ],
-      "set_viewport_mode": [
-        "mode"
-      ],
-      "execute_console_command": [
-        "command"
-      ],
-      "get_cvar": [
-        "name"
-      ],
-      "set_cvar": [
-        "name",
-        "value"
-      ],
-      "list_cvars": [
-        "limit",
-        "pattern"
-      ],
-      "get_recent_logs": [
-        "category",
-        "contains",
-        "count_only",
-        "limit",
-        "severity",
-        "since_cursor",
-        "since_seconds",
-        "until_cursor"
-      ],
-      "set_time_dilation": [
-        "factor"
-      ],
-      "get_editor_state": [],
-      "get_world_info": [],
-      "run_python": [
-        "code",
-        "run_next_tick"
-      ],
-      "live_coding_compile": [],
-      "wait_ready": [
-        "reopen_assets",
-        "timeout",
-        "timeout_s"
-      ],
-      "capture_stats": [
-        "filter",
-        "frames",
-        "max_depth",
-        "min_ms",
-        "timeout_seconds"
-      ],
-      "set_pie_cursor": [
-        "x",
-        "y"
-      ]
-    },
     "level": {
       "spawn_actor": [
         "class_name",
@@ -2003,6 +2033,11 @@
       "get_info": [
         "world"
       ],
+      "set_pie_view": [
+        "fov",
+        "location",
+        "rotation"
+      ],
       "list_sublevels": [],
       "load_sublevel": [
         "sublevel"
@@ -2052,11 +2087,6 @@
         "class",
         "maps",
         "out_path"
-      ],
-      "set_pie_view": [
-        "fov",
-        "location",
-        "rotation"
       ]
     },
     "qa": {
@@ -2100,6 +2130,12 @@
         "property",
         "value"
       ],
+      "broadcast_delegate": [
+        "actor",
+        "args",
+        "component",
+        "delegate"
+      ],
       "set_random_seed": [
         "seed"
       ],
@@ -2111,12 +2147,6 @@
         "property",
         "type",
         "value"
-      ],
-      "broadcast_delegate": [
-        "actor",
-        "args",
-        "component",
-        "delegate"
       ],
       "interact_widget": [
         "action",
@@ -2393,25 +2423,6 @@
       ],
       "cancel_replay": [
         "run_id"
-      ]
-    },
-    "object": {
-      "describe": [
-        "depth",
-        "filter",
-        "max_properties",
-        "object_path"
-      ],
-      "get": [
-        "object_path",
-        "property_path"
-      ],
-      "set": [
-        "dry_run",
-        "force",
-        "object_path",
-        "property_path",
-        "value"
       ]
     },
     "anim": {
