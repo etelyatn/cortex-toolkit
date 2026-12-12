@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "04cdfc8ae8e4733c67f16afad0d2a48c72580aa8",
-    "plugin_ref": "04cdfc8ae8e4733c67f16afad0d2a48c72580aa8",
+    "plugin_commit": "6950342350eb1e645e09efc1e777b294f40f6fc9",
+    "plugin_ref": "6950342350eb1e645e09efc1e777b294f40f6fc9",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -2922,12 +2922,17 @@
     "core.get_capabilities": [
       "detail",
       "domain"
+    ],
+    "core.capabilities": [
+      "domain",
+      "format"
     ]
   },
   "facade_commands": {
     "core": [
       "get_status",
       "get_capabilities",
+      "capabilities",
       "schema_status",
       "get_data_catalog",
       "switch_editor",

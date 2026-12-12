@@ -53,6 +53,14 @@ domain refuses with `INVALID_FIELD` listing the registered ones). Use `detail=fu
 parameter signatures. Native `get_capabilities` itself declares no params and is not self-listed in the
 `core` domain's command array.
 
+`core_cmd capabilities` is the compact command index: every registered command with its required
+params, optional `domain` scope, and `format` (`json` default, `text` for one line per command).
+It is the one-call answer to "what is possible here"; optional params and exact contracts stay in
+`core.get_operation_schema`. With no editor it serves the Saved capabilities cache or the generated
+fallback and reports `source` / `editor_available:false`; every command still carries the
+manifest-level `requires_editor:true`. The text form is the `cortex://capabilities` MCP resource
+(registered for the default `all` toolset only).
+
 ---
 
 ## Response Handling
