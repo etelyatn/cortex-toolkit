@@ -47,6 +47,9 @@ description: Demo skill for the OpenCode plugin probe
 
 Probe only.
 MD
+# The shipped skills are checked out CRLF on Windows; keep that branch covered.
+mkdir -p "$PLUGIN_ROOT/skills/cortex-crlf"
+printf -- '---\r\nname: Cortex CRLF\r\ndescription: CRLF skill for the OpenCode plugin probe\r\n---\r\n\r\n# Cortex CRLF body\r\n' > "$PLUGIN_ROOT/skills/cortex-crlf/SKILL.md"
 
 PROJECT="$WORK/project"
 mkdir -p "$PROJECT/.cortex/domains"
@@ -145,6 +148,10 @@ assert_contains '"description":"Demo skill for the OpenCode plugin probe"' "$SKI
 assert_contains 'SKILL.md' "$SKILLS_LINE" "skill path points at SKILL.md"
 assert_contains '# Cortex Demo body' "$SKILLS_LINE" "skill content is the body"
 assert_not_contains '"content":"---' "$SKILLS_LINE" "skill content excludes frontmatter"
+assert_contains '"id":"cortex-crlf"' "$SKILLS_LINE" "plugin registers a CRLF skill"
+assert_contains '"name":"Cortex CRLF"' "$SKILLS_LINE" "CRLF frontmatter name is parsed"
+assert_contains '"description":"CRLF skill for the OpenCode plugin probe"' "$SKILLS_LINE" "CRLF description is parsed"
+assert_contains '# Cortex CRLF body' "$SKILLS_LINE" "CRLF skill content is the body"
 assert_contains 'CONTEXT:[]' "$OUT" "default-off plugin must not inject session context"
 assert_contains 'COMPACT:[]' "$OUT" "default-off plugin must not inject compaction context"
 assert_contains 'MISSING:[]' "$OUT" "unresolvable session must not inject context"
@@ -164,6 +171,10 @@ assert_contains 'Run a shell command -> `shell`' "$OUT" "tool mapping names the 
 assert_not_contains 'Run a shell command -> `bash`' "$OUT" "tool mapping must not name the V1 bash tool"
 assert_contains 'COMPACT:[{"type":"text"' "$OUT" "opt-in plugin injects compaction context"
 assert_not_contains '## OpenCode Tool Mapping' "$(printf '%s\n' "$OUT" | grep '^COMPACT:')" "compaction context excludes the tool mapping"
+AGAIN_LINE=$(printf '%s\n' "$OUT" | grep '^AGAIN:')
+assert_contains 'AGAIN:[{"type":"text"' "$OUT" "marker dedup probe ran"
+assert_not_contains '## OpenCode Tool Mapping' "$AGAIN_LINE" "existing marker must not be re-injected"
+assert_not_contains 'always use rtk' "$(printf '%s' "$AGAIN_LINE" | tr 'A-Z' 'a-z')" "existing marker must not duplicate context.md"
 
 # --- local override wins ---------------------------------------------------
 cat > "$PROJECT/.cortex/config.local.yaml" <<'YAML'

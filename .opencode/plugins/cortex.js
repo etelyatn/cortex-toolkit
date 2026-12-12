@@ -10,7 +10,7 @@ const TOOLKIT_ROOT = path.resolve(__dirname, '../..');
 const SKILLS_DIR = path.join(TOOLKIT_ROOT, 'skills');
 const CONTEXT_MARKER = '# Cortex Project Context';
 
-// Per-project-dir cache: { [projectDir]: { mtimeMs, text } }
+// Per-project-dir cache: { [projectDir]: { mtimeMs, context, bootstrap } }
 const contextCache = new Map();
 
 function readContextFile(projectDir) {
