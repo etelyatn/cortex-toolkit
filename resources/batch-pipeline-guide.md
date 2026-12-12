@@ -44,11 +44,16 @@ The `batch` built-in command executes multiple commands sequentially with option
 |-----------|------|---------|-------------|
 | `commands` | array | conditionally required | Array of command objects with `command` and `params` fields; provide either this or `steps` |
 | `steps` | array | conditionally required | Alias for `commands`; provide either this or `commands` |
+| `label` | string | `Cortex: Batch (N commands)` | Undo entry title for the batch transaction; composites pass `Cortex: Compose Material "<name>"` and equivalent |
 | `stop_on_error` | bool | `false` | Halt execution at first failure (recommended for atomic operations) |
 | `rollback_on_error` | bool | `false` | Publish rollback metadata; actual graph rollback is editor-dependent |
 | `verify_rollback` | bool | `false` | Publish rollback verification metadata; actual verification is editor-dependent |
 
-For the MCP-facing `core.batch_query` router path, `rollback_on_error` and `verify_rollback` are forwarded transparently to the editor's `batch` command. They do not alter Python-level batch behavior on this branch.
+For the MCP-facing `core.batch_query` router path, `label`, `rollback_on_error` and `verify_rollback` are forwarded transparently to the editor's `batch` command. They do not alter Python-level batch behavior on this branch.
+
+The whole batch is one undo entry, titled by `label` when supplied. Revert it without the UI
+with `core_cmd(command="undo", params={"steps": 1})`; `core.undo` refuses while a transaction is
+open and never runs as a batch step. `dry_run: true` reports the affected titles first.
 
 **Limits:**
 - MaxBatchSize: 200 commands per batch
