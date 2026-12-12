@@ -48,7 +48,7 @@ Plan the full expression graph as JSON arrays:
 - `connections[]` — each with `from: "NodeName.OutputPin"` and `to: "NodeName.InputPin"` or `to: "Material.BaseColor"` etc.
 
 ### Step 3: Call `material_compose` — ONE call
-Call `material_compose` with the material name, path, nodes array, and connections array. This is the **ONLY** permitted tool for creating new materials. It executes atomically: all nodes, properties, and connections in a single batch.
+Call `material_compose` with the material name, path, nodes array, and connections array. This is the **ONLY** permitted tool for creating new materials. It executes atomically: all nodes, properties, and connections in a single batch. For a large or uncertain graph, send the same call once with `dry_run: true` first: the static response has `planned` (assets, nodes, connections) and `validation`, creates nothing, and never returns `verification`.
 
 ### Step 4: Create instances (if needed)
 Use `material_instance_compose` for any material instances requested.

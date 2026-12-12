@@ -146,7 +146,9 @@ Widget `class` can also be a user Widget Blueprint asset path (for example
 
 ## MANDATORY Pipeline — New Widget Screen Creation
 
-When creating a new Widget Blueprint from scratch, you MUST use `widget_compose`.
+When creating a new Widget Blueprint from scratch, you MUST use `widget_compose`. For a large or
+uncertain screen, call it first with `dry_run: true`: the static plan (`planned.create`,
+`planned.widgets`, `planned.animations`, `validation`) touches nothing and returns no `verification`.
 This creates the Widget Blueprint, adds all widgets in hierarchy order, applies styling,
 and runs compile + save — all in a single atomic batch operation.
 
