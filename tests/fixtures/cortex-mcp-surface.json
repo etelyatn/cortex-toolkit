@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "af0c2c7357ab466b3a2dcd6a9871bb13ddda4508",
-    "plugin_ref": "af0c2c73",
+    "plugin_commit": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
+    "plugin_ref": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -78,11 +78,13 @@
       "register_gameplay_tag",
       "register_gameplay_tags",
       "list_data_assets",
+      "list_data_asset_classes",
       "get_data_asset",
       "update_data_asset",
       "create_data_asset",
       "delete_data_asset",
       "list_string_tables",
+      "create_string_table",
       "get_translations",
       "set_translation",
       "update_string_table",
@@ -263,6 +265,13 @@
       "get_instance",
       "create_instance",
       "delete_instance",
+      "get_statistics",
+      "create_material_function",
+      "list_material_functions",
+      "get_material_function",
+      "update_material_function",
+      "publish_material_function",
+      "delete_material_function",
       "list_parameters",
       "get_parameter",
       "set_parameter",
@@ -610,6 +619,10 @@
         "class_name",
         "path_filter"
       ],
+      "list_data_asset_classes": [
+        "include_abstract",
+        "path_filter"
+      ],
       "get_data_asset": [
         "asset_path",
         "fields"
@@ -629,6 +642,10 @@
       ],
       "list_string_tables": [
         "path_filter"
+      ],
+      "create_string_table": [
+        "namespace",
+        "string_table_path"
       ],
       "get_translations": [
         "key_pattern",
@@ -1729,6 +1746,37 @@
       "delete_instance": [
         "asset_path"
       ],
+      "get_statistics": [
+        "asset_path",
+        "compile",
+        "platform",
+        "quality"
+      ],
+      "create_material_function": [
+        "asset_path",
+        "name"
+      ],
+      "list_material_functions": [
+        "path",
+        "recursive"
+      ],
+      "get_material_function": [
+        "asset_path"
+      ],
+      "update_material_function": [
+        "asset_path",
+        "description",
+        "expose_to_library",
+        "library_categories",
+        "user_exposed_caption"
+      ],
+      "publish_material_function": [
+        "asset_path"
+      ],
+      "delete_material_function": [
+        "asset_path",
+        "force"
+      ],
       "list_parameters": [
         "asset_path"
       ],
@@ -1825,7 +1873,8 @@
       ],
       "create_collection": [
         "asset_path",
-        "name"
+        "name",
+        "parameters"
       ],
       "delete_collection": [
         "asset_path",
