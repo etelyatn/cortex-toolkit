@@ -38,7 +38,7 @@ Set up the project for UnrealCortex.
  6. Create or update `.mcp.json` so `mcpServers.cortex_mcp` runs `uv run --directory {plugin_root}/MCP cortex-mcp` with `CORTEX_PROJECT_DIR={project_root}`.
  7. If the user works in OpenCode, ask whether to configure OpenCode. If yes, read the project's `opencode.json` (or start from `{}`), preserve all existing top-level keys and all existing `mcp` entries, and upsert:
     - the `cortex_mcp` MCP entry — same command and `CORTEX_PROJECT_DIR` as `.mcp.json`, using the absolute project root (forward slashes);
-    - the `plugin` array entry — `"./cortex-toolkit"` when the toolkit is a submodule in the project, otherwise `"cortex-toolkit@git+https://github.com/etelyatn/cortex-toolkit.git"`. Append, never replace existing entries, and skip entries already present. Never write to the user's global `~/.config/opencode/opencode.json`.
+    - the `plugins` array entry — `"./cortex-toolkit"` when the toolkit is a submodule in the project, otherwise `"cortex-toolkit@git+https://github.com/etelyatn/cortex-toolkit.git"`. The key is `plugins` (plural); the OpenCode 1.x `plugin` key is ignored. Append, never replace existing entries, and skip entries already present. Never write to the user's global `~/.config/opencode/opencode.json`.
  8. Offer context-block injection into `CLAUDE.md` and `AGENTS.md` using the toolkit templates, filtered to detected domains.
  9. Summarize the engine path, detected domains, created files, MCP settings, and recommended next actions.
  10. If the user works in Codex, run the **Codex Verification Gate** below before declaring setup complete. "Config written" and "Codex ready" are separate states.
@@ -78,6 +78,19 @@ Run whenever the user works in Codex and setup or config files changed. The proj
 ### Completion gate
 
 Only report Codex as ready when all of the following hold: project root correct; `.mcp.json` present and valid; Unreal Editor running with a fresh port file; the session was restarted after the latest config change; and Cortex MCP is visible in the current runtime.
+
+## OpenCode Verification Gate
+
+Run whenever the user works in OpenCode and setup or config files changed. A written `plugins` entry is not a registered skill: OpenCode silently ignores an unknown or unresolvable entry.
+
+### Checklist (run in order)
+
+1. **V2 key.** Confirm `opencode.json` uses `plugins` (array). Remove any OpenCode 1.x `plugin` entry: 2.5 may normalize it, and keeping both loads the plugin twice (duplicate ID failure).
+2. **Plugin active.** Run `opencode plugin list` and confirm `cortex-toolkit` is active. A failed entry carries its error; report it instead of continuing.
+3. **Skills registered.** Run `opencode api get /api/skill` and confirm a `cortex-setup` entry appears. If the list is empty, the package may still be installing: run `/reload` (or `opencode reload`) and re-check once. If it is still empty, stop and report.
+4. **Context injection (opt-in only).** With `hooks.session_context: true`, start a session and confirm the `# Cortex Project Context` block appears. With the opt-in absent, confirm it does not.
+
+Only report OpenCode as ready when the plugin is active and the skills are listed.
 
 ## Onboarding Mode
 

@@ -122,8 +122,9 @@ if not package_path.exists():
 pkg = json.loads(package_path.read_text(encoding="utf-8"))
 if pkg.get("type") != "module":
     raise SystemExit("package.json type must be module")
-if pkg.get("main") != ".opencode/plugins/cortex.js":
-    raise SystemExit("package.json main must point at the OpenCode plugin")
+exports = pkg.get("exports") or {}
+if exports.get(".") != "./.opencode/plugins/cortex.js":
+    raise SystemExit("package.json exports must point at the OpenCode plugin")
 if pkg.get("version") != version:
     raise SystemExit("package.json version must match the codex plugin manifest")
 

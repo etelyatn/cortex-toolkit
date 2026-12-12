@@ -50,6 +50,37 @@ data_cmd("get_struct_schema") → prepare JSON → data_cmd("import_datatable_js
 core_cmd("batch_query") (multiple tables) → correlate by shared keys (FName, tags)
 ```
 
+## StringTable Workflows
+
+### Create New StringTable
+```
+data_cmd("create_string_table") → data_cmd("set_translation") (×N) → data_cmd("get_translations") (verify)
+# For bulk edits: data_cmd("update_string_table") with dry_run=true, then the same operations with dry_run=false
+```
+
+```python
+data_cmd(
+    command="create_string_table",
+    params={"string_table_path": "/Game/Data/ST_Enemies", "namespace": "Enemies"}
+)
+# Then populate:
+data_cmd(
+    command="set_translation",
+    params={
+        "string_table_path": "/Game/Data/ST_Enemies.ST_Enemies",
+        "key": "goblin.name",
+        "text": "Goblin"
+    }
+)
+```
+
+### Discover a DataAsset Class
+```
+data_cmd("list_data_asset_classes") → pick class_name/class_path → data_cmd("create_data_asset")
+```
+
+`create_data_asset` refuses abstract bases with `INVALID_OPERATION` and names a few concrete candidates. `list_data_asset_classes` is the full discovery read: concrete classes by default, `include_abstract=true` to include the bases, `path_filter` to scope Blueprint classes. Entries carry `class_name`, `class_path`, `abstract`, and `is_blueprint`; loaded Blueprint subclasses appear with their `/Game/..._C` class path.
+
 ### Large Raw Exports
 
 For large DataTable, StringTable, or DataAsset reviews, export raw payloads to files and inspect them locally instead of returning full rows or properties through chat. File-backed Data commands return a compact summary envelope with `success`, `partial`, `warnings`, `errors`, `files_written`, `targets_touched`, and nested `counts`; use the written files for full rows, entries, properties, and per-operation details.
