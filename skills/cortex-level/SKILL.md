@@ -46,6 +46,22 @@ to inspect, move, spawn, or screenshot something **while PIE is running**, targe
 
 ---
 
+## Placement Math
+
+`location` is the actor pivot, not its geometric center. Every actor/spawn reply carries
+`bounds: {min, max, center, extent}` (world-space component AABB) and `pivot` (world transform
+origin, equal to `location`); `bounds.center - pivot` is the geometric offset.
+
+- To put geometry on a surface, read the target's `bounds.center`/`bounds.max.Z`, then spawn with
+  `anchor: "bottom_center"` at that point. `anchor` also accepts `center`, `top_center`, and
+  `pivot` (default); an unknown value is `INVALID_VALUE` and spawns nothing. `level_compose` spawn
+  ops forward `anchor`.
+- To inspect a mesh asset before an actor exists, call `get_mesh_info(mesh)`: `local_bounds` are
+  relative to the mesh pivot, plus `material_slots`. Do not use `editor.run_python` for placement
+  math.
+
+---
+
 ## Create / Modify Mode
 
 ### 1. Execute the Workflow
@@ -124,7 +140,7 @@ Review the current level and provide a report:
 2. Use `get_info` for level overview (name, actor count, world type, sublevels, is_world_partition)
 3. Use `list_actors` to enumerate actors (paginate if needed)
 4. Run independent reads in parallel where possible
-5. Use `get_bounds` to understand spatial layout (narrow the filter; `include_actors: true` adds per-actor extents)
+5. Use `get_bounds` to understand spatial layout (narrow the filter; `include_actors: true` adds per-actor extents); use `get_actor` for one actor's `bounds`/`pivot` when placement is questioned
 6. Check folder organization — are actors organized logically?
 7. Check for common issues:
    - Actors without folders
