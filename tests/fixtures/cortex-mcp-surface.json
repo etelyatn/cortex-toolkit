@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
-    "plugin_ref": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
+    "plugin_commit": "4d8a55c074e680d0ace655840aeeeef5b42159b3",
+    "plugin_ref": "4d8a55c074",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -51,6 +51,7 @@
       "delete_asset",
       "delete_folder",
       "list_dirty_packages",
+      "undo",
       "shutdown",
       "batch_query"
     ],
@@ -497,11 +498,16 @@
         "recursive"
       ],
       "list_dirty_packages": [],
+      "undo": [
+        "dry_run",
+        "steps"
+      ],
       "shutdown": [
         "force"
       ],
       "batch_query": [
         "commands",
+        "label",
         "rollback_on_error",
         "steps",
         "stop_on_error",

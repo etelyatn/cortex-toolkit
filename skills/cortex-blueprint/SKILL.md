@@ -64,7 +64,7 @@ MANDATORY WORKFLOW:
 4. Issue independent read calls in parallel
 5. Pass `expected_fingerprint` on every mutation that touches a prefetched asset
 6. Design your variables[], functions[], nodes[], and connections[] as a JSON spec
-7a. NEW Blueprint → `blueprint_compose(name, path, ...)` as a SINGLE call
+7a. NEW Blueprint → `blueprint_compose(name, path, ...)` as a SINGLE call; success is one undo entry named `Cortex: Compose Blueprint "<name>"` (`core_cmd(undo, {steps:1})` reverts it; the created asset survives)
 7b. EXISTING Blueprint graph logic → the guarded workflow in `resources/typed-blueprint-authoring.md`: live context → `graph.describe_node` → preview → apply → readback, with persistence only under explicit authority. Send it as `blueprint_compose(mode="update", asset_path="...", patch={...})` or `graph_cmd(command="apply_patch", params={...})`
 8. Before a raw `graph.add_node` mutation, call `graph_cmd(command="describe_node", ...)` for the node class. Use the returned node-class contract to select accepted parameters and pin names; correct validation failures before retrying.
 

@@ -59,7 +59,7 @@ MANDATORY WORKFLOW:
 7. Create material instances if requested
 
 PROHIBITED:
-- For NEW materials: never call `create_material`, `add_node`, `connect`, `set_node_property`, or `auto_layout` individually — use `material_compose` exclusively.
+- For NEW materials: never call `create_material`, `add_node`, `connect`, `set_node_property`, or `auto_layout` individually — use `material_compose` exclusively. A successful compose is one undo entry named `Cortex: Compose Material "<name>"`; `core_cmd(undo, {steps:1})` reverts the graph without the UI, while the created asset survives.
 - For EXISTING materials with 2+ changes: never make N sequential individual tool calls — use `core_cmd(batch_query)` with `stop_on_error: true` and `$ref` wiring (see `resources/batch-pipeline-guide.md`).
 - Individual tools are only acceptable for a single isolated change on an existing asset.
 

@@ -176,7 +176,8 @@ Do not conflate them:
 - `refresh_cache` — clear all cached MCP responses
 - `schema_status` — check if `.cortex/schema/` exists, per-domain freshness and version (no editor required)
 - `get_operation_schema` — live editor construction contract for one command (`domain`, `command`) or a batch (`operations: [{domain, command}, ...]`, max 200; per-entry `error{code,message,details}`). `operations` is mutually exclusive with `domain`/`command` (`INVALID_FIELD`); more than 200 entries is `BATCH_LIMIT_EXCEEDED`, and a malformed entry refuses the whole call (`INVALID_FIELD`) instead of returning a per-entry error. `source`, `editor_instance_id` and `plugin_build_id` are top-level; the batch reply adds `count` and `operations[]`, and every error entry repeats `domain`/`command`. A single lookup returns `source`, `editor_instance_id`, `plugin_build_id`, `router`, `domain`, `command`, and `params`. A capabilities cache never proves a command is executable.
-- `batch_query` — the MCP-facing batch: run multiple commands in one round-trip with `$ref` resolution (see `resources/batch-pipeline-guide.md`); the router forwards it to the editor's native `batch` command, which `core_cmd` does not expose under that name. Requires exactly one non-empty `commands` or `steps` array and accepts `stop_on_error`, `rollback_on_error`, and `verify_rollback`. The latter two publish graph-rollback metadata only; actual rollback behavior depends on the editor implementation.
+- `batch_query` — the MCP-facing batch: run multiple commands in one round-trip with `$ref` resolution (see `resources/batch-pipeline-guide.md`); the router forwards it to the editor's native `batch` command, which `core_cmd` does not expose under that name. Requires exactly one non-empty `commands` or `steps` array and accepts `label`, `stop_on_error`, `rollback_on_error`, and `verify_rollback`. `label` titles the batch's single undo entry. The latter two publish graph-rollback metadata only; actual rollback behavior depends on the editor implementation.
+- `undo` — undo the most recent editor transaction(s) without the UI. `steps` (integer, default 1, minimum 1) undoes newest first; when fewer entries exist it undoes what exists and reports `complete: false` with `stopped_reason: "undo_history_exhausted"`. `dry_run: true` lists the affected `transactions[].title` and `available_steps` without changing anything. Reply: `requested_steps`, `undone`, `complete`, `dry_run`, `transactions`, `available_steps`, `can_undo`, `can_redo`. Refused with `INVALID_OPERATION` while a transaction is active (including inside a batch) or when real undo has nothing to undo. It reverts recorded edits only; asset creation and files already saved to disk are not rolled back.
 - `switch_editor` — select target editor by PID or index when multiple editors are running
 - `shutdown` — graceful editor shutdown. `force` (strict boolean, default `false`): with unsaved packages and no `force` the command is refused with `UNSAVED_CHANGES` (`details.dirty_packages` = `[{package, file}]`, `details.count`) and arms nothing, so the editor keeps running and a repeat is refused the same way; `force: true` discards the dirty flags, exits and reports `discarded_count`/`discarded_packages`.
 - `list_dirty_packages` — read-only, no params: `count` and `packages` (`[{package, file}]`, sorted; `file` is empty for a never-saved package; transient, script and PIE packages are excluded). Call it before a restart or shutdown to see what would be discarded.
@@ -551,7 +552,7 @@ be restored), and never saves.
 
 ### Composite
 
-- `blueprint_compose` — atomic creation of a new Blueprint with variables, functions, and initial graph nodes
+- `blueprint_compose` — atomic creation of a new Blueprint with variables, functions, and initial graph nodes; success includes the `undo` block described in `resources/batch-pipeline-guide.md` (one titled entry, asset creation not covered)
 - `blueprint_compose(mode="update", asset_path=..., patch={...})` — forwards exactly one reviewed
   `graph.apply_patch` envelope (the facade owns `asset_path` and refuses a conflicting
   `patch.asset_path`); a legacy `nodes`/`connections` update arrives without a `patch` and is refused
@@ -927,8 +928,8 @@ not supported.
 
 ### Composites
 
-- `material_compose` — atomic creation of a new Material with nodes and connections
-- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides
+- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered)
+- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered)
 - `material_compose`, `material_instance_compose`, `widget_compose` and `level_compose` accept
   `dry_run: true`: a static plan (`planned`, `validation`) with no editor call, no mutation and no
   `verification` block; editor-side asset/class existence is not checked
@@ -1009,7 +1010,7 @@ not a new MCP tool, and does not change literal `set_property` or animation bind
 
 ### Composite
 
-- `widget_compose` — atomic creation of a new UMG Widget Blueprint with an initial widget hierarchy; a
+- `widget_compose` — atomic creation of a new UMG Widget Blueprint with an initial widget hierarchy; success includes the `undo` block (one titled entry, asset creation not covered); a
   `padding` dict in a widget spec is applied as the nested `padding` object on `umg.set_padding`;
   `dry_run: true` returns the static create/widgets/animations plan without editing the asset
 
@@ -1061,7 +1062,7 @@ instance name, and `describe_class` lists the full property set for a component 
 
 ### Composite
 
-- `level_compose` — atomic placement of multiple actors with transforms in a single batch
+- `level_compose` — atomic placement of multiple actors with transforms in a single batch; success includes the `undo` block (one titled entry; no asset is created, actor edits revert)
 
 ---
 

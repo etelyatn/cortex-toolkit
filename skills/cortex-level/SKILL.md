@@ -95,7 +95,7 @@ MANDATORY WORKFLOW:
    Maximum one retry batch. If retry fails, stop and report.
 
 TOOL SELECTION RULE:
-- level_compose: 2+ spawns OR 3+ existing actor modifications OR any spawn+configure chain
+- level_compose: 2+ spawns OR 3+ existing actor modifications OR any spawn+configure chain; the batch is one undo entry named `Cortex: Compose Level (<N> operations)`, reverting it with `core_cmd(undo, {steps:1})` reverts the actor operations (no asset is created)
 - Individual tools: 1-2 existing actors with a single change (quick corrections only)
 
 PROHIBITED: Do NOT skip the Plan phase for multi-actor work. Do NOT call get_actor
