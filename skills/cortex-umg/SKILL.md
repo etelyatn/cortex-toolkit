@@ -34,7 +34,10 @@ Pass the full specification including:
 Follow this workflow:
 1. Read `.cortex/domains/umg.md` for widget conventions and styling shorthand
 2. Plan the widget hierarchy top-down
-3. **Use `widget_compose` composite tool** — single call builds the entire screen
+3. **Use `widget_compose` composite tool** — single call builds the entire screen. For a large or
+   uncertain spec, call it with `dry_run: true` first: the static plan returns `planned`
+   (create/widgets/animations) and `validation` without touching the editor. It does not verify
+   class or asset existence and returns no `verification` block.
 4. Review warnings from compilation
 5. Report final result with widget tree and stats
 

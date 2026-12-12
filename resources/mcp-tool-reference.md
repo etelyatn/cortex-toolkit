@@ -929,6 +929,9 @@ not supported.
 
 - `material_compose` — atomic creation of a new Material with nodes and connections
 - `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides
+- `material_compose`, `material_instance_compose`, `widget_compose` and `level_compose` accept
+  `dry_run: true`: a static plan (`planned`, `validation`) with no editor call, no mutation and no
+  `verification` block; editor-side asset/class existence is not checked
 
 ---
 
@@ -1007,7 +1010,8 @@ not a new MCP tool, and does not change literal `set_property` or animation bind
 ### Composite
 
 - `widget_compose` — atomic creation of a new UMG Widget Blueprint with an initial widget hierarchy; a
-  `padding` dict in a widget spec is applied as the nested `padding` object on `umg.set_padding`
+  `padding` dict in a widget spec is applied as the nested `padding` object on `umg.set_padding`;
+  `dry_run: true` returns the static create/widgets/animations plan without editing the asset
 
 ---
 

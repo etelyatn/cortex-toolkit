@@ -83,7 +83,9 @@ MANDATORY WORKFLOW:
 3. PLAN: call `get_info`, then `list_actors` or `find_actors` to understand current state.
    Design the complete `operations[]` array before touching anything.
 4. Issue independent discovery reads in parallel.
-5. BATCH: call `level_compose` once with the full spec.
+5. BATCH: call `level_compose` once with the full spec. For a large or uncertain batch, call it
+   first with `dry_run: true`: the static plan returns `planned.operations` and `validation`
+   without spawning anything, and refuses the same 200-command expansion limit as the real call.
    - Use `stop_on_error: true` if any op references `$ops[...]` from another op in the batch
    - Use `stop_on_error: false` for independent bulk modifications
    - Pass `expected_fingerprint` on each mutation guarded by `prefetched_state`

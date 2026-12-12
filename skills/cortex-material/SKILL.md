@@ -51,7 +51,10 @@ MANDATORY WORKFLOW:
 2. Use `prefetched_state` first and avoid re-fetching the same baseline
 3. Run independent read calls in parallel
 4. Design your nodes[] and connections[] arrays as a JSON spec
-5. Call `material_compose(name, path, nodes, connections)` as a SINGLE call
+5. Call `material_compose(name, path, nodes, connections)` as a SINGLE call. For a large or
+   uncertain graph, call it once with `dry_run: true` first: the static plan returns `planned`
+   (create/nodes/connections/instances) and `validation` without creating anything. It does not
+   check editor-side asset/class existence and returns no `verification` block.
 6. Include `expected_fingerprint` on every mutation that touches a prefetched asset
 7. Create material instances if requested
 
