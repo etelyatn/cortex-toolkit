@@ -172,6 +172,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-replay` | List human-enabled CortexReplay recordings (length, recording date, coverage), replay one frame-exactly in editor PIE (after a hands-off countdown the human can turn off per recording), validate that it still replays faithfully, read why a run was interrupted, check its run status, or recover an uncertain replay start |
 
+### Sequencer
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-sequencer` | Create, read, or edit Level Sequences: bindings, transform/float/bool/event/audio/camera-cut tracks, sections, keys, event endpoints, playback ranges and validation through `sequencer_cmd` |
+
 ### Reflect
 
 | Skill | Description |
@@ -216,7 +222,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── qa.md
 │   ├── umg.md
 │   ├── anim.md
-│   └── replay.md
+│   ├── replay.md
+│   └── sequencer.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...

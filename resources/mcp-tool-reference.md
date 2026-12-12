@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (14):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (15):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (3):** `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1343,6 +1343,33 @@ verdicts: use the table in [`resources/replay-workflow.md`](replay-workflow.md).
 `cortex-replay` skill. A start refusal and both one-shot start outcomes arrive as the canonical
 failure object (`success: false`, `_error`, `_message`, `isError: true`); `outcome` and
 `recovery_required`, not `isError`, decide recovery.
+
+---
+
+## Sequencer (`sequencer_cmd`)
+
+Author and inspect Level Sequences. `sequencer.get` returns the canonical model and the
+`fingerprint` object every write requires as `expected_fingerprint`.
+
+- `create` — create a LevelSequence with `display_rate` / `tick_resolution`; saves by default.
+- `get` — rates, playback range, bindings, master tracks, sections, channels, keys and
+  fingerprint. `key_limit` bounds keys per channel (default 200, max 2000).
+- `add_binding` — exactly one of `actor` (editor-world actor) or `spawnable` (actor class,
+  Blueprint or instance); returns `binding_id`, `kind`, `changed`.
+- `add_track` — `transform`, `float`, `bool`, `event` (with `binding`) or `audio`,
+  `camera_cut` (master, no binding). `float`/`bool` require a validated `property`.
+- `add_section` — half-open `[start, end)` with required `time_unit` (`tick` or `display`);
+  audio accepts `sound_asset`, camera-cut accepts `camera_binding`.
+- `set_keys` — replace float `{time,value,interp?}`, bool `{time,value}` or transform
+  `{time,location?,rotation?,scale?,interp?}` channel keys.
+- `add_event_key` — call an existing zero-parameter, zero-return non-editor-only UFUNCTION on
+  the bound object through a generated director endpoint.
+- `set_range` — half-open playback range.
+- `validate` — section/key/event/camera-cut findings; `valid` is true only without errors.
+
+Time values are never silently converted: a fractional/overflowing display-to-tick conversion
+is `TIME_NOT_REPRESENTABLE`, and readback reports both units with exactness/boundedness.
+Follow the `cortex-sequencer` skill.
 
 ---
 

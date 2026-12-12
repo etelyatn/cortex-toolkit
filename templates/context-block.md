@@ -22,4 +22,5 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | UMG | UMG widgets — menus, HUDs, dialogs | `cortex-umg` | `umg_cmd` `widget_compose` |
 | QA | PIE testing, assertions, scenario exploration | `cortex-qa` | `qa_cmd` `qa_test_step` `scenario_compose` |
 | Replay | List, replay and validate human-enabled recordings in PIE, check run status, recover an uncertain start | `cortex-replay` | `replay_cmd` |
+| Sequencer | Level sequences: bindings, tracks, keys, event endpoints, ranges, readback, validation | `cortex-sequencer` | `sequencer_cmd` |
 | Reflect | Class hierarchy, usages, refactor impact | `cortex-reflect` | `reflect_cmd` |
