@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "af0c2c7357ab466b3a2dcd6a9871bb13ddda4508",
-    "plugin_ref": "af0c2c73",
+    "plugin_commit": "249ee0a0f0759f18cc0c7e23eab8edaefd1393ac",
+    "plugin_ref": "249ee0a0",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -78,11 +78,13 @@
       "register_gameplay_tag",
       "register_gameplay_tags",
       "list_data_assets",
+      "list_data_asset_classes",
       "get_data_asset",
       "update_data_asset",
       "create_data_asset",
       "delete_data_asset",
       "list_string_tables",
+      "create_string_table",
       "get_translations",
       "set_translation",
       "update_string_table",
@@ -610,6 +612,10 @@
         "class_name",
         "path_filter"
       ],
+      "list_data_asset_classes": [
+        "include_abstract",
+        "path_filter"
+      ],
       "get_data_asset": [
         "asset_path",
         "fields"
@@ -629,6 +635,10 @@
       ],
       "list_string_tables": [
         "path_filter"
+      ],
+      "create_string_table": [
+        "namespace",
+        "string_table_path"
       ],
       "get_translations": [
         "key_pattern",
