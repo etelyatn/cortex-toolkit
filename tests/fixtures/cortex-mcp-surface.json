@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "f211700a35344b16f841e98ea457765fcedff7a5",
-    "plugin_ref": "f211700a",
+    "plugin_commit": "af0c2c7357ab466b3a2dcd6a9871bb13ddda4508",
+    "plugin_ref": "af0c2c73",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -313,6 +313,7 @@
       "list_actor_classes",
       "list_component_classes",
       "describe_class",
+      "get_mesh_info",
       "list_actors",
       "find_actors",
       "get_bounds",
@@ -1899,6 +1900,7 @@
     },
     "level": {
       "spawn_actor": [
+        "anchor",
         "class_name",
         "folder",
         "label",
@@ -1992,6 +1994,9 @@
       ],
       "describe_class": [
         "class"
+      ],
+      "get_mesh_info": [
+        "mesh"
       ],
       "list_actors": [
         "class",
