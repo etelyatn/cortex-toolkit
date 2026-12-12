@@ -140,7 +140,7 @@ impact_analysis(
 
 **Asset management:** `create`, `list`, `get_info`, `delete`, `duplicate`, `compile`, `save`, `rename`, `reparent`
 
-**Structure:** `add_variable`, `remove_variable`, `add_function`, `configure_timeline`, `set_component_defaults`, `add_scs_component`, `remove_scs_component`, `rename_scs_component`
+**Structure:** `add_variable`, `remove_variable`, `change_variable_type` (guarded: `dry_run` first, then apply with the dry run's `expected_fingerprint`; reconstructs the get/set pins), `add_function`, `configure_timeline`, `set_component_defaults`, `add_scs_component`, `remove_scs_component`, `rename_scs_component`
 
 **Class Defaults (CDO):** `get_class_defaults`, `set_class_defaults`, `list_settable_defaults`, `list_inherited_properties`
 
@@ -163,6 +163,7 @@ Read commands (`get_subgraph`, `search_nodes`) accept a `compact` boolean (defau
 | Short Name | Notes |
 |-----------|-------|
 | `Event` | Override event — requires `params: {"function_name": "ClassName.FunctionName"}` (e.g. `"Actor.ReceiveBeginPlay"`) |
+| `ComponentBoundEvent` | Component-bound event (`K2Node_ComponentBoundEvent`), created configured — requires `params: {"component_name": "MenuButton", "delegate_name": "OnClicked"}`. The component must be a Blueprint-visible object property on the Blueprint's class (Blueprint variable, designer widget with `is_variable=true`, SCS component, inherited component property); the delegate must be `BlueprintAssignable` on that property's class. Unconfigured creation, extra construction params, a non-ubergraph target and a second binding for the same component/delegate are refused. `K2Node_ActorBoundEvent` is refused (needs a live level actor). Readback publishes `component_name`/`delegate_name`. |
 | `CallFunction` | Function call — requires `params: {"function_name": "ClassName.FunctionName"}` |
 | `Branch` | If/then/else — outputs: `True`, `False` |
 | `Sequence` | Execution sequence — outputs: `then 0`, `then 1`, ... |

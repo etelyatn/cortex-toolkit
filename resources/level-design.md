@@ -121,7 +121,7 @@ Single tool for all level modifications. Pass an `operations` array:
 
 | `op` | Required fields | Optional fields |
 |------|----------------|----------------|
-| `spawn` | `class` | `id`, `label`, `location`, `rotation`, `scale`, `mesh`, `material`, `folder`, `tags`, `properties`, `level` |
+| `spawn` | `class` | `id`, `label`, `location`, `rotation`, `scale`, `mesh`, `material`, `anchor`, `folder`, `tags`, `properties`, `level` |
 | `modify` | `actor` | `label`, `folder`, `tags`, `data_layer`, `transform {location?,rotation?,scale?}`, `properties` |
 | `delete` | `actor` | `confirm_class` |
 | `duplicate` | `actor` | `id`, `offset [X,Y,Z]` |
@@ -132,7 +132,7 @@ Single tool for all level modifications. Pass an `operations` array:
 
 **`stop_on_error`:** `true` when ops depend on each other via `$ops[]` refs; `false` for independent modifications.
 
-**`properties` format:** `"ComponentName.PropertyName"` -> `set_component_property`; `"PropertyName"` -> `set_actor_property`
+**`properties` format:** `"Component.Property"` -> `set_component_property`; `"Property"` -> `set_actor_property`. `Component` is a component instance name from `list_components` (for example `LightComponent0`) or an unambiguous component class name (`PointLightComponent`, optionally `UPointLightComponent`). A class that matches two or more components refuses with `AMBIGUOUS_COMPONENT`; use the instance name from `list_components` then. Discover paths with `list_components(include_properties=true)` (name, class, bounded 20-property sample) and `describe_class` (full class property list).
 
 ### Example - Build a lighting rig
 
@@ -141,11 +141,11 @@ Single tool for all level modifications. Pass an `operations` array:
   "operations": [
     {"op": "spawn", "id": "sun", "class": "DirectionalLight",
      "rotation": [-45, 0, 0], "label": "Sun", "folder": "Lighting",
-     "properties": {"DirectionalLightComponent0.Intensity": 10}},
+     "properties": {"DirectionalLightComponent.Intensity": 10}},
     {"op": "spawn", "id": "sky", "class": "SkyLight",
      "label": "SkyLight", "folder": "Lighting"},
     {"op": "modify", "actor": "OldFillLight", "folder": "Lighting/Deprecated",
-     "properties": {"PointLightComponent0.Intensity": 0}}
+     "properties": {"PointLightComponent.Intensity": 0}}
   ],
   "stop_on_error": true,
   "save": true
@@ -187,13 +187,13 @@ Single tool for all level modifications. Pass an `operations` array:
 ## Individual Tools (for single-actor edits only)
 
 ### Actor Lifecycle
-- `spawn_actor(class_name, location?, rotation?, scale?, label?, folder?, mesh?, material?, level?)`
+- `spawn_actor(class_name, location?, rotation?, scale?, label?, folder?, mesh?, material?, level?, anchor?)`
 - `delete_actor(actor, confirm_class?)`
 - `duplicate_actor(actor, offset?)`
 - `rename_actor(actor, label)`
 
 ### Transforms and Properties
-- `get_actor(actor)` - full actor details
+- `get_actor(actor)` - full actor details, including world-space `bounds {min,max,center,extent}` and `pivot`
 - `set_transform(actor, location?, rotation?, scale?)`
 - `set_actor_property(actor, property, value)`
 - `get_actor_property(actor, property)`
@@ -227,6 +227,34 @@ Folder filters on `list_actors` and `get_bounds` include subfolders by default; 
 components, so `folder: "Bench"` matches `Bench` and `Bench/Batch` but not `Benchmark`; `list_actors`
 echoes the normalized applied `folder` and `recursive`.
 
+### Actor Placement Metadata and Anchors
+
+`get_actor`, `set_transform` and the `spawn_actor` reply carry world-space placement metadata:
+`bounds: {min, max, center, extent}` (same component-bounds semantics as `get_bounds`) plus `pivot`,
+the actor transform origin (equal to `location`). Use `bounds.center - pivot` to get the geometric
+offset; never assume `location` is the geometric center.
+
+`spawn_actor` takes an optional `anchor` that places the spawned geometry at `location` after
+`mesh`/`material` and rotation/scale are applied:
+
+| `anchor` | What sits at `location` |
+|---|---|
+| `pivot` (default) | Actor transform origin |
+| `center` | World bounds center |
+| `bottom_center` | World bounds bottom-face center |
+| `top_center` | World bounds top-face center |
+
+An unknown `anchor` is `INVALID_VALUE` and spawns nothing. Rotated actors anchor on their world AABB.
+`level_compose` spawn ops forward `anchor` unchanged. To place a cube on top of a disc:
+`get_bounds`/`get_actor` the disc for its `max.Z` and center, then spawn with
+`location: [disc.center.X, disc.center.Y, disc.max.Z], anchor: "bottom_center"`.
+
+`get_mesh_info(mesh)` reads a static mesh asset without an actor: `local_bounds` are pivot-relative
+(a bottom-corner pivot reports `min [0,0,0]`, a centered pivot reports negative minima) and
+`material_slots` lists `{index, slot_name, material}`. This replaces `editor.run_python` for mesh
+bounds/pivot/default-material questions. A missing package is `ASSET_NOT_FOUND`; a non-mesh asset is
+`INVALID_VALUE`.
+
 ### Organization (not in level_compose)
 - `group_actors(actors)` - create editor group (not supported in World Partition)
 - `ungroup_actors(group)`
@@ -235,6 +263,7 @@ echoes the normalized applied `folder` and `recursive`.
 - `list_actor_classes(category?)`
 - `list_component_classes(category?)`
 - `describe_class(class)`
+- `get_mesh_info(mesh)` - static mesh asset: pivot-relative `local_bounds` and `material_slots`
 
 ### Streaming and Persistence
 - `get_info()`
