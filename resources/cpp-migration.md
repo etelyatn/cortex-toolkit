@@ -352,6 +352,7 @@ blueprint_cmd(command="adopt_native_member", params={
 | `adopt_scs_into_native` | `asset_path`, `mappings` (`[{scs_node, native_component}]`) | `copy` (any of `transform`, `properties`, `attach`; default all), `remove_scs` (false; required when the SCS node has the inherited component's name), `dry_run`, `expected_fingerprint`, `compile` (true), `save` (false), `acknowledged_losses` |
 | `swap_scs_component_class` | `asset_path`, `component_name`, `new_class` | `dry_run`, `expected_fingerprint`, `compile` (true), `save` (false), `acknowledged_losses` |
 | `remove_variable` | `asset_path`, `name` | `dry_run`, `expected_fingerprint`, `compile` (false), `save` (false), `remove_referencing_nodes` (false), `acknowledged_losses` |
+| `change_variable_type` | `asset_path`, `variable`, `type` | `dry_run`, `expected_fingerprint`, `compile` (true), `save` (false), `acknowledged_losses` |
 | `clear_recovery_block` | `asset_path` | `dry_run` (false; verifies `would_clear`, clears nothing) |
 
 **Dirty packages after adoption.** An `adopt_native_member` apply publishes `dirty_packages`: package names that became dirty during the run, excluding packages already dirty. The compile and placed-actor reinstancing can dirty map and instance packages even when every carried value was unchanged (`cdo_delta` empty). Treat the list as the complete set to save or discard deliberately; never assume only the Blueprint package changed.

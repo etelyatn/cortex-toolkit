@@ -140,7 +140,7 @@ impact_analysis(
 
 **Asset management:** `create`, `list`, `get_info`, `delete`, `duplicate`, `compile`, `save`, `rename`, `reparent`
 
-**Structure:** `add_variable`, `remove_variable`, `add_function`, `configure_timeline`, `set_component_defaults`, `add_scs_component`, `remove_scs_component`, `rename_scs_component`
+**Structure:** `add_variable`, `remove_variable`, `change_variable_type` (guarded: `dry_run` first, then apply with the dry run's `expected_fingerprint`; reconstructs the get/set pins), `add_function`, `configure_timeline`, `set_component_defaults`, `add_scs_component`, `remove_scs_component`, `rename_scs_component`
 
 **Class Defaults (CDO):** `get_class_defaults`, `set_class_defaults`, `list_settable_defaults`, `list_inherited_properties`
 
