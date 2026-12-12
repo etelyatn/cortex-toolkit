@@ -33,6 +33,28 @@ level_cmd("find_actors", params={"pattern": "Wall*"}) → level_compose (duplica
 level_cmd("get_actor") → level_cmd("delete_actor", params={"actor": "...", "confirm_class": "StaticMeshActor"}) → level_cmd("save_level")
 ```
 
+### Place on a Surface (anchored spawn)
+
+`location` alone places the actor pivot, which is not the geometric center for every mesh. Read the
+target's world bounds, then anchor the spawned geometry to the point:
+
+```
+level_cmd("get_actor", params={"actor": "Disc"})
+  → bounds.center, bounds.max.Z
+
+level_cmd("spawn_actor", params={
+    "class_name": "StaticMeshActor",
+    "mesh": "/Engine/BasicShapes/Cube.Cube",
+    "location": [disc_center_x, disc_center_y, disc_max_z],
+    "anchor": "bottom_center"
+})
+```
+
+`anchor` values: `pivot` (default), `center`, `bottom_center`, `top_center`. The reply carries the
+final `bounds` and `pivot`, so no second read is needed. In `level_compose`, put the same `anchor`
+on the spawn op. For an asset-level pivot question (before any actor exists), use
+`get_mesh_info(mesh)` — its `local_bounds` are relative to the mesh pivot.
+
 ### Spawn into Sublevel
 ```
 level_cmd("list_sublevels") → level_cmd("load_sublevel") (if needed) → level_cmd("spawn_actor", params={"class_name": "...", "level": "SublevelShortName"})
@@ -363,7 +385,29 @@ Key details:
 - `location` is an **[X, Y, Z] array** (not an object with x/y/z keys)
 
 ### Actor Details (from get_actor)
-Includes all summary fields plus: `blueprint`, `rotation`, `scale`, `mobility`, `hidden`, `parent`, `components`, `component_count`.
+Includes all summary fields plus: `blueprint`, `rotation`, `scale`, `mobility`, `hidden`, `parent`, `components`, `component_count`, and the placement metadata `bounds {min, max, center, extent}` (world-space component AABB) and `pivot` (world transform origin, equal to `location`). `bounds.center - pivot` is the geometric offset that `location` does not report. The `set_transform` and `spawn_actor` replies carry the same `bounds`/`pivot`.
+
+### get_mesh_info
+```json
+{
+  "mesh": "/Engine/BasicShapes/Cube.Cube",
+  "local_bounds": {"min": [-50,-50,-50], "max": [50,50,50], "center": [0,0,0], "extent": [50,50,50]},
+  "material_slots": [{"index": 0, "slot_name": "WorldGridMaterial", "material": "/Engine/EngineMaterials/WorldGridMaterial.WorldGridMaterial"}]
+}
+```
+
+`local_bounds` are mesh-local, i.e. relative to the mesh pivot. A bottom-corner pivot reports `min [0,0,0]`; a centered pivot reports negative minima. `material` is empty when a slot has no material. Missing package → `ASSET_NOT_FOUND`; a loaded non-mesh asset → `INVALID_VALUE`.
+
+### Spawn anchor (from spawn_actor)
+```json
+{
+  "name": "StaticMeshActor_0",
+  "location": [0, 0, 50],
+  "bounds": {"min": [-50,-50,0], "max": [50,50,100], "center": [0,0,50], "extent": [50,50,50]},
+  "pivot": [0, 0, 50]
+}
+```
+Anchors: `pivot` (default), `center`, `bottom_center`, `top_center`; unknown values refuse with `INVALID_VALUE`. Rotated actors anchor on the world AABB.
 
 ### get_actor_property / set_actor_property
 ```json
