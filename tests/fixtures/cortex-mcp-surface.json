@@ -1,8 +1,8 @@
 {
   "provenance": {
-    "plugin_commit": "249ee0a0f0759f18cc0c7e23eab8edaefd1393ac",
-    "plugin_ref": "249ee0a0",
-    "plugin_dirty": false
+    "plugin_commit": "5e94f14ce0c3bf32bc519b5bc91e41cf708122d4",
+    "plugin_ref": "main",
+    "plugin_dirty": true
   },
   "exposed_tools": [
     "anim_cmd",
@@ -34,6 +34,7 @@
     "scan_project",
     "scenario_compose",
     "schema_generate",
+    "sequencer_cmd",
     "statetree_cmd",
     "statetree_compose",
     "umg_cmd",
@@ -404,6 +405,17 @@
       "start_replay",
       "get_run",
       "cancel_replay"
+    ],
+    "sequencer": [
+      "create",
+      "get",
+      "add_binding",
+      "add_track",
+      "add_section",
+      "set_keys",
+      "add_event_key",
+      "set_range",
+      "validate"
     ],
     "anim": [
       "add_curve",
@@ -2464,6 +2476,79 @@
       ],
       "cancel_replay": [
         "run_id"
+      ]
+    },
+    "sequencer": {
+      "create": [
+        "asset_path",
+        "display_rate",
+        "save",
+        "tick_resolution"
+      ],
+      "get": [
+        "asset_path",
+        "key_limit"
+      ],
+      "add_binding": [
+        "actor",
+        "asset_path",
+        "expected_fingerprint",
+        "name",
+        "save",
+        "spawnable"
+      ],
+      "add_track": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "property",
+        "save",
+        "track_type"
+      ],
+      "add_section": [
+        "asset_path",
+        "binding",
+        "camera_binding",
+        "end",
+        "expected_fingerprint",
+        "save",
+        "sound_asset",
+        "start",
+        "time_unit",
+        "track"
+      ],
+      "set_keys": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "keys",
+        "save",
+        "section",
+        "time_unit",
+        "track"
+      ],
+      "add_event_key": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "function",
+        "save",
+        "section",
+        "time",
+        "time_unit",
+        "track"
+      ],
+      "set_range": [
+        "asset_path",
+        "end",
+        "expected_fingerprint",
+        "save",
+        "start",
+        "time_unit"
+      ],
+      "validate": [
+        "asset_path",
+        "finding_limit"
       ]
     },
     "anim": {
