@@ -132,6 +132,8 @@ Single tool for all level modifications. Pass an `operations` array:
 
 **`stop_on_error`:** `true` when ops depend on each other via `$ops[]` refs; `false` for independent modifications.
 
+**`dry_run`:** `true` validates the spec locally and returns `planned: {operations, save}` plus `validation` without spawning or modifying anything. It also refuses plans expanding past the same 200-command limit as the real call. Static only: no editor-side class/asset checks and no `verification` block.
+
 **`properties` format:** `"Component.Property"` -> `set_component_property`; `"Property"` -> `set_actor_property`. `Component` is a component instance name from `list_components` (for example `LightComponent0`) or an unambiguous component class name (`PointLightComponent`, optionally `UPointLightComponent`). A class that matches two or more components refuses with `AMBIGUOUS_COMPONENT`; use the instance name from `list_components` then. Discover paths with `list_components(include_properties=true)` (name, class, bounded 20-property sample) and `describe_class` (full class property list).
 
 ### Example - Build a lighting rig

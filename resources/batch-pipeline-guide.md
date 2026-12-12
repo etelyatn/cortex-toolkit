@@ -166,6 +166,12 @@ Steps 0 and 2 succeeded despite failures at steps 1 and 3.
 
 `blueprint_compose`, `level_compose`, `material_compose`, `widget_compose`, `statetree_compose`, `scenario_compose`, `gen_compose` and the editor composites run such a batch internally. On a failed step the tool returns the canonical MCP failure object, not a successful batch envelope: `success: false`, `_error` = that step's native `error_code` (`INVALID_OPERATION` when the step reported none), `_message` = the step summary, plus the failed step(s) and progress counts as details, with `isError` set. The per-step `error_code`/`error_message` shown above stay inside the batch results; they are not the top-level shape of a composite failure.
 
+`level_compose`, `material_compose`, `material_instance_compose` and `widget_compose` also accept
+`dry_run: true`. That is a **static** dry run: local validation plus the `planned` operation list and
+`validation: {ok, errors}`, with no batch sent and nothing created or modified. It never returns a
+`verification` block and does not check editor-side asset/class existence; `dry_run: false` or an
+omitted flag keeps the real batch path.
+
 ### $ref Error Cases
 
 | Case | Error |
@@ -378,7 +384,7 @@ This prevents orphaned partial assets that block retries with `ASSET_ALREADY_EXI
 **Deferred to Feature Requests:**
 - Automatic batch splitting (Python auto-splits batches > 200 into phases)
 - Configurable MaxBatchSize via `UCortexSettings`
-- Dry run mode (validate batch without executing)
+- Generic batch dry run (the four asset/scene composites have a static `dry_run`; raw `batch` does not)
 - Rollback/transactional batch (undo completed steps on error)
 
 ## Examples
