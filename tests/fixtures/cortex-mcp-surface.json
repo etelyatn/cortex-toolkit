@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "0f54ee727112d05bc082771a710419a26c9c86b6",
-    "plugin_ref": "0f54ee727112d05bc082771a710419a26c9c86b6",
+    "plugin_commit": "af0c2c7357ab466b3a2dcd6a9871bb13ddda4508",
+    "plugin_ref": "af0c2c73",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -215,7 +215,10 @@
       "get_commonui_info",
       "get_live_widgets",
       "snapshot_live_widgets",
-      "diff_live_widgets"
+      "diff_live_widgets",
+      "get_live_tree",
+      "find_live",
+      "act"
     ],
     "editor": [
       "start_pie",
@@ -1538,6 +1541,29 @@
       ],
       "diff_live_widgets": [
         "label"
+      ],
+      "get_live_tree": [
+        "depth",
+        "include_hidden",
+        "max_nodes",
+        "out_path",
+        "player"
+      ],
+      "find_live": [
+        "class",
+        "limit",
+        "name",
+        "player",
+        "text",
+        "visible_only"
+      ],
+      "act": [
+        "action",
+        "amount",
+        "dry_run",
+        "player",
+        "ref",
+        "text"
       ]
     },
     "editor": {
