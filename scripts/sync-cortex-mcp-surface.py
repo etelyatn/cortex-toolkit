@@ -42,6 +42,7 @@ SNAPSHOT = Path(__file__).resolve().parent.parent / "tests" / "fixtures" / "cort
 CORE_FACADE_COMMANDS = [
     "get_status",
     "get_capabilities",
+    "capabilities",
     "schema_status",
     "get_data_catalog",
     "switch_editor",
@@ -278,12 +279,13 @@ def generate(plugin: Path, ref: str | None) -> dict:
         recorder = _RecordingServer()
         server._register_explicit_tools(recorder, server._connection)
         # Parameters the Python router owns, per command: limit/cursor exist only on the cache-owned
-        # paginated reads; the capabilities projection owns `detail` and `domain`. Any other command
-        # forwards the field to a strict native contract, which refuses it.
+        # paginated reads; the capabilities projections own `detail`/`domain` and `domain`/`format`.
+        # Any other command forwards the field to a strict native contract, which refuses it.
         python_owned: dict[str, list[str]] = {}
         for qualified in sorted(routers.CACHED_PAGE_ARRAYS):
             python_owned[qualified] = ["cursor", "limit"]
         python_owned["core.get_capabilities"] = ["detail", "domain"]
+        python_owned["core.capabilities"] = ["domain", "format"]
 
     exposed = sorted(set(recorder.names))
     legacy: set[str] = set()

@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "4d8a55c074e680d0ace655840aeeeef5b42159b3",
-    "plugin_ref": "4d8a55c074",
+    "plugin_commit": "6950342350eb1e645e09efc1e777b294f40f6fc9",
+    "plugin_ref": "6950342350eb1e645e09efc1e777b294f40f6fc9",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -34,6 +34,7 @@
     "scan_project",
     "scenario_compose",
     "schema_generate",
+    "sequencer_cmd",
     "statetree_cmd",
     "statetree_compose",
     "umg_cmd",
@@ -51,7 +52,6 @@
       "delete_asset",
       "delete_folder",
       "list_dirty_packages",
-      "undo",
       "shutdown",
       "batch_query"
     ],
@@ -413,6 +413,17 @@
       "get_run",
       "cancel_replay"
     ],
+    "sequencer": [
+      "create",
+      "get",
+      "add_binding",
+      "add_track",
+      "add_section",
+      "set_keys",
+      "add_event_key",
+      "set_range",
+      "validate"
+    ],
     "anim": [
       "add_curve",
       "add_montage_section",
@@ -498,16 +509,11 @@
         "recursive"
       ],
       "list_dirty_packages": [],
-      "undo": [
-        "dry_run",
-        "steps"
-      ],
       "shutdown": [
         "force"
       ],
       "batch_query": [
         "commands",
-        "label",
         "rollback_on_error",
         "steps",
         "stop_on_error",
@@ -2511,6 +2517,79 @@
         "run_id"
       ]
     },
+    "sequencer": {
+      "create": [
+        "asset_path",
+        "display_rate",
+        "save",
+        "tick_resolution"
+      ],
+      "get": [
+        "asset_path",
+        "key_limit"
+      ],
+      "add_binding": [
+        "actor",
+        "asset_path",
+        "expected_fingerprint",
+        "name",
+        "save",
+        "spawnable"
+      ],
+      "add_track": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "property",
+        "save",
+        "track_type"
+      ],
+      "add_section": [
+        "asset_path",
+        "binding",
+        "camera_binding",
+        "end",
+        "expected_fingerprint",
+        "save",
+        "sound_asset",
+        "start",
+        "time_unit",
+        "track"
+      ],
+      "set_keys": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "keys",
+        "save",
+        "section",
+        "time_unit",
+        "track"
+      ],
+      "add_event_key": [
+        "asset_path",
+        "binding",
+        "expected_fingerprint",
+        "function",
+        "save",
+        "section",
+        "time",
+        "time_unit",
+        "track"
+      ],
+      "set_range": [
+        "asset_path",
+        "end",
+        "expected_fingerprint",
+        "save",
+        "start",
+        "time_unit"
+      ],
+      "validate": [
+        "asset_path",
+        "finding_limit"
+      ]
+    },
     "anim": {
       "list_assets": [
         "asset_type",
@@ -2843,12 +2922,17 @@
     "core.get_capabilities": [
       "detail",
       "domain"
+    ],
+    "core.capabilities": [
+      "domain",
+      "format"
     ]
   },
   "facade_commands": {
     "core": [
       "get_status",
       "get_capabilities",
+      "capabilities",
       "schema_status",
       "get_data_catalog",
       "switch_editor",
