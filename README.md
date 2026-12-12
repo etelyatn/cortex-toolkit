@@ -53,9 +53,10 @@ Tell OpenCode:
 Fetch and follow instructions from https://raw.githubusercontent.com/etelyatn/cortex-toolkit/main/.opencode/INSTALL.md
 ```
 
-This installs the toolkit as a plugin from git and registers the `cortex-*` skills. The INSTALL.md
-quick start then walks you through `cortex-setup` (project setup and onboarding), `cortex-editor`
-(editor connection), and the domain skills. Full details: [`.opencode/INSTALL.md`](.opencode/INSTALL.md).
+Requires OpenCode 2.x. This adds the toolkit to the OpenCode `plugins` array and registers the
+`cortex-*` skills. The INSTALL.md quick start then walks you through `cortex-setup` (project setup and
+onboarding), `cortex-editor` (editor connection), and the domain skills, and shows how to verify the
+registration (`opencode api get /api/skill`). Full details: [`.opencode/INSTALL.md`](.opencode/INSTALL.md).
 
 ### Manual Setup
 

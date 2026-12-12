@@ -3,7 +3,9 @@
   "version": "0.12.45",
   "description": "AI-powered Unreal Engine development toolkit for UnrealCortex.",
   "type": "module",
-  "main": ".opencode/plugins/cortex.js",
+  "exports": {
+    ".": "./.opencode/plugins/cortex.js"
+  },
   "private": true,
   "license": "MIT"
 }

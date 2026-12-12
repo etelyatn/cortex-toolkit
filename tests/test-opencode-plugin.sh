@@ -35,11 +35,26 @@ plugin_path = root / ".opencode" / "plugins" / "cortex.js"
 if not plugin_path.exists():
     raise SystemExit(f"missing OpenCode plugin: {plugin_path}")
 plugin = plugin_path.read_text(encoding="utf-8")
-if "export const CortexPlugin" not in plugin:
-    raise SystemExit("plugin must export CortexPlugin")
-for hook in ("config", "messages.transform", "session.compacting"):
-    if hook not in plugin:
-        raise SystemExit(f"plugin must register hook {hook!r}")
+if not ('from "@opencode/plugin"' in plugin or "from '@opencode/plugin'" in plugin):
+    raise SystemExit("plugin must import from @opencode/plugin")
+if "export default Plugin.define(" not in plugin:
+    raise SystemExit("plugin must export a default Plugin.define() (OpenCode V2)")
+if "export const CortexPlugin" in plugin:
+    raise SystemExit("plugin must not use the OpenCode V1 export shape")
+if "config.skills.paths" in plugin:
+    raise SystemExit("plugin must not use the OpenCode V1 config hook")
+def needs(token):
+    if token not in plugin:
+        raise SystemExit(f"plugin must use {token!r}")
+
+needs("ctx.skill.transform")
+needs("ctx.session.get({ sessionID")
+if 'ctx.session.hook("context"' not in plugin and "ctx.session.hook('context'" not in plugin:
+    raise SystemExit("plugin must register the context session hook")
+if 'ctx.session.hook("compaction"' not in plugin and "ctx.session.hook('compaction'" not in plugin:
+    raise SystemExit("plugin must register the compaction session hook")
+if "`bash`" in plugin:
+    raise SystemExit("plugin tool mapping must name the V2 shell tool, not bash")
 
 # Root package.json
 package_path = root / "package.json"
@@ -48,8 +63,11 @@ if not package_path.exists():
 pkg = json.loads(package_path.read_text(encoding="utf-8"))
 if pkg.get("type") != "module":
     raise SystemExit("package.json type must be module")
-if pkg.get("main") != ".opencode/plugins/cortex.js":
-    raise SystemExit("package.json main must point at the OpenCode plugin")
+exports = pkg.get("exports") or {}
+if exports.get(".") != "./.opencode/plugins/cortex.js":
+    raise SystemExit("package.json exports must point at the OpenCode plugin")
+if "main" in pkg:
+    raise SystemExit("package.json must not declare a V1 main entry")
 
 codex_manifest = json.loads((root / ".codex-plugin" / "plugin.json").read_text(encoding="utf-8"))
 codex_version = codex_manifest.get("version", "")
@@ -108,6 +126,8 @@ if not (root / "docs" / "opencode-setup.md").exists():
 readme = (root / "README.md").read_text(encoding="utf-8")
 if "OpenCode" not in readme:
     raise SystemExit("README must mention OpenCode")
+if "plugins" not in readme:
+    raise SystemExit("README must document the OpenCode V2 plugins key")
 if "## Agents" in readme:
     raise SystemExit("README must not contain an Agents section")
 
@@ -126,6 +146,20 @@ if RUN_SETUP not in install_md.lower():
     raise SystemExit("INSTALL.md must instruct running cortex-setup")
 if install_md.lower().find(RUN_SETUP) < install_md.find(GIT_SPEC):
     raise SystemExit("INSTALL.md must present the git-backed install before instructing cortex-setup")
+if '"plugins"' not in install_md:
+    raise SystemExit("INSTALL.md must use the OpenCode V2 plugins key")
+if re.search(r'"plugin"\s*:', install_md):
+    raise SystemExit("INSTALL.md must not use the ignored OpenCode V1 plugin key")
+if "opencode api get /api/skill" not in install_md:
+    raise SystemExit("INSTALL.md must include a skill-registration verification command")
+setup_skill = (root / "skills" / "cortex-setup" / "SKILL.md").read_text(encoding="utf-8")
+if "`plugins` array entry" not in setup_skill:
+    raise SystemExit("cortex-setup must write the OpenCode V2 plugins array")
+if "`plugin` array entry" in setup_skill:
+    raise SystemExit("cortex-setup must not write the ignored OpenCode V1 plugin array")
+opencode_setup = (root / "docs" / "opencode-setup.md").read_text(encoding="utf-8")
+if "plugins" not in opencode_setup:
+    raise SystemExit("docs/opencode-setup.md must document the V2 plugins key")
 
 print("opencode plugin tests passed")
 PY
