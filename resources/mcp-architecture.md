@@ -25,6 +25,16 @@ Built-in commands (no namespace): `get_status`, `get_capabilities`
 
 The Python router adds **Python-only** `detail` (`names` default / `full`) and `domain` parameters to `get_capabilities`. They are validated and stripped before the native call — the native command receives neither. `detail=names` (the default) lists each domain's commands as bare name strings; `domain=<name>` narrows either view to one registered domain. Ask for `detail=full, domain=<name>` (or use `get_operation_schema` / `profile_operation_schema`) when you need descriptions and per-command parameter signatures.
 
+`core_cmd capabilities` is the compact command index over the same document: one entry per command
+with its required params. Use it to answer "what can Cortex do here, and which inputs must I have
+ready?" in one call; `domain` scopes it and `format:"text"` (json is the default) returns the
+minimum-token one-line-per-command map. Optional params and exact contracts stay in
+`core.get_operation_schema`. When the editor is not connected it reads the Saved capabilities cache
+(or the generated fallback) and reports `source` / `editor_available:false`, so the map is readable
+but the listed commands cannot run until the editor reconnects. The text form is also exposed as the
+`cortex://capabilities` MCP resource for clients that cache it; a narrowed `CORTEX_TOOLSET` does not
+register the resource.
+
 ## MCP Server
 
 - **Location:** `Plugins/UnrealCortex/MCP/src/cortex_mcp/`
