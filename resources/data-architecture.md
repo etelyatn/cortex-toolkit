@@ -28,7 +28,7 @@ Design data schemas, create and populate DataTables/DataAssets/CurveTables, and 
    - Define struct fields with appropriate types
    - Plan references between tables (FName keys, soft references)
    - Include GameplayTags for categorization where appropriate
-3. **Create assets** — use `data_cmd(command="create_datatable")` to create new DataTables via MCP, or guide creation in editor
+3. **Create assets** — use `data_cmd(command="create_datatable")` for DataTables, `data_cmd(command="create_string_table")` for StringTables, or `data_cmd(command="create_data_asset")` after choosing a concrete class with `data_cmd(command="list_data_asset_classes")`, or guide creation in editor
 4. **Choose write path by scope** — use direct mutation commands for small targeted changes; for large migrations, export raw files first, export schema when validators need one deterministic schema artifact, compare exported snapshots with `compare_data_json`, then preview/apply queue files with `apply_import_ops_json`
 5. **Populate data** — use `data_cmd(command="add_datatable_row")`, `data_cmd(command="import_datatable_json")`, `data_cmd(command="set_translation")`, `data_cmd(command="update_string_table")`, or `data_cmd(command="apply_import_ops_json")` as appropriate
 6. **Validate** — verify data integrity, reference resolution, tag validity, snapshot diffs, and file-backed import reports
@@ -54,6 +54,42 @@ data_cmd(
 ```
 data_cmd("create_datatable") → data_cmd("add_datatable_row") (×N) OR data_cmd("import_datatable_json") → data_cmd("query_datatable") (verify)
 ```
+
+## Creating StringTables via MCP
+
+Use `data_cmd(command="create_string_table")` to start a localization workflow without leaving the data domain:
+
+```python
+data_cmd(
+    command="create_string_table",
+    params={"string_table_path": "/Game/Data/ST_CodexEntries", "namespace": "CodexEntries"}
+)
+# Returns: {"string_table_path": "/Game/Data/ST_CodexEntries.ST_CodexEntries", "namespace": "CodexEntries", "created": true}
+```
+
+- `namespace` is optional; omitted, the StringTable namespace defaults to the asset name.
+- The asset is validated, saved, and registered like any editor-created StringTable.
+- A duplicate path is `ASSET_ALREADY_EXISTS`; a bare, relative, `/Engine`, or otherwise non-writable path is `INVALID_FIELD`.
+
+**Typical StringTable creation workflow:**
+```
+data_cmd("create_string_table") → data_cmd("set_translation") (×N) → data_cmd("get_translations") (verify)
+# For bulk edits: data_cmd("update_string_table") with dry_run=true, then the same operations with dry_run=false
+```
+
+## Choosing a DataAsset class
+
+`data_cmd(command="create_data_asset")` needs a concrete `UDataAsset` subclass. The abstract bases (`DataAsset`, `PrimaryDataAsset`) refuse with `INVALID_OPERATION`; the refusal names a few concrete candidates. To see the full picture:
+
+```python
+data_cmd(command="list_data_asset_classes")
+# {"classes": [{"class_name": "ItemData", "class_path": "/Script/MyGame.ItemData", "abstract": false, "is_blueprint": false}, ...], "count": N, "include_abstract": false}
+
+data_cmd(command="list_data_asset_classes", params={"include_abstract": True})       # add abstract bases
+data_cmd(command="list_data_asset_classes", params={"path_filter": "/Game/Data"})   # scope to Blueprint classes
+```
+
+Pass either `class_name` (short name) or `class_path` to `create_data_asset`. The list covers loaded classes, which is exactly what the create command resolves; a Blueprint DataAsset subclass appears after its generated class is loaded, with `is_blueprint: true` and its `/Game/..._C` class path.
 
 ## Localization Migration Workflow
 

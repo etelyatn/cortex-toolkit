@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "af0c2c7357ab466b3a2dcd6a9871bb13ddda4508",
-    "plugin_ref": "af0c2c73",
+    "plugin_commit": "e64ffc026bd29cfd8a0b8afd25d6f23d92938cb6",
+    "plugin_ref": "e64ffc026bd29cfd8a0b8afd25d6f23d92938cb6",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -78,11 +78,13 @@
       "register_gameplay_tag",
       "register_gameplay_tags",
       "list_data_assets",
+      "list_data_asset_classes",
       "get_data_asset",
       "update_data_asset",
       "create_data_asset",
       "delete_data_asset",
       "list_string_tables",
+      "create_string_table",
       "get_translations",
       "set_translation",
       "update_string_table",
@@ -215,10 +217,7 @@
       "get_commonui_info",
       "get_live_widgets",
       "snapshot_live_widgets",
-      "diff_live_widgets",
-      "get_live_tree",
-      "find_live",
-      "act"
+      "diff_live_widgets"
     ],
     "editor": [
       "start_pie",
@@ -610,6 +609,10 @@
         "class_name",
         "path_filter"
       ],
+      "list_data_asset_classes": [
+        "include_abstract",
+        "path_filter"
+      ],
       "get_data_asset": [
         "asset_path",
         "fields"
@@ -629,6 +632,10 @@
       ],
       "list_string_tables": [
         "path_filter"
+      ],
+      "create_string_table": [
+        "namespace",
+        "string_table_path"
       ],
       "get_translations": [
         "key_pattern",
@@ -1541,29 +1548,6 @@
       ],
       "diff_live_widgets": [
         "label"
-      ],
-      "get_live_tree": [
-        "depth",
-        "include_hidden",
-        "max_nodes",
-        "out_path",
-        "player"
-      ],
-      "find_live": [
-        "class",
-        "limit",
-        "name",
-        "player",
-        "text",
-        "visible_only"
-      ],
-      "act": [
-        "action",
-        "amount",
-        "dry_run",
-        "player",
-        "ref",
-        "text"
       ]
     },
     "editor": {

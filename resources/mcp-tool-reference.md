@@ -282,12 +282,16 @@ read and write the whole value as engine text (`(X=1,Y=2,Z=3)`).
 - **File-backed imports:** `apply_import_ops_json`
 - **Type replacement (UDS/UDE → native):** `plan_type_replacement`, `verify_type_replacement`
 - **GameplayTags:** `list_gameplay_tags`, `validate_gameplay_tag`, `register_gameplay_tag`, `register_gameplay_tags`, `resolve_tags`
-- **DataAssets:** `list_data_assets`, `get_data_asset`, `update_data_asset`
+- **DataAssets:** `list_data_assets`, `list_data_asset_classes`, `get_data_asset`, `update_data_asset`
 - **CurveTables:** `list_curve_tables`, `get_curve_table`, `update_curve_table_row`
-- **StringTables:** `list_string_tables`, `get_translations`, `set_translation`, `update_string_table`
+- **StringTables:** `list_string_tables`, `create_string_table`, `get_translations`, `set_translation`, `update_string_table`
 - **Search:** `search_assets`
 
 `get_struct_schema` accepts a struct short name, the `F`-toggled name, or an object path under any mounted package root (`/Script/Module.FMyStruct`, a `/Game/...` user struct asset, plugin or engine content). An object path is loaded only when it exists and the Asset Registry says it is a struct; a non-struct asset is refused without loading.
+
+`create_string_table` starts a localization workflow without leaving the data domain: `{string_table_path, namespace?}` creates and saves the asset, the namespace defaults to the asset name, and the returned `string_table_path` is ready for `set_translation` / `update_string_table`. Duplicate paths refuse with `ASSET_ALREADY_EXISTS` and an invalid or non-writable path refuses with `INVALID_FIELD`.
+
+`create_data_asset` refuses an abstract class with `INVALID_OPERATION`. To recover, call `list_data_asset_classes`: it lists the loaded `UDataAsset` subclasses the create command can resolve, concrete only by default (`include_abstract=true` adds the abstract bases with `abstract: true`), with optional `path_filter`. Each entry carries `class_name`, `class_path`, `abstract`, and `is_blueprint`; pass either name form to `create_data_asset`. The abstract refusal also names up to five concrete candidates.
 
 For large or repeatable data migrations, use raw export commands for large reads, `export_schema_json` for offline validation inputs, `compare_data_json` for exported-snapshot review, and `apply_import_ops_json` for the guarded write phase. Small targeted edits should still use direct mutation commands.
 

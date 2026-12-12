@@ -12,7 +12,7 @@ Creates, populates, and reviews data assets following the `resources/data-archit
 Determine mode from user intent:
 
 - **Create/Modify**: User wants to build or change data assets
-  Examples: "create a DataTable", "add rows to DT_Weapons", "import data from CSV", "create a CurveTable for level XP", "rename StringTable keys", "migrate localized text references", "apply a file-backed import plan", "run a migration queue"
+  Examples: "create a DataTable", "add rows to DT_Weapons", "import data from CSV", "create a StringTable", "add localized strings", "create a CurveTable for level XP", "find a DataAsset class", "rename StringTable keys", "migrate localized text references", "apply a file-backed import plan", "run a migration queue"
   → Follow the `resources/data-architecture.md` guide.
 
 - **Review/Balance**: User wants to audit, analyze, or validate existing data
@@ -55,7 +55,7 @@ WORKFLOW:
    - large raw reads or migration-planning inputs: use data_cmd(command="export_datatable_json"), data_cmd(command="export_string_table_json"), data_cmd(command="export_data_assets_json"), or data_cmd(command="export_bulk_json")
    - reconcile/audit between exported snapshots: use data_cmd(command="compare_data_json")
    - large/repeatable writes or externally prepared batches: use data_cmd(command="apply_import_ops_json")
-5. Create the asset via data_cmd(command="create_datatable") or equivalent
+5. Create the asset via data_cmd(command="create_datatable") for DataTables, data_cmd(command="create_string_table") for StringTables, or data_cmd(command="create_data_asset") after data_cmd(command="list_data_asset_classes") identifies a concrete class
 6. For direct bulk localization edits, use data_cmd(command="update_string_table") with explicit dry_run=true first, inspect operation_results, then apply the same ordered operations
 7. For file-backed imports, run data_cmd(command="apply_import_ops_json") with dry_run=true first, inspect the report file, and only perform a real apply after explicit user intent with dry_run=false and apply=true. Treat file-backed MCP responses as compact envelopes — read aggregate counts from nested `counts`, and inspect the exported payload or durable report file for details
 8. For table-backed FText migrations, audit references with data_cmd(command="search_datatable_content", params={"search_mode": "string_table_refs", ...})
