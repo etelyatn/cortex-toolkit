@@ -119,6 +119,37 @@ instead of reading the whole node when you only need one or two values.
 
 **Collections:** `list_collections`, `get_collection`, `create_collection`, `delete_collection`, `add_collection_parameter`, `remove_collection_parameter`, `set_collection_parameter`
 
+## Cost and Reuse
+
+A composed graph is not proof the material is usable. After authoring (and once compilation is
+available through the plugin), read real cost with `get_statistics`:
+
+```python
+material_cmd(command="get_statistics", params={
+    "asset_path": "/Game/Materials/M_Effect",
+    "platform": "PCD3D_SM6",
+    "compile": True,
+})
+```
+
+Report `instruction_count`, `texture_samples`, `sampler_count` and `representative_shaders` instead
+of claiming the effect is cheap. `compile=true` performs real shader work and can take seconds; omit
+it when only an already-compiled resource needs reading (`compiled: false` is a valid answer). Use
+the same call per platform when the project targets mobile or console.
+
+Reuse is the other cost lever: repeated Fresnel/Lerp stacks belong in a `UMaterialFunction`, not
+copied into every material. Create one with `material.create_material_function`, author it with the
+normal graph commands, `publish_material_function`, then call it from a material with a
+`MaterialFunctionCall` node whose `MaterialFunction` property is the function asset path. A project-
+wide value (time of day, damage flash) belongs in a Material Parameter Collection:
+`create_collection` with `parameters`, `set_collection_parameter` for the value, and a
+`CollectionParameter` node in the material. Value-only collection changes do not recompile
+referencing materials.
+
+For instance hierarchies, `list_parameters` distinguishes this instance's own overrides
+(`is_overridden`, `current_value`) from inherited values (`parent_value`, `effective_value`); use it
+before adding another override.
+
 ## Common Material Patterns
 
 | Pattern | Key Nodes | Parameters |

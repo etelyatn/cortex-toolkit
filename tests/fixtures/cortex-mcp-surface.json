@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "249ee0a0f0759f18cc0c7e23eab8edaefd1393ac",
-    "plugin_ref": "249ee0a0",
+    "plugin_commit": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
+    "plugin_ref": "607fff3e2cd0c1ac5eb89a37fd77a846c3371c74",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -265,6 +265,13 @@
       "get_instance",
       "create_instance",
       "delete_instance",
+      "get_statistics",
+      "create_material_function",
+      "list_material_functions",
+      "get_material_function",
+      "update_material_function",
+      "publish_material_function",
+      "delete_material_function",
       "list_parameters",
       "get_parameter",
       "set_parameter",
@@ -1739,6 +1746,37 @@
       "delete_instance": [
         "asset_path"
       ],
+      "get_statistics": [
+        "asset_path",
+        "compile",
+        "platform",
+        "quality"
+      ],
+      "create_material_function": [
+        "asset_path",
+        "name"
+      ],
+      "list_material_functions": [
+        "path",
+        "recursive"
+      ],
+      "get_material_function": [
+        "asset_path"
+      ],
+      "update_material_function": [
+        "asset_path",
+        "description",
+        "expose_to_library",
+        "library_categories",
+        "user_exposed_caption"
+      ],
+      "publish_material_function": [
+        "asset_path"
+      ],
+      "delete_material_function": [
+        "asset_path",
+        "force"
+      ],
       "list_parameters": [
         "asset_path"
       ],
@@ -1835,7 +1873,8 @@
       ],
       "create_collection": [
         "asset_path",
-        "name"
+        "name",
+        "parameters"
       ],
       "delete_collection": [
         "asset_path",
