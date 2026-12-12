@@ -94,9 +94,9 @@ requested name is `NAME_COLLISION`. A spawnable always creates a new binding.
 | `camera_cut` | omitted (master) | — |
 
 `add_track` is idempotent per owner: a repeated request returns the existing track with
-`changed:false`. Float/bool tracks are keyed by property; a missing property is
-`PROPERTY_NOT_FOUND`, a wrong type is `TYPE_MISMATCH`. Unknown track types are
-`INVALID_FIELD`.
+`changed:false`. Float/bool tracks are keyed by property; a missing leaf property is `PROPERTY_NOT_FOUND`, an
+unresolved dotted segment is `INVALID_PROPERTY_PATH`, and a wrong type is `TYPE_MISMATCH`.
+Unknown track types are `INVALID_FIELD`.
 
 ## Sections and keys
 
@@ -174,6 +174,15 @@ domain does not author function bodies.
 - `valid`, `truncated`, `checked` (bindings/tracks/sections/keys)
 
 `finding_limit` defaults to 200 and is capped at 1000.
+
+## Error codes
+
+`ASSET_NOT_FOUND`, `ASSET_ALREADY_EXISTS`, `INVALID_FIELD`, `INVALID_VALUE`,
+`INVALID_OPERATION`, `INVALID_PROPERTY_PATH`, `PROPERTY_NOT_FOUND`, `TYPE_MISMATCH`,
+`STALE_PRECONDITION`, `SAVE_FAILED`, `NAME_COLLISION`, `LIMIT_EXCEEDED`,
+`TRACK_NOT_FOUND`, `ACTOR_NOT_FOUND`, `AMBIGUOUS_ACTOR`, `EDITOR_NOT_AVAILABLE`,
+`BINDING_NOT_FOUND`, `BINDING_AMBIGUOUS`, `SECTION_NOT_FOUND`,
+`TIME_NOT_REPRESENTABLE`, `EVENT_FUNCTION_NOT_FOUND`, `EVENT_ENDPOINT_COMPILE_FAILED`.
 
 ## Fingerprint
 
