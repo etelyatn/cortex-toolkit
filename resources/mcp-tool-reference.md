@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (18):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (19):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (4):** `editor_start`, `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1477,6 +1477,51 @@ requires as `expected_fingerprint`.
 
 Mutators are all-or-nothing, accept `dry_run`, and default `save` to false. Follow the
 `cortex-metasound` skill.
+
+---
+
+## MVVM (`mvvm_cmd`)
+
+Author data-driven Widget Blueprints through the engine's ModelViewViewModel plugin (the same editor
+subsystem the MVVM panel uses). A widget with a viewmodel updates its bound widgets when a field-notify
+property changes; nothing is active until the widget blueprint is compiled, so every mutator compiles by
+default (`compile=false` skips it, `save=true` saves and implies compile) and returns `compile`
+(`status`, `compiled`, `error_count`, `warning_count`, `messages`).
+
+- `create_viewmodel(asset_path, parent?, save?)` — viewmodel Blueprint (parent `MVVMViewModelBase`; `parent` is a
+  `/Script/...` class or a viewmodel Blueprint path). Saves by default.
+- `add_property(viewmodel, name, type, notify=true, save?)` — `type` is `bool`, `int`, `float`, `double`, `string`,
+  `name`, `text`, a class or struct name, or `array<T>`. `notify` (default) marks it Field Notify and the reply's
+  `field_notify_registered` proves the compiled class broadcasts it; the reply carries the viewmodel's `compile` report.
+  Duplicates are `PROPERTY_EXISTS`.
+- `attach(widget_blueprint, viewmodel, name?, creation_type?, global_identifier?)` — adds a viewmodel (Blueprint path or
+  `/Script` class) to the widget. `creation_type`: `manual` (engine default: your code sets the viewmodel at runtime),
+  `create_instance` (the widget creates its own; not for abstract classes) or `global` (needs `global_identifier`).
+  `name` must be an identifier no widget, variable or function already uses. Widget Blueprints are never accepted as viewmodels.
+- `bind_property(widget_blueprint, widget, widget_property, viewmodel, vm_property, conversion?, mode?)` — `viewmodel` is the
+  attached name. `widget_property` may be a property or a one-argument function (a list view's `SetListItems`, which the
+  engine publishes as `BP_SetListItems`). Different types without a conversion are refused with `CONVERSION_REQUIRED`
+  and `details.candidates` (`ClassName:FunctionName`); pass one as `conversion` (`KismetTextLibrary:Conv_IntToText`).
+  `mode`: `one_time`, `one_way` (default), `two_way`; a conversion needs `one_time` or `one_way`, and a continuous mode
+  needs a Field Notify viewmodel property (`one_time` otherwise). Refusals (`INVALID_CONVERSION`, `INVALID_BINDING`,
+  `BINDING_EXISTS`, `PROPERTY_NOT_FOUND`) happen before anything is written.
+- `bind_event(widget_blueprint, widget, event, viewmodel, handler)` — widget event delegate (`OnClicked`) to a viewmodel
+  function; the function must exist on the viewmodel Blueprint (add it with `blueprint_cmd add_function`, it is recompiled on
+  demand).
+- `add_condition(widget_blueprint, viewmodel, vm_property, op, value, max_value?, widget, widget_property)` — a numeric or
+  bool viewmodel value compared with a constant (`op`: `equal`, `not_equal`, `more_than`, `more_than_or_equal`,
+  `less_than`, `less_than_or_equal`, `between_inclusive`, or `== != > >= < <=`) drives a destination widget field.
+- `add_list_extension(widget_blueprint, list_widget, entry_widget, entry_viewmodel?)` — a list view creates one entry widget per
+  item: sets the list's entry class, adds `IUserObjectListEntry` to the entry widget when missing
+  (`entry_interface_added`, saved with the host when `save=true`) and links the entry's viewmodel, which must be attached
+  to the entry widget with `creation_type` `manual` (the list sets it per item at runtime). Then bind an `array<EntryViewModel>` viewmodel property to the
+  list's `SetListItems` with `bind_property`; without it the compile warns.
+- `list_bindings(widget_blueprint, compile?)` — viewmodels (with `creation_type`), bindings (`source`, `destination`,
+  `conversion`, `mode`, `errors`, `warnings`, `state`: `ok`/`warning`/`error`/`orphaned`), events, conditions and list
+  extensions, plus `blueprint_status`, `compiled` and `messages_current` (false while the widget is dirty).
+- `repair(widget_blueprint, save?)` — recreates the wrapper graphs of healthy entries, lists orphans (a deleted widget, a
+  detached viewmodel, a missing field or conversion) in `orphaned` without deleting them, then compiles; the compile
+  reports the engine's error for each orphan.
 
 ---
 
