@@ -112,6 +112,8 @@ Never query graphs one-by-one in sequential tool calls.
 - `search_nodes` drops `node_class`
 - `blueprint_cmd` `get_info` drops empty `inputs`/`outputs` arrays; `source` is present whenever `include_inherited=true` (compact without inherited omits it)
 
+Compact never strips the Widget Blueprint tick fields: `get_info` reports `tick_frequency` (`Auto`/`Never`), `tick_prediction` (`WontTick`/`OnDemand`/`WillTick`) and `tick_prediction_reason` (empty or `Script|Native|Anim|Latent`) for Widget Blueprints in every mode; non-widget Blueprints omit them.
+
 **Use the default (`compact: true`) for**: gameplay logic review, finding entry points, wiring new nodes, most debugging.
 
 **Pass `compact: false` explicitly when:**

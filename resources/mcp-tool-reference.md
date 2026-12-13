@@ -501,7 +501,7 @@ A user-defined struct (UDS) or enum (UDE) is replaced by a native `USTRUCT`/`UEN
 
 `list` takes `path`, `type` and `exclude_types`. `type` selects one family and `exclude_types` (array) removes families; they combine and are case-insensitive. Vocabulary, in classifier precedence: `Interface`, `FunctionLibrary`, `MacroLibrary`, `AnimBlueprint`, `EditorUtility`, `Widget`, `Component`, `Actor`, `Object` (any other resolved UObject parent), `Unknown` (parent unresolvable). An unknown value is refused with `INVALID_FIELD` listing the vocabulary. Rows carry `type`, `asset_class`, `parent_class` (the immediate parent; for a Blueprint parent, its asset name without `_C`), `parent_class_path`, and `native_parent_class`. The `blueprints` array pages through the Python `limit`/`cursor` mechanism below. `get_info` and `analyze_for_migration` report the same `type` vocabulary.
 
-`get_info` accepts `include_inherited` (**default `false`**) and an optional `compact` boolean (**default `true`**). By default only the Blueprint's own functions are listed. Pass `include_inherited: true` to also list inherited C++ callables; when they are listed, every function entry carries `source` (`"blueprint"`/`"inherited"`) even in compact mode, so the two stay distinguishable. Compact still omits empty `inputs`/`outputs` arrays; pass `compact: false` when you need full parameter signatures (e.g., during BP→C++ migration analysis). The response also carries `interfaces: [{name, path, is_blueprint, implementation_graphs: [names]}]`: the interfaces this Blueprint itself implements (interfaces inherited from the parent are not listed).
+`get_info` accepts `include_inherited` (**default `false`**) and an optional `compact` boolean (**default `true`**). By default only the Blueprint's own functions are listed. Pass `include_inherited: true` to also list inherited C++ callables; when they are listed, every function entry carries `source` (`"blueprint"`/`"inherited"`) even in compact mode, so the two stay distinguishable. Compact still omits empty `inputs`/`outputs` arrays; pass `compact: false` when you need full parameter signatures (e.g., during BP→C++ migration analysis). The response also carries `interfaces: [{name, path, is_blueprint, implementation_graphs: [names]}]`: the interfaces this Blueprint itself implements (interfaces inherited from the parent are not listed). Widget Blueprints also carry the UMG compiler's tick prediction: `tick_frequency` (`Auto`/`Never`), `tick_prediction` (`WontTick`/`OnDemand`/`WillTick`) and `tick_prediction_reason` (empty or `Script|Native|Anim|Latent`); other Blueprint types omit all three.
 - **Structure:** `add_variable`, `remove_variable` (guarded: see Native member adoption), `change_variable_type` (guarded: see Native member adoption), `add_function`, `get_class_defaults`, `set_class_defaults`, `configure_timeline`, `set_component_defaults`, `add_scs_component`, `remove_scs_component`, `rename_scs_component`
 - **Class Settings:** `add_interface`, `remove_interface` (guarded: `preserve_implementations` required, `dry_run` first, apply with the dry run's `expected_validation_hash`), `replace_interface` (guarded, one asset, same hash-only apply), `set_tick_settings`, `set_replication_settings`
 - **Migration:** `analyze_for_migration`, `cleanup_migration`, `remove_scs_component`, `rename_scs_component`, `recompile_dependents`, `fixup_redirectors`, `compare_blueprints`. `fixup_redirectors` is folder-wide and recursive by default and force-deletes unreferenced redirectors; the migration pipeline never calls it (see `resources/cpp-migration.md`). `remove_scs_component` and `rename_scs_component` always write the package; `rename_scs_component` also saves the dependents it touches. `recompile_dependents` compiles with `SkipSave` and publishes `dirty_packages` (package names that became dirty during the run, excluding packages already dirty) in both the success data and the failure details.
@@ -687,7 +687,7 @@ See `blueprint-patterns.md` for node class short names and full node type table.
 
 ## Material (`material_cmd`)
 
-- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`, `get_statistics`
+- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`, `get_statistics`, `compile`
 - **Material functions:** `create_material_function`, `list_material_functions`, `get_material_function`, `update_material_function`, `publish_material_function`, `delete_material_function`
 - **Root inputs:** `set_material_input`
 - **Instances:** `list_instances`, `get_instance`, `create_instance`, `delete_instance`
@@ -732,6 +732,33 @@ scalars are the cost inputs. `FMaterialStatsUtils::GetRepresentativeInstructionC
 so Cortex reproduces the panel loop with `GetRepresentativeShaderTypesAndDescriptions` and
 `FMaterialShaderMap`/`FShaderMapContent` accessors. Refusals: unknown platform/quality
 (`INVALID_FIELD`), a material function asset (`INVALID_FIELD` from the material resolver).
+
+`compile` compiles the material or instance for the renderer's active platform and scalability
+quality and blocks until the shader compiler answers:
+
+```python
+material_cmd(command="compile", params={"asset_path": "/Game/Materials/M_Simple"})
+# -> {"asset_path": "/Game/Materials/M_Simple", "asset_kind": "material",
+#     "platform": "PCD3D_SM6", "quality": "High",
+#     "compile_status": "compiled",        # or "failed"
+#     "shader_errors": [], "timing_ms": 1294.2}
+```
+
+`compile_status: "compiled"` requires a published, complete shader map for that platform/quality
+with no compiler errors; `"failed"` carries the translator/compiler messages in `shader_errors`
+(a synthesized message when the map is absent without diagnostics). A shader failure is data, not
+a command error. The command does not modify, dirty or save the asset and is not an undo entry. It
+refuses to run inside a batch (`INVALID_OPERATION`): batch graph edits defer `PostEditChange`, so
+an in-batch compile could validate a stale shader map — call it after the batch. A material
+function refuses `INVALID_FIELD`; an instance chain with no base material refuses `INVALID_FIELD`.
+This is the readiness check; `get_statistics` remains the cost read.
+
+For a composed asset, `material_compose` / `material_instance_compose` accept `compile: false` by
+default and always report `compile_status` on applied success (`deferred` without a compile,
+`compiled`/`failed` with one). A failed compile keeps the compose success fields (asset,
+verification, undo) and reports `shader_errors` for compiler diagnostics or `compile_error` when the
+compile could not be confirmed (native refusal, connection loss, timeout). Static `dry_run`
+responses are unchanged and send no compile.
 
 Material function lifecycle:
 
@@ -956,8 +983,8 @@ not supported.
 
 ### Composites
 
-- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered)
-- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered)
+- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
+- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
 - `material_compose`, `material_instance_compose`, `widget_compose` and `level_compose` accept
   `dry_run: true`: a static plan (`planned`, `validation`) with no editor call, no mutation and no
   `verification` block; editor-side asset/class existence is not checked
