@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (15):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (16):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (3):** `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1070,6 +1070,19 @@ not a new MCP tool, and does not change literal `set_property` or animation bind
   `dry_run: true` returns the static create/widgets/animations plan without editing the asset
 
 ---
+
+## Niagara (`niagara_cmd`)
+
+`niagara_cmd` inspects and authors Niagara systems. Commands: `list_systems`, `get_system`,
+`get_emitter`, `get_compile_state`, `list_component_vars`, `create_system`, `add_emitter`,
+`add_module`, `set_module_input`, `set_user_parameter`, `compile`, `set_component_var`.
+Reads never request a compile. Structural writes go through Niagara's external-edit
+utilities and ask for a compile that the engine may coalesce while another is outstanding;
+run `compile {wait:true}` after a batch. `add_emitter`, `add_module`, `set_module_input` and
+`set_user_parameter` require the `fingerprint` from a read as `expected_fingerprint` and
+support `dry_run`; `create_system` saves by default and has neither; `set_component_var`
+targets an actor. `compile` defaults `wait:true` with a `timeout_seconds` budget (default
+60, max 600). See `skills/cortex-niagara/SKILL.md` and `resources/niagara-development.md`.
 
 ## Animation (`anim_cmd`)
 

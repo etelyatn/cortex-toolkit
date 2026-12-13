@@ -18,6 +18,7 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | Level | Place/move actors, organize content, sublevels | `cortex-level` | `level_cmd` `level_compose` |
 | Material | Materials, parameters, shader graphs | `cortex-material` | `material_cmd` `material_compose` `material_instance_compose` |
 | StateTree | Unreal StateTree assets — states, transitions, tags, validation | `cortex-statetree` | `statetree_cmd` `statetree_compose` |
+| Niagara | Inspect and author Niagara systems, emitters, modules and live component parameters | `cortex-niagara` | `niagara_cmd` |
 | Animation | Skeletal animation assets, notifies, curves, sections, sockets | `cortex-animation` | `anim_cmd` |
 | UMG | UMG widgets — menus, HUDs, dialogs | `cortex-umg` | `umg_cmd` `widget_compose` |
 | QA | PIE testing, assertions, scenario exploration | `cortex-qa` | `qa_cmd` `qa_test_step` `scenario_compose` |

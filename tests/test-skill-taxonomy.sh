@@ -38,6 +38,7 @@ expected = sorted([
     "cortex-level",
     "cortex-statetree",
     "cortex-animation",
+    "cortex-niagara",
     "cortex-reflect",
     "cortex-test",
     "cortex-qa",
@@ -77,7 +78,7 @@ for path in root.rglob("*"):
             raise SystemExit(f"stale skill reference {needle} in {rel_path}")
 
 required_public_mentions = {
-    "README.md": ["cortex-setup", "cortex-editor", "cortex-build", "cortex-blueprint", "cortex-bp-migrate", "cortex-data", "cortex-umg", "cortex-material", "cortex-level", "cortex-statetree", "cortex-animation", "cortex-reflect", "cortex-test", "cortex-qa"],
+    "README.md": ["cortex-setup", "cortex-editor", "cortex-build", "cortex-blueprint", "cortex-bp-migrate", "cortex-data", "cortex-umg", "cortex-material", "cortex-level", "cortex-statetree", "cortex-animation", "cortex-niagara", "cortex-reflect", "cortex-test", "cortex-qa"],
     "templates/context-block.md": ["cortex-setup", "cortex-editor", "cortex-build", "cortex-umg", "cortex-animation", "cortex-qa"],
 }
 for rel, required in required_public_mentions.items():
