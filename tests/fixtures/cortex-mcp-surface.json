@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "eed84929e015b1b2fdcdd84d18ba794fddf804f9",
-    "plugin_ref": "eed84929e015b1b2fdcdd84d18ba794fddf804f9",
+    "plugin_commit": "c4b4aecf54e204e7ffb130a1485907f94633abea",
+    "plugin_ref": "c4b4aecf54e204e7ffb130a1485907f94633abea",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -373,7 +373,9 @@
       "assert_state",
       "interact_widget",
       "start_sound_recording",
-      "stop_sound_recording"
+      "stop_sound_recording",
+      "start_call_watch",
+      "stop_call_watch"
     ],
     "reflect": [
       "class_hierarchy",
@@ -2306,7 +2308,15 @@
         "duration",
         "max_events"
       ],
-      "stop_sound_recording": []
+      "stop_sound_recording": [],
+      "start_call_watch": [
+        "class",
+        "duration",
+        "functions",
+        "max_events",
+        "object"
+      ],
+      "stop_call_watch": []
     },
     "reflect": {
       "class_hierarchy": [

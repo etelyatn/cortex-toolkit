@@ -46,6 +46,8 @@ case-insensitive message filter `contains`.
 
 **Sound parity (which sounds start, and when):** `qa_cmd(command="start_sound_recording")`, drive the sequence, then `qa_cmd(command="stop_sound_recording")` returns every sound start in order with `time_seconds`; it catches 2D one-shots that have no audio component and is not a sampler. For widget state over the same sequence use `umg_cmd(record_live_widgets, widget_class=..., duration=..., paths=[...])` (it blocks for the window, so start the sequence from the game or another client). Diff two runs by `sound` and `path`.
 
+**Call parity (same calls, arguments and frames):** when a call leaves no readable state (a callee's tick rewrites the value), `qa_cmd(command="start_call_watch", params={"class": "/Script/Engine.Actor", "functions": ["SetActorHiddenInGame"]})`, run the sequence in PIE, then `qa_cmd(command="stop_call_watch")` returns each call with `target`, `frame` (relative to `start_frame`), `world_time_seconds`, `caller` and `args`. Diff two runs by `function`, `target` and `args`. Read `limitations` in the start reply: a Blueprint function called from Blueprint script and a direct C++ call are invisible, so watch the native function the Blueprint calls or the event native code raises.
+
 **Hold mechanics (charge, sprint, aim):**
 ```
 editor_cmd(command="inject_input_sequence", params={
