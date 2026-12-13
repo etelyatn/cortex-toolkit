@@ -63,6 +63,24 @@ manifest-level `requires_editor:true`. The text form is the `cortex://capabiliti
 
 ---
 
+## Asset Path Forms
+
+Every `asset_path`-style parameter accepts the same three forms of one asset:
+
+| Form | Example |
+|---|---|
+| Package path | `/Game/Dir/BP_A` |
+| Asset object path | `/Game/Dir/BP_A.BP_A` |
+| Generated class path | `/Game/Dir/BP_A.BP_A_C` |
+
+Use the form a command returned: `data.search_assets` rows, `blueprint.list` entries, `graph` context
+`asset_path`, `anim.get_animbp_info.asset_path` and `reflect` class paths all round-trip into the next
+command. A real asset whose own name ends in `_C` keeps priority over the generated-class convention,
+and a wrong object name is refused instead of falling back to another asset in the package. `umg_cmd`'s
+`widget_class` also accepts a Widget Blueprint generated class path, and `editor_cmd` asset actions
+(`capture_editor_panel`, `wait_editor_ready.reopen_assets`) open the asset a class path names.
+Subobject paths (`Pkg.Outer.Inner`) are not asset inputs.
+
 ## Response Handling
 
 ### Large Responses — Auto-Truncation
