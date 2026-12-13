@@ -68,6 +68,7 @@ is not a valid physical-input recording.
 
 - Use MCP QA and Editor tools only; do not use script-based workarounds.
 - Start with connectivity checks (`get_status`, editor PIE state).
+- Before `start_pie`, call `editor_cmd list_blueprint_breakpoints`: an enabled Blueprint breakpoint stops the game thread when its node runs (calls then fail with `BLUEPRINT_BREAKPOINT_HIT`). Pass `disable_blueprint_breakpoints: true` to `start_pie` for an unattended run, or `set_blueprint_breakpoints_enabled` with the listed `node_paths` to put them back afterwards. When paused, `resume_blueprint_debugger` is the way out; do not kill the editor.
 - Capture screenshots on assertion failures.
 - Persist findings as report artifacts whenever a scenario run completes.
 - Serialize conflicting input scenarios: callbacks are keyed (ED-001 is fixed), but concurrent agents still interleave input (ED-003). Continuous ownership is session-wide, not a per-client lock; disconnect cancels Cortex-owned runs.

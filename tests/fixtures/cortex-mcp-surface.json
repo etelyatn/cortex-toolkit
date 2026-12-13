@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "8f897784d4ee05ed8a56ca9c364e4960ee4f25d7",
-    "plugin_ref": "8f897784d4ee05ed8a56ca9c364e4960ee4f25d7",
+    "plugin_commit": "74b766355d7488c5c306a82c70cc40d2b00a59e6",
+    "plugin_ref": "74b76635",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -255,6 +255,9 @@
       "get_recent_logs",
       "set_time_dilation",
       "get_editor_state",
+      "list_blueprint_breakpoints",
+      "set_blueprint_breakpoints_enabled",
+      "resume_blueprint_debugger",
       "get_world_info",
       "run_python",
       "live_coding_compile",
@@ -1649,6 +1652,7 @@
     },
     "editor": {
       "start_pie": [
+        "disable_blueprint_breakpoints",
         "mode"
       ],
       "stop_pie": [],
@@ -1656,6 +1660,7 @@
       "resume_pie": [],
       "get_pie_state": [],
       "restart_pie": [
+        "disable_blueprint_breakpoints",
         "mode"
       ],
       "inject_key": [
@@ -1753,6 +1758,14 @@
         "factor"
       ],
       "get_editor_state": [],
+      "list_blueprint_breakpoints": [],
+      "set_blueprint_breakpoints_enabled": [
+        "enabled",
+        "node_paths"
+      ],
+      "resume_blueprint_debugger": [
+        "disable_breakpoints"
+      ],
       "get_world_info": [],
       "run_python": [
         "code",

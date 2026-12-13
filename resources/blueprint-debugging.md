@@ -12,6 +12,7 @@ Analyze Blueprint graphs to trace execution flow, identify logic errors, and dia
 
 1. Read `.cortex/context.md` for project context
 2. Read `.cortex/domains/blueprints.md` if available for BP conventions
+3. If every Cortex call suddenly fails with `BLUEPRINT_BREAKPOINT_HIT` (or times out right after a PIE trigger), the game thread is stopped at a Blueprint breakpoint: `editor_cmd list_blueprint_breakpoints` shows `paused_at`, and `resume_blueprint_debugger` continues it. Commands answered with `details.dispatched: true` were already running and finish after the resume; do not blindly retry them.
 
 ## Methodology
 
