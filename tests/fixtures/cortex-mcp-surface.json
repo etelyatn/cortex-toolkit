@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "08dfe44824687d638b338399f30b7cce9af03220",
-    "plugin_ref": "08dfe448",
+    "plugin_commit": "b9d567bc4d9de0cdd3f0b113c5ebd0b8a988c39a",
+    "plugin_ref": "b9d567bc",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -222,6 +222,7 @@
       "get_live_widgets",
       "snapshot_live_widgets",
       "diff_live_widgets",
+      "record_live_widgets",
       "get_live_tree",
       "find_live",
       "act"
@@ -370,7 +371,9 @@
       "broadcast_delegate",
       "set_random_seed",
       "assert_state",
-      "interact_widget"
+      "interact_widget",
+      "start_sound_recording",
+      "stop_sound_recording"
     ],
     "reflect": [
       "class_hierarchy",
@@ -1606,6 +1609,16 @@
       "diff_live_widgets": [
         "label"
       ],
+      "record_live_widgets": [
+        "duration",
+        "include_properties",
+        "max_instances",
+        "max_transitions",
+        "paths",
+        "until",
+        "widget_class",
+        "widgets"
+      ],
       "get_live_tree": [
         "depth",
         "include_hidden",
@@ -2287,7 +2300,12 @@
         "widget_name",
         "x",
         "y"
-      ]
+      ],
+      "start_sound_recording": [
+        "duration",
+        "max_events"
+      ],
+      "stop_sound_recording": []
     },
     "reflect": {
       "class_hierarchy": [
