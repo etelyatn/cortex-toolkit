@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "5ad154b92c6b5278444ec165ea75da195e2abc07",
-    "plugin_ref": "5ad154b92c6b5278444ec165ea75da195e2abc07",
+    "plugin_commit": "0e61b49acbf8b720e900b6407fb83963cb29c297",
+    "plugin_ref": "0e61b49acbf8b720e900b6407fb83963cb29c297",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -268,6 +268,7 @@
       "create_instance",
       "delete_instance",
       "get_statistics",
+      "compile",
       "create_material_function",
       "list_material_functions",
       "get_material_function",
@@ -1769,6 +1770,9 @@
         "compile",
         "platform",
         "quality"
+      ],
+      "compile": [
+        "asset_path"
       ],
       "create_material_function": [
         "asset_path",

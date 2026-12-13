@@ -687,7 +687,7 @@ See `blueprint-patterns.md` for node class short names and full node type table.
 
 ## Material (`material_cmd`)
 
-- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`, `get_statistics`
+- **Asset:** `list_materials`, `get_material`, `create_material`, `delete_material`, `set_material_property`, `get_statistics`, `compile`
 - **Material functions:** `create_material_function`, `list_material_functions`, `get_material_function`, `update_material_function`, `publish_material_function`, `delete_material_function`
 - **Root inputs:** `set_material_input`
 - **Instances:** `list_instances`, `get_instance`, `create_instance`, `delete_instance`
@@ -732,6 +732,33 @@ scalars are the cost inputs. `FMaterialStatsUtils::GetRepresentativeInstructionC
 so Cortex reproduces the panel loop with `GetRepresentativeShaderTypesAndDescriptions` and
 `FMaterialShaderMap`/`FShaderMapContent` accessors. Refusals: unknown platform/quality
 (`INVALID_FIELD`), a material function asset (`INVALID_FIELD` from the material resolver).
+
+`compile` compiles the material or instance for the renderer's active platform and scalability
+quality and blocks until the shader compiler answers:
+
+```python
+material_cmd(command="compile", params={"asset_path": "/Game/Materials/M_Simple"})
+# -> {"asset_path": "/Game/Materials/M_Simple", "asset_kind": "material",
+#     "platform": "PCD3D_SM6", "quality": "High",
+#     "compile_status": "compiled",        # or "failed"
+#     "shader_errors": [], "timing_ms": 1294.2}
+```
+
+`compile_status: "compiled"` requires a published, complete shader map for that platform/quality
+with no compiler errors; `"failed"` carries the translator/compiler messages in `shader_errors`
+(a synthesized message when the map is absent without diagnostics). A shader failure is data, not
+a command error. The command does not modify, dirty or save the asset and is not an undo entry. It
+refuses to run inside a batch (`INVALID_OPERATION`): batch graph edits defer `PostEditChange`, so
+an in-batch compile could validate a stale shader map — call it after the batch. A material
+function refuses `INVALID_FIELD`; an instance chain with no base material refuses `INVALID_FIELD`.
+This is the readiness check; `get_statistics` remains the cost read.
+
+For a composed asset, `material_compose` / `material_instance_compose` accept `compile: false` by
+default and always report `compile_status` on applied success (`deferred` without a compile,
+`compiled`/`failed` with one). A failed compile keeps the compose success fields (asset,
+verification, undo) and reports `shader_errors` for compiler diagnostics or `compile_error` when the
+compile could not be confirmed (native refusal, connection loss, timeout). Static `dry_run`
+responses are unchanged and send no compile.
 
 Material function lifecycle:
 
@@ -956,8 +983,8 @@ not supported.
 
 ### Composites
 
-- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered)
-- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered)
+- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
+- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
 - `material_compose`, `material_instance_compose`, `widget_compose` and `level_compose` accept
   `dry_run: true`: a static plan (`planned`, `validation`) with no editor call, no mutation and no
   `verification` block; editor-side asset/class existence is not checked
