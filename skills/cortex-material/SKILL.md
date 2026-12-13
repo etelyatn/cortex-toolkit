@@ -57,6 +57,11 @@ MANDATORY WORKFLOW:
    check editor-side asset/class existence and returns no `verification` block.
 6. Include `expected_fingerprint` on every mutation that touches a prefetched asset
 7. Create material instances if requested
+8. Compose does not compile shaders: the response reports `compile_status: "deferred"` unless you
+   pass `compile: true`. Pass it (or call `material_cmd(compile)` after the batch) whenever the
+   result must be shader-valid in this run — CI, packaging, or a follow-up that cannot inspect the
+   editor. Check `compile_status` and `shader_errors` (a shader failure keeps the asset) instead of
+   treating `verification.verified` as shader validity.
 
 PROHIBITED:
 - For NEW materials: never call `create_material`, `add_node`, `connect`, `set_node_property`, or `auto_layout` individually — use `material_compose` exclusively. A successful compose is one undo entry named `Cortex: Compose Material "<name>"`; `core_cmd(undo, {steps:1})` reverts the graph without the UI, while the created asset survives.

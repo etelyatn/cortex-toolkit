@@ -48,10 +48,11 @@ Plan the full expression graph as JSON arrays:
 - `connections[]` — each with `from: "NodeName.OutputPin"` and `to: "NodeName.InputPin"` or `to: "Material.BaseColor"` etc.
 
 ### Step 3: Call `material_compose` — ONE call
-Call `material_compose` with the material name, path, nodes array, and connections array. This is the **ONLY** permitted tool for creating new materials. It executes atomically: all nodes, properties, and connections in a single batch. For a large or uncertain graph, send the same call once with `dry_run: true` first: the static response has `planned` (assets, nodes, connections) and `validation`, creates nothing, and never returns `verification`.
+Call `material_compose` with the material name, path, nodes array, and connections array. This is the **ONLY** permitted tool for creating new materials. It executes atomically: all nodes, properties, and connections in a single batch. For a large or uncertain graph, send the same call once with `dry_run: true` first: the static response has `planned` (assets, nodes, connections) and `validation`, creates nothing, and never returns `verification`. Pass `compile: true` only when the caller needs shader validity in the same call (CI, unattended follow-up): the response then reports `compile_status` (`compiled`/`failed`) plus `shader_errors`/`compile_error`, and a shader failure keeps the created asset. The default `compile: false` is the fast path and reports `compile_status: "deferred"`.
 
 ### Step 4: Create instances (if needed)
-Use `material_instance_compose` for any material instances requested.
+Use `material_instance_compose` for any material instances requested. It takes the same
+`compile: true` option and reports the same `compile_status` contract as `material_compose`.
 
 ## PROHIBITED Tools for New Materials
 
@@ -121,8 +122,11 @@ instead of reading the whole node when you only need one or two values.
 
 ## Cost and Reuse
 
-A composed graph is not proof the material is usable. After authoring (and once compilation is
-available through the plugin), read real cost with `get_statistics`:
+A composed graph is not proof the material is usable. Compose reports `compile_status: "deferred"`
+unless `compile: true` was passed: authoring does not compile shaders. For CI, packaging, or any
+hand-off where the asset must be shader-valid, call `material_cmd(compile)` (or pass `compile: true`
+to the compose call) and check `compile_status` / `shader_errors`; then read real cost with
+`get_statistics`:
 
 ```python
 material_cmd(command="get_statistics", params={
