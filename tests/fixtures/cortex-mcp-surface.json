@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "74b766355d7488c5c306a82c70cc40d2b00a59e6",
-    "plugin_ref": "74b76635",
+    "plugin_commit": "b61d4719eb5d11c2886c945ac70b5eebccd5d4ed",
+    "plugin_ref": "b61d4719eb5d11c2886c945ac70b5eebccd5d4ed",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -24,6 +24,7 @@
     "material_compose",
     "material_instance_compose",
     "metasound_cmd",
+    "mvvm_cmd",
     "niagara_cmd",
     "object_cmd",
     "profile_operation_schema",
@@ -255,9 +256,6 @@
       "get_recent_logs",
       "set_time_dilation",
       "get_editor_state",
-      "list_blueprint_breakpoints",
-      "set_blueprint_breakpoints_enabled",
-      "resume_blueprint_debugger",
       "get_world_info",
       "run_python",
       "live_coding_compile",
@@ -463,6 +461,17 @@
       "add_graph_output",
       "compile",
       "audition"
+    ],
+    "mvvm": [
+      "create_viewmodel",
+      "add_property",
+      "attach",
+      "bind_property",
+      "bind_event",
+      "add_list_extension",
+      "add_condition",
+      "repair",
+      "list_bindings"
     ],
     "anim": [
       "add_curve",
@@ -1652,7 +1661,6 @@
     },
     "editor": {
       "start_pie": [
-        "disable_blueprint_breakpoints",
         "mode"
       ],
       "stop_pie": [],
@@ -1660,7 +1668,6 @@
       "resume_pie": [],
       "get_pie_state": [],
       "restart_pie": [
-        "disable_blueprint_breakpoints",
         "mode"
       ],
       "inject_key": [
@@ -1758,14 +1765,6 @@
         "factor"
       ],
       "get_editor_state": [],
-      "list_blueprint_breakpoints": [],
-      "set_blueprint_breakpoints_enabled": [
-        "enabled",
-        "node_paths"
-      ],
-      "resume_blueprint_debugger": [
-        "disable_breakpoints"
-      ],
       "get_world_info": [],
       "run_python": [
         "code",
@@ -2834,6 +2833,77 @@
       "audition": [
         "asset_path",
         "seconds"
+      ]
+    },
+    "mvvm": {
+      "create_viewmodel": [
+        "asset_path",
+        "parent",
+        "save"
+      ],
+      "add_property": [
+        "name",
+        "notify",
+        "save",
+        "type",
+        "viewmodel"
+      ],
+      "attach": [
+        "compile",
+        "creation_type",
+        "global_identifier",
+        "name",
+        "save",
+        "viewmodel",
+        "widget_blueprint"
+      ],
+      "bind_property": [
+        "compile",
+        "conversion",
+        "mode",
+        "save",
+        "viewmodel",
+        "vm_property",
+        "widget",
+        "widget_blueprint",
+        "widget_property"
+      ],
+      "bind_event": [
+        "compile",
+        "event",
+        "handler",
+        "save",
+        "viewmodel",
+        "widget",
+        "widget_blueprint"
+      ],
+      "add_list_extension": [
+        "compile",
+        "entry_viewmodel",
+        "entry_widget",
+        "list_widget",
+        "save",
+        "widget_blueprint"
+      ],
+      "add_condition": [
+        "compile",
+        "max_value",
+        "op",
+        "save",
+        "value",
+        "viewmodel",
+        "vm_property",
+        "widget",
+        "widget_blueprint",
+        "widget_property"
+      ],
+      "repair": [
+        "save",
+        "widget_blueprint"
+      ],
+      "list_bindings": [
+        "compile",
+        "widget_blueprint"
       ]
     },
     "anim": {
