@@ -117,7 +117,7 @@ Print a short reference card with:
 - `cortex-setup` for onboarding, initialization, schema refresh, and discovery
 - `cortex-editor` for editor lifecycle and MCP diagnostics
 - `cortex-build` for compile/build work
-- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-reflect`
+- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-niagara`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-reflect`
 - Testing skills: `cortex-qa`, `cortex-test`
 
 ### Phase 3: What's Next?
@@ -171,6 +171,7 @@ If the user asks for the full catalog, print the approved public surface:
 - `cortex-material`
 - `cortex-level`
 - `cortex-statetree`
+- `cortex-niagara`
 - `cortex-animation`
 - `cortex-replay`
 - `cortex-sequencer`
