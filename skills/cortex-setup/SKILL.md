@@ -33,6 +33,7 @@ Set up the project for UnrealCortex.
    - `CortexReflect` -> `reflect`
    - `CortexStateTree` -> `statetree`
    - `CortexAnimation` -> `anim`
+   - `CortexNiagara` -> `niagara`
    - `CortexReplay` -> `replay`
    - `CortexSequencer` -> `sequencer`
    - `CortexMetaSound` -> `metasound`
@@ -118,7 +119,7 @@ Print a short reference card with:
 - `cortex-setup` for onboarding, initialization, schema refresh, and discovery
 - `cortex-editor` for editor lifecycle and MCP diagnostics
 - `cortex-build` for compile/build work
-- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-metasound`, `cortex-reflect`
+- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-niagara`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-metasound`, `cortex-reflect`
 - Testing skills: `cortex-qa`, `cortex-test`
 
 ### Phase 3: What's Next?
@@ -172,6 +173,7 @@ If the user asks for the full catalog, print the approved public surface:
 - `cortex-material`
 - `cortex-level`
 - `cortex-statetree`
+- `cortex-niagara`
 - `cortex-animation`
 - `cortex-replay`
 - `cortex-sequencer`

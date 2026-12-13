@@ -160,6 +160,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-animation` | Inspect skeletal animation assets and author guarded named notifies, curves, sections, sockets, object notifies, and notify states through capability-gated `anim_cmd` commands |
 
+### Niagara
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-niagara` | Inspect Niagara systems (emitters, stacks, module values, user parameters, compile diagnostics) and author them: create from a template, add emitters/modules, set module inputs and user parameter defaults, compile with wait, and drive live component parameters through `niagara_cmd` |
+
 ### QA
 
 | Skill | Description |
@@ -228,6 +234,7 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── qa.md
 │   ├── umg.md
 │   ├── anim.md
+│   ├── niagara.md
 │   ├── replay.md
 │   ├── sequencer.md
 │   └── metasound.md
