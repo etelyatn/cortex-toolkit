@@ -70,7 +70,7 @@ PROHIBITED:
 - Do not edit `.uasset` files directly.
 - Do not write Unreal Python scripts as a workaround for StateTree mutation.
 - Do not create GameplayTags implicitly. Invalid tags must be reported.
-- Do not claim node/task/condition/binding authoring support beyond `replace_node` (a Blueprint-to-native swap that keeps node IDs and bindings but never ports logic). Everything else is structure-level only.
+- Do not claim node/task/condition/binding authoring support beyond `set_node_properties` (value-only edits of one node's stored instance data) and `replace_node` (a Blueprint-to-native swap that keeps node IDs and bindings but never ports logic). Everything else is structure-level only.
 ```
 
 **For Review/Analyze**, pass the review scope and keep it read-only:
@@ -84,7 +84,7 @@ Review the following StateTree(s):
 
 READ-ONLY MODE:
 Permitted tools: statetree_cmd(list_assets), statetree_cmd(dump_tree), statetree_cmd(get_state), statetree_cmd(check_structure), statetree_cmd(get_node_bindings), statetree_cmd(get_runtime_state), reflect_cmd(get_dependencies), reflect_cmd(get_referencers).
-Do not call validate_asset, compile, add_state, remove_state, rename_state, move_state, set_state_properties, add_transition, remove_transition, set_transition_properties, replace_node, create_asset, duplicate_asset, or delete_asset.
+Do not call validate_asset, compile, add_state, remove_state, rename_state, move_state, set_state_properties, set_node_properties, add_transition, remove_transition, set_transition_properties, replace_node, create_asset, duplicate_asset, or delete_asset.
 
 WORKFLOW:
 1. Read `.cortex/domains/statetree.md` if present, then read `cortex-toolkit/resources/statetree-patterns.md`
@@ -134,6 +134,27 @@ MUTATING MODE:
 6. On `rollback_status` other than `restored` (asset quarantined) stop and report; do not retry.
 
 PROHIBITED: changing node types by hand, claiming the Blueprint logic was ported, using `replace_node` on UE < 5.8 (`NOT_AVAILABLE`).
+```
+
+**For a node instance value edit**, pass the node and its current values explicitly:
+
+```text
+Edit stored instance values of one StateTree node:
+
+**StateTree:** [asset path]
+**Node:** [editor node ID from dump_tree inspection or get_node_bindings]
+**Values:** [property path -> new value, e.g. Label -> "Investigating", Offset.X -> 25.0]
+**Expected fingerprint:** [fingerprint a StateTree command just returned]
+**Compile / save:** [compile true/false; save only after verification]
+
+MUTATING MODE:
+1. Read `resources/statetree-development.md` ("Node Instance Value Edits") and `.cortex/domains/statetree.md` if present.
+2. Inspect the node (`dump_tree` with `inspect_instances=True`, `inspect_section="nodes"`) and its bindings (`get_node_bindings`).
+3. `set_node_properties` with `dry_run:true`; read `properties[].old_value/new_value` and `failures[]`. Stop on any failure.
+4. Apply with `dry_run:false` and the current `expected_fingerprint`; request `compile:true` when the change should compile now.
+5. Read back the value and re-run `get_node_bindings` (binding count unchanged). On `rollback_status` other than `restored` (asset quarantined) stop and report; do not retry.
+
+PROHIBITED: object-reference/instanced-subobject/set/static-array/indexed-element values (unsupported and refused), and claiming the command edits node types, bindings, or Blueprint logic.
 ```
 
 ### 2. Reporting Results
