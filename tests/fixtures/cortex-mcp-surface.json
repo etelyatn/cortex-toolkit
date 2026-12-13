@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "d98d9d6a41fbfe47c5a468b579f2e72f85a235d4",
-    "plugin_ref": "d98d9d6a41fbfe47c5a468b579f2e72f85a235d4",
+    "plugin_commit": "b9d567bc4d9de0cdd3f0b113c5ebd0b8a988c39a",
+    "plugin_ref": "b9d567bc",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -22,6 +22,7 @@
     "material_cmd",
     "material_compose",
     "material_instance_compose",
+    "metasound_cmd",
     "niagara_cmd",
     "object_cmd",
     "profile_operation_schema",
@@ -443,6 +444,18 @@
       "set_user_parameter",
       "compile",
       "set_component_var"
+    ],
+    "metasound": [
+      "create_source",
+      "create_patch",
+      "get_graph",
+      "add_node",
+      "connect",
+      "set_input",
+      "add_graph_input",
+      "add_graph_output",
+      "compile",
+      "audition"
     ],
     "anim": [
       "add_curve",
@@ -2722,6 +2735,71 @@
         "restart",
         "value",
         "world"
+      ]
+    },
+    "metasound": {
+      "create_source": [
+        "asset_path",
+        "format",
+        "one_shot",
+        "save"
+      ],
+      "create_patch": [
+        "asset_path",
+        "save"
+      ],
+      "get_graph": [
+        "asset_path",
+        "page"
+      ],
+      "add_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "nodes",
+        "page",
+        "save"
+      ],
+      "connect": [
+        "asset_path",
+        "connections",
+        "dry_run",
+        "expected_fingerprint",
+        "page",
+        "save"
+      ],
+      "set_input": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "inputs",
+        "page",
+        "save"
+      ],
+      "add_graph_input": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "inputs",
+        "page",
+        "save"
+      ],
+      "add_graph_output": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "outputs",
+        "page",
+        "save"
+      ],
+      "compile": [
+        "asset_path",
+        "diagnostic_limit",
+        "page"
+      ],
+      "audition": [
+        "asset_path",
+        "seconds"
       ]
     },
     "anim": {
