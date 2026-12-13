@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "c4b4aecf54e204e7ffb130a1485907f94633abea",
-    "plugin_ref": "c4b4aecf54e204e7ffb130a1485907f94633abea",
+    "plugin_commit": "8f897784d4ee05ed8a56ca9c364e4960ee4f25d7",
+    "plugin_ref": "8f897784d4ee05ed8a56ca9c364e4960ee4f25d7",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -13,6 +13,7 @@
     "data_cmd",
     "editor_cmd",
     "editor_restart",
+    "editor_start",
     "gen_cmd",
     "gen_compose",
     "graph_cmd",
