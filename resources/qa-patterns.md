@@ -44,6 +44,8 @@ case-insensitive message filter `contains`.
 
 **World-space `UWidgetComponent` UI:** Use `qa_cmd(command="interact_widget", params={"actor": ..., "action": "click", "widget_name": ...})` (or local `"x"`/`"y"` and `"component"` when an actor has multiple `WidgetComponent`s) for actions `click`, `press`, `release`, `hover`, and `scroll` (`scroll_delta`), with `"button"` (`left`/`right`/`middle`).
 
+**Sound parity (which sounds start, and when):** `qa_cmd(command="start_sound_recording")`, drive the sequence, then `qa_cmd(command="stop_sound_recording")` returns every sound start in order with `time_seconds`; it catches 2D one-shots that have no audio component and is not a sampler. For widget state over the same sequence use `umg_cmd(record_live_widgets, widget_class=..., duration=..., paths=[...])` (it blocks for the window, so start the sequence from the game or another client). Diff two runs by `sound` and `path`.
+
 **Hold mechanics (charge, sprint, aim):**
 ```
 editor_cmd(command="inject_input_sequence", params={
