@@ -20,7 +20,7 @@ event stacks, and it does not spawn actors (Level/Editor own that).
 | `niagara.get_system` | Emitters, stacks, module input values, user parameters, bounds, last compile, fingerprint |
 | `niagara.get_emitter` | One emitter's stacks/modules/inputs; `usage` filters one stack |
 | `niagara.get_compile_state` | Last per-script compile result with events attributed to calling modules/pins; `requested` pending flag |
-| `niagara.list_component_vars` | Component user parameter defaults, overrides and runtime values; `world` pie/editor |
+| `niagara.list_component_vars` | Component user parameter defaults, overrides and runtime values; `world` auto/pie/editor |
 | `niagara.create_system` | Create an empty system or a copy of a template; `save` defaults to true |
 | `niagara.add_emitter` | Add an emitter from a template (default `Minimal`) |
 | `niagara.add_module` | Add a module to one of the four stacks with optional `after` and `inputs` |
@@ -33,11 +33,11 @@ event stacks, and it does not spawn actors (Level/Editor own that).
 
 - Read `niagara.get_system` first; pass its `fingerprint` as `expected_fingerprint` to every mutation.
 - Input names are script parameter names (e.g. `SpawnRate`), not rapid-iteration names.
-- Supported value types: float, int32, bool, Vector2D/3/4, LinearColor, Quat4f, enums.
+- Supported value types: float, int32, bool, Vector2D/3/4, Position, LinearColor, Quat4f, enums.
   Linked/expression/data/dynamic inputs are refused (`INPUT_NOT_LOCAL`).
 - `dry_run` never mutates, compiles, dirties, or saves.
-- Structural writes request one engine compile; do not loop `compile` per input. Use
-  `compile {wait:true}` after a batch when diagnostics matter.
+- Structural writes ask the engine for a compile, which it can coalesce while another is
+  outstanding; run `compile {wait:true}` after a batch instead of compiling per input.
 - Re-read after every write; `STALE_PRECONDITION` means re-inspect before retrying.
 - Spawning, screenshots and PIE control stay in `level_cmd` / `editor_cmd`.
 

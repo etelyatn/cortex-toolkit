@@ -1049,11 +1049,13 @@ not a new MCP tool, and does not change literal `set_property` or animation bind
 `niagara_cmd` inspects and authors Niagara systems. Commands: `list_systems`, `get_system`,
 `get_emitter`, `get_compile_state`, `list_component_vars`, `create_system`, `add_emitter`,
 `add_module`, `set_module_input`, `set_user_parameter`, `compile`, `set_component_var`.
-Reads never request a compile; structural writes go through Niagara's external-edit
-utilities and request one compile; every asset mutation requires the `fingerprint` from a
-read as `expected_fingerprint` and supports `dry_run`. `compile` defaults `wait:true` with a
-`timeout_seconds` budget (default 60, max 600). See `skills/cortex-niagara/SKILL.md` and
-`resources/niagara-development.md`.
+Reads never request a compile. Structural writes go through Niagara's external-edit
+utilities and ask for a compile that the engine may coalesce while another is outstanding;
+run `compile {wait:true}` after a batch. `add_emitter`, `add_module`, `set_module_input` and
+`set_user_parameter` require the `fingerprint` from a read as `expected_fingerprint` and
+support `dry_run`; `create_system` saves by default and has neither; `set_component_var`
+targets an actor. `compile` defaults `wait:true` with a `timeout_seconds` budget (default
+60, max 600). See `skills/cortex-niagara/SKILL.md` and `resources/niagara-development.md`.
 
 ## Animation (`anim_cmd`)
 

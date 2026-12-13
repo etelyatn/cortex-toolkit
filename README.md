@@ -228,6 +228,7 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── qa.md
 │   ├── umg.md
 │   ├── anim.md
+│   ├── niagara.md
 │   ├── replay.md
 │   └── sequencer.md
 └── schema/              # LLM-readable project snapshots
