@@ -80,8 +80,10 @@ is a `{name: value}` map applied through the same writer as `set_module_input`. 
 added before its inputs are written: if an `inputs` entry fails (missing input, non-local input,
 verification), the error carries `details.changed:true`, `current_fingerprint` and
 `applied_inputs`, and the module stays in the stack. Re-read and finish with `set_module_input`;
-do not re-run `add_module`. A dry run checks input names and value shapes against the module
-schema but cannot predict inputs the new module links by default.
+do not re-run `add_module`. `enabled:false` and `save` are not applied in that case; an
+engine-context error can leave the module without these details, so always re-read after an
+`add_module` error. A dry run checks input names and value shapes against the module schema but
+cannot predict inputs the new module links by default.
 
 `set_module_input {asset_path, emitter, module, input, value, expected_fingerprint, dry_run?,
 save?}`: the module is found by name in the emitter's stacks; there is no `usage` parameter. Only
