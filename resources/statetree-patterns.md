@@ -179,7 +179,7 @@ Rules: the native type must implement the logic first (data and bindings move, n
 
 ## Node Instance Value Editing
 
-`set_node_properties {asset_path, node_id, properties, dry_run, compile, save, expected_fingerprint}` edits selected stored values of one node's instance data. It keeps the node, its type, its bindings and every unaddressed field, and it never runs validation fixups. `properties` maps dot-delimited instance paths to JSON values.
+`set_node_properties {asset_path, node_id, properties, dry_run, compile, save, expected_fingerprint}` edits selected stored values of one node's instance data. It keeps the node, its type, its bindings and every unaddressed sibling field, and it never runs validation fixups. `properties` maps dot-delimited instance paths to JSON values.
 
 ```python
 statetree_cmd(command="set_node_properties", params={
@@ -192,7 +192,7 @@ statetree_cmd(command="set_node_properties", params={
 # read properties[].old_value/new_value/old_text/new_text, then repeat with dry_run False
 ```
 
-Limits: paths traverse nested struct members only. Indexed paths (`Values[0]`), object-reference hops and instanced struct/property-bag hops are refused (`INVALID_FIELD`/`UNSUPPORTED_TYPE`). Sets, object/class/interface/weak/lazy/soft-object/delegate values, static array members, and structs/containers reaching one of those are `UNSUPPORTED_TYPE`. A leaf must be instance-editable; `PROPERTY_NOT_EDITABLE` names `EditConst`, `Transient`, `Deprecated` or `DisableEditOnInstance` (Blueprint-only members). A struct leaf is replaced whole.
+Limits: paths traverse nested struct members only. Indexed paths (`Values[0]`), object-reference hops and instanced struct/property-bag hops are refused (`INVALID_FIELD`/`UNSUPPORTED_TYPE`). Sets, object/class/interface/weak/lazy/soft-object/delegate/field-path values, static array members, and structs/containers reaching one of those are `UNSUPPORTED_TYPE`. A leaf must be instance-editable; `PROPERTY_NOT_EDITABLE` names `EditConst`, `Transient`, `Deprecated` or `DisableEditOnInstance` (Blueprint-only members). A struct leaf is replaced whole: omitted members of that struct reset to their defaults.
 
 Every requested property is staged before any write: one refused path returns the first failure's code in alphabetical path order with all failures in `failures[]` and changes nothing. `dry_run` never transacts, dirties or compiles. A requested `compile`/`save` failure restores the old values, cancels the transaction and reports `failed_phase`; a restore that cannot be verified returns `VERIFICATION_FAILED` with `asset_blocked:true` (quarantined).
 
