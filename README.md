@@ -178,6 +178,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-sequencer` | Create, read, or edit Level Sequences: bindings, transform/float/bool/event/audio/camera-cut tracks, sections, keys, event endpoints, playback ranges and validation through `sequencer_cmd` |
 
+### MetaSound
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-metasound` | Create, read, or edit MetaSound Sources and Patches: graph inputs/outputs, oscillators and node classes, connections, input literals, structural compile diagnostics, and source audition through `metasound_cmd` |
+
 ### Reflect
 
 | Skill | Description |
@@ -223,7 +229,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── umg.md
 │   ├── anim.md
 │   ├── replay.md
-│   └── sequencer.md
+│   ├── sequencer.md
+│   └── metasound.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...

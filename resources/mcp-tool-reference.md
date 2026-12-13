@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (15):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd` — dispatch named commands to existing assets. `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (18):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (3):** `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1426,6 +1426,34 @@ Author and inspect Level Sequences. `sequencer.get` returns the canonical model 
 Time values are never silently converted: a fractional/overflowing display-to-tick conversion
 is `TIME_NOT_REPRESENTABLE`, and readback reports both units with exactness/boundedness.
 Follow the `cortex-sequencer` skill.
+
+---
+
+## MetaSound (`metasound_cmd`)
+
+Create, read and edit MetaSound Sources and Patches with the engine Builder API.
+`metasound.get_graph` returns the canonical page document and the `fingerprint` every write
+requires as `expected_fingerprint`.
+
+- `create_source` — new source with `format` (`mono`, `stereo`, `quad`, `5.1`, `7.1`) and
+  `one_shot` (false for a loop); saves by default.
+- `create_patch` — new patch; add outputs with `add_graph_output` to make it callable.
+- `get_graph` — pages, nodes with pins/literals, edges, graph inputs/outputs, fingerprint.
+  Multi-page documents require `page`.
+- `add_node` — list of `{class, inputs?}`; classes are `Namespace.Name[.Variant]`
+  (`UE.Sine.Audio`) or a unique bare name.
+- `connect` — list of `{from:{node,output}, to:{node,input}}`; an input with an existing edge
+  is refused (`CONNECTION_EXISTS`), never silently rewired.
+- `set_input` — list of `{node, input, value}` literals.
+- `add_graph_input` / `add_graph_output` — lists of `{name, type, default?}`; graph inputs
+  require a default.
+- `compile` — structural diagnostics naming the node and pin (`MISSING_REQUIRED_INPUT`,
+  `UNKNOWN_NODE_CLASS`, `BROKEN_EDGE`, `MISSING_GRAPH_OUTPUT`).
+- `audition` — play a source for a bounded window and report `generator_created`; a patch is
+  `INVALID_OPERATION`, no device is `NOT_AVAILABLE`.
+
+Mutators are all-or-nothing, accept `dry_run`, and default `save` to false. Follow the
+`cortex-metasound` skill.
 
 ---
 

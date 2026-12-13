@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "0e61b49acbf8b720e900b6407fb83963cb29c297",
-    "plugin_ref": "0e61b49acbf8b720e900b6407fb83963cb29c297",
+    "plugin_commit": "08dfe44824687d638b338399f30b7cce9af03220",
+    "plugin_ref": "08dfe448",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -22,6 +22,8 @@
     "material_cmd",
     "material_compose",
     "material_instance_compose",
+    "metasound_cmd",
+    "niagara_cmd",
     "object_cmd",
     "profile_operation_schema",
     "qa_cmd",
@@ -425,6 +427,32 @@
       "add_event_key",
       "set_range",
       "validate"
+    ],
+    "niagara": [
+      "list_systems",
+      "get_system",
+      "get_emitter",
+      "get_compile_state",
+      "list_component_vars",
+      "create_system",
+      "add_emitter",
+      "add_module",
+      "set_module_input",
+      "set_user_parameter",
+      "compile",
+      "set_component_var"
+    ],
+    "metasound": [
+      "create_source",
+      "create_patch",
+      "get_graph",
+      "add_node",
+      "connect",
+      "set_input",
+      "add_graph_input",
+      "add_graph_output",
+      "compile",
+      "audition"
     ],
     "anim": [
       "add_curve",
@@ -2598,6 +2626,162 @@
       "validate": [
         "asset_path",
         "finding_limit"
+      ]
+    },
+    "niagara": {
+      "list_systems": [
+        "limit",
+        "path_filter",
+        "query"
+      ],
+      "get_system": [
+        "asset_path",
+        "emitter_limit",
+        "include",
+        "input_limit",
+        "module_limit",
+        "param_limit"
+      ],
+      "get_emitter": [
+        "asset_path",
+        "emitter",
+        "input_limit",
+        "module_limit",
+        "usage"
+      ],
+      "get_compile_state": [
+        "asset_path",
+        "event_limit",
+        "severity"
+      ],
+      "list_component_vars": [
+        "actor",
+        "component",
+        "world"
+      ],
+      "create_system": [
+        "asset_path",
+        "save",
+        "template"
+      ],
+      "add_emitter": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "name",
+        "save",
+        "template"
+      ],
+      "add_module": [
+        "after",
+        "asset_path",
+        "dry_run",
+        "emitter",
+        "enabled",
+        "expected_fingerprint",
+        "inputs",
+        "save",
+        "source",
+        "usage"
+      ],
+      "set_module_input": [
+        "asset_path",
+        "dry_run",
+        "emitter",
+        "expected_fingerprint",
+        "input",
+        "module",
+        "save",
+        "value"
+      ],
+      "set_user_parameter": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "name",
+        "save",
+        "value"
+      ],
+      "compile": [
+        "asset_path",
+        "event_limit",
+        "force",
+        "severity",
+        "timeout_seconds",
+        "wait"
+      ],
+      "set_component_var": [
+        "actor",
+        "component",
+        "name",
+        "restart",
+        "value",
+        "world"
+      ]
+    },
+    "metasound": {
+      "create_source": [
+        "asset_path",
+        "format",
+        "one_shot",
+        "save"
+      ],
+      "create_patch": [
+        "asset_path",
+        "save"
+      ],
+      "get_graph": [
+        "asset_path",
+        "page"
+      ],
+      "add_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "nodes",
+        "page",
+        "save"
+      ],
+      "connect": [
+        "asset_path",
+        "connections",
+        "dry_run",
+        "expected_fingerprint",
+        "page",
+        "save"
+      ],
+      "set_input": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "inputs",
+        "page",
+        "save"
+      ],
+      "add_graph_input": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "inputs",
+        "page",
+        "save"
+      ],
+      "add_graph_output": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "outputs",
+        "page",
+        "save"
+      ],
+      "compile": [
+        "asset_path",
+        "diagnostic_limit",
+        "page"
+      ],
+      "audition": [
+        "asset_path",
+        "seconds"
       ]
     },
     "anim": {
