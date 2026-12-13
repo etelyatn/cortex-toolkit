@@ -20,6 +20,8 @@ One MCP server instance talks to one project. The server resolves the editor fro
 
 Use this when the editor is down and needs to be launched cleanly.
 
+Prefer `editor_start(timeout=120, map?)`: it launches the project's editor through the MCP, so no shell launch (often blocked by agent permission policies) is needed, and it refuses without launching when an editor of the project is already running. Read `state` like a restart: `ready` -> report `port`, `new_pid`, `engine_path` and `domains`; `starting` (no `_error`) -> the editor (`editor_pid`) is alive but unverified, possibly waiting at a dialog such as "modules out of date, rebuild?" that needs the user — poll any Cortex command instead of starting another; `_error` -> report `launch_attempted`, `editor_pid`, `editor_running` and `exit_code`. Use the manual steps below only when `editor_start` is unavailable or refuses for the engine or `.uproject` (several `.uproject` files, an `EngineAssociation` that does not resolve).
+
 1. Check for a running `UnrealEditor.exe` process and use the layered readiness check: a valid `Saved/CortexPort-*.txt` port file with a healthy MCP probe, **or** a live MCP health probe on the default bind range when the editor is running but the port file is missing.
 2. If the editor is already healthy (port file + probe, or probe without port file), report the port and registered domains, then stop.
 3. Read the effective `engine.path` from `.cortex/config.yaml` plus optional `.cortex/config.local.yaml`. Fall back to `UE_PATH` only if project config does not provide it.
