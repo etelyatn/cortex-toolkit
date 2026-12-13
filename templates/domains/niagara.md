@@ -31,7 +31,7 @@ event stacks, and it does not spawn actors (Level/Editor own that).
 
 ## Conventions
 
-- Read `niagara.get_system` first; pass its `fingerprint` as `expected_fingerprint` to every mutation.
+- Read `niagara.get_system` first; pass its `fingerprint` as `expected_fingerprint` to `add_emitter`, `add_module`, `set_module_input` and `set_user_parameter`.
 - Input names are script parameter names (e.g. `SpawnRate`), not rapid-iteration names.
 - Supported value types: float, int32, bool, Vector2D/3/4, Position, LinearColor, Quat4f, enums.
   Linked/expression/data/dynamic inputs are refused (`INPUT_NOT_LOCAL`).

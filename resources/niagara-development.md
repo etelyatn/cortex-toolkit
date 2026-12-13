@@ -76,7 +76,12 @@ engine template name resolved under `/Niagara/DefaultAssets/Templates/Emitters/`
 dry_run?, save?}`: `usage` defaults to `emitter_update`; `source` accepts a module script path or
 a module name/short name (`SpawnRate`, `AddVelocity`). `after` must name a module already in that
 stack; a missing anchor fails before anything is written. `enabled` defaults to true. `inputs`
-is a `{name: value}` map applied through the same writer as `set_module_input`.
+is a `{name: value}` map applied through the same writer as `set_module_input`. The module is
+added before its inputs are written: if an `inputs` entry fails (missing input, non-local input,
+verification), the error carries `details.changed:true`, `current_fingerprint` and
+`applied_inputs`, and the module stays in the stack. Re-read and finish with `set_module_input`;
+do not re-run `add_module`. A dry run checks input names and value shapes against the module
+schema but cannot predict inputs the new module links by default.
 
 `set_module_input {asset_path, emitter, module, input, value, expected_fingerprint, dry_run?,
 save?}`: the module is found by name in the emitter's stacks; there is no `usage` parameter. Only

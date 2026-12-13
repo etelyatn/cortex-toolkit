@@ -27,7 +27,7 @@ Guarded authoring:
 
 - `create_system` — empty or a copy of `template`; `save` defaults to **true**
 - `add_emitter` — emitter `template` (default `Minimal`)
-- `add_module` — module `source` (script path, module name, or short name), optional `usage` (default `emitter_update`), `after` anchor, `enabled`, and `inputs`
+- `add_module` — module `source` (script path, module name, or short name), optional `usage` (default `emitter_update`), `after` anchor, `enabled`, and `inputs`. The module is added before its inputs; if an input write fails the error has `changed:true` and `applied_inputs`, and the module stays — re-read and finish with `set_module_input`, do not re-add.
 - `set_module_input` — one **local** input value by module name (no `usage` parameter); linked/expression/data/dynamic inputs are refused
 - `set_user_parameter {name, value}` — user parameter default (`User.Foo` or `Foo`); never requests a compile
 - `compile` — `wait:true` answers through a deferred poll with per-script diagnostics; `wait:false` returns `requested`
