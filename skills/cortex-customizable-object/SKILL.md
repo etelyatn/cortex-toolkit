@@ -49,10 +49,14 @@ Read `resources/customizable-object-development.md` before the first graph edit 
 4. A stale stored descriptor value refuses `update_instance` with `INVALID_OPTION` and
    `details.ignored` before any live mutation or job. Supply a valid replacement value to correct it.
 5. Poll `customizable_object_cmd(command="get_job", params={"job_id": "<uuid>"})` until `status` is
-   `succeeded` or `failed`. `result.update_result` is `success`, `warning`, `error`,
-   `already_current` or `superseded`; `committed_changed` reports whether the committed descriptor
-   changed. Fetch list details with `field` (`applied`, `ignored`, `components`, `diagnostics`,
-   `saved_packages`) and `offset`/`limit`.
+   `succeeded` or `failed`. `result.update_result` is the snake-case `EUpdateResult` (`success`,
+   `warning`, `error`, `error_optimized`, `error_replaced`, `error_discarded`,
+   `error_16_bit_bone_index`, `error_uncompiled`); `status` is `succeeded` for `success`/`warning`,
+   and for `error_optimized` only when the result matches the requested committed hash
+   (`already_current:true`); otherwise `error_optimized` fails with `superseded:true`.
+   `committed_changed` reports whether the committed descriptor changed. Fetch list details with
+   `field` (`applied`, `ignored`, `components`, `diagnostics`, `saved_packages`) and
+   `offset`/`limit`.
 
 ## Bake Mode
 
@@ -61,8 +65,8 @@ Read `resources/customizable-object-development.md` before the first graph edit 
    `save` must be literally `true`; absent/false is `SAVE_REQUIRED`. `dry_run:true` validates the
    instance, output path and name without starting a job.
 2. Poll `get_job` until terminal. On success `result.bake_succeeded` is true and
-   `saved_packages` lists `{asset_path, save_type}`; use `get_job` with `field="saved_packages"`
-   for the full list. Packages are real assets written under `output_path`.
+   `field="saved_packages"` pages the complete list of `{asset_path, save_type, resource, prefix,
+   unique_suffix}` entries. Packages are real assets written under `output_path`.
 3. A failed compile or save ends the job `failed` and reports partial `saved_packages` plus
    `diagnostics` when available.
 

@@ -88,8 +88,11 @@ The call has two phases:
    save or job. Supplying a valid replacement for that parameter allows the update.
 2. **Job:** valid values are applied in one transaction, then a forced update is enqueued. Poll
    `get_job` until `status` is `succeeded` or `failed`. Terminal result fields include
-   `update_result` (`success`, `warning`, `error`, `already_current`, `superseded`),
-   `committed_changed`, totals and diagnostics. Fetch details with
+   `update_result` (snake-case `EUpdateResult`: `success`, `warning`, `error`, `error_optimized`,
+   `error_replaced`, `error_discarded`, `error_16_bit_bone_index`, `error_uncompiled`),
+   `committed_changed`, totals and diagnostics. `error_optimized` is `succeeded` with
+   `already_current:true` only when it matches the requested committed hash; otherwise it is
+   `failed` with `superseded:true`. Fetch details with
    `get_job(..., field: "applied" | "ignored" | "components")`; applied rows carry `name`, `value`,
    `effective_value` (when committed) and `relevant` (when relevancy is built).
 
@@ -112,9 +115,10 @@ customizable_object_cmd(command="bake", params={
 - `output_path` must be a writable mounted folder and `base_name` a valid asset name that does not
   overwrite the owning CustomizableObject.
 - Returns `job_id`, `kind: "bake"`, `status` and terminal `result` when already finished. Poll
-  `get_job`; on success `result.bake_succeeded` is true and `saved_packages` / the
-  `field="saved_packages"` page list `{asset_path, save_type, resource, prefix, unique_suffix, ...}`
-  with `save_type` `new_file` or `reused_file`.
+  `get_job`; on success `result.bake_succeeded` is true and the complete `field="saved_packages"`
+  page lists `{asset_path, save_type, resource, prefix, unique_suffix}` entries with `save_type`
+  `new_file` or `reused_file`. `result.error_count`/`warning_count` reflect the bake's compile
+  diagnostics.
 - A compile or save failure ends the job `failed`; partial written packages are retained and
   `field="diagnostics"` carries compile diagnostics when present. A failed bake does not block a
   later bake on another instance.
@@ -136,7 +140,8 @@ The response has `nodes`, `links`, `links_total`/`links_offset`/`links_limit`/`l
 
 - Pin addresses are `NodeName.ExposedName`; duplicates get `#1`, `#2` suffixes case-insensitively.
 - Use `node` to select one node; `pin_offset`/`pin_limit` page its pins and
-  `link_offset`/`link_limit` page output links within the selected node page.
+  `link_offset`/`link_limit` page output links within the selected node page. `pin_offset` without
+  `node` is `INVALID_FIELD`.
 - Every read is side-effect free and does not modify the package.
 
 ### Author a graph
