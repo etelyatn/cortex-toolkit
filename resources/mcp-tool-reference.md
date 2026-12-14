@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (19):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (20):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (4):** `editor_start`, `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1523,6 +1523,39 @@ default (`compile=false` skips it, `save=true` saves and implies compile) and re
 - `repair(widget_blueprint, save?)` — recreates the wrapper graphs of healthy entries, lists orphans (a deleted widget, a
   detached viewmodel, a missing field or conversion) in `orphaned` without deleting them, then compiles; the compile
   reports the engine's error for each orphan.
+
+---
+
+## CustomizableObject (`customizable_object_cmd`)
+
+Inspect and edit Mutable CustomizableObject instances and graphs. Graph writes are fingerprint-guarded
+with `expected_fingerprint` from `get_graph`; graph writes accept `dry_run` and `save` (default false).
+Compile, update and bake return a `job_id` polled with `get_job`.
+
+- `list_instances(path_filter?, limit?, offset?)` — native page of instance assets under a mounted path.
+- `get_instance(asset_path, limit?, offset?, parameter?, option_offset?, option_limit?)` — compile state, states,
+  stored `value` / committed `effective_value`, enum options, defaults, asset class and components.
+- `set_parameter(instance, name, value, save?)` — validates and writes one parameter with readback;
+  invalid options return `INVALID_OPTION` with `allowed` and are reported by the next update.
+- `update_instance(instance, parameters?, save?)` — validates supplied values and the stored descriptor,
+  applies valid ones, returns a `job_id`; invalid values and recorded rejections appear in `ignored`.
+  Stale stored options refuse with `details.ignored` before any mutation or job.
+- `bake(instance, output_path, save?, base_name?, export_all_resources?, dry_run?)` — async bake to real
+  assets; `save` must be literally `true` unless `dry_run:true`; reports `saved_packages`.
+- `get_graph(asset_path, include_properties?, include_pins?, limit?, offset?, node?, pin_offset?, pin_limit?, link_offset?, link_limit?)`
+  — node/pin page, independently paged links, groups, parameters and whole-graph fingerprint.
+- `add_node(asset_path, class, expected_fingerprint, group?, position?, dry_run?, save?)` — add a
+  self-initializing node class (classes needing menu configuration return `CLASS_REQUIRES_CONFIGURATION`).
+- `link(asset_path, from, to, expected_fingerprint, replace_existing?, dry_run?, save?)` — connect
+  `Node.Pin[#k]` output to input; silent rewiring returns `LINK_WOULD_REPLACE`.
+- `set_node_props(asset_path, node, expected_fingerprint, props?, pin_names?, dry_run?, save?)` — edit
+  reflected editable properties and editable pin names, including canonical Object Group renames.
+- `compile(asset_path)` — enqueue compile, returning `job_id` immediately; duplicate active compiles reuse it.
+- `get_job(job_id, field?, offset?, limit?)` — compact summary or `field` page of `diagnostics`,
+  `saved_packages`, `applied`, `ignored` or `components`.
+
+Parameter writes cover bool/enum/float/color/texture/skeletal mesh/material; transform, projector,
+instanced-struct and multidimensional writes are refused. Follow the `cortex-customizable-object` skill.
 
 ---
 
