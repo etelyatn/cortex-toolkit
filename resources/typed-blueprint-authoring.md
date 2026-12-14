@@ -90,6 +90,63 @@ The Editor publishes its own bounds (`graph.get_authoring_context` → `limits`,
 descriptions on the `graph.apply_patch` schema: node, edge, client-id, request-size and scan
 budgets). Read them live; this guide does not restate numbers that the contract can change.
 
+`disconnect` runs before both `pin_updates` and `connections` in preflight and apply, so one patch
+can break a link and set the disconnected input's default (or replace its source). A link that
+does not exist is still refused at preview.
+
+### Graph text authoring (bulk edits)
+
+For bulk graph work, migration diffs, or reviewable whole-graph changes, prefer the round-trippable
+text route through `graph_cmd`: `export_text` → edit text → `diff_text` → `apply_text`. It is a text
+front end over the same patch coordinator (one transaction, compile, readback, journaled rollback
+and explicit save), not a second mutation engine.
+
+- `graph_cmd(command="export_text", params={"asset_path": ..., "graph_guid": ...})` returns the
+  canonical text, a `revision`, the live `fingerprint` and counts (`nodes`, `opaque`, `defaults`,
+  `native_defaults`, `edges`); `out_path` writes raw UTF-8/LF text and returns `out_path`/`bytes`
+  instead of inline `text`. Text format v1 is header `cortex-graph-text 1`, `asset "<object path>"`,
+  `graph <guid> "<root-relative path>"`, then sorted `node <guid> <Family> <params>`,
+  `opaque <guid> <class path>`, `default <guid> <pin> <literal>` and
+  `edge <guid> <out-pin> <guid> <in-pin>` lines. Layout, comments, enabled state and breakpoints
+  are omitted; composite bodies are separate graphs.
+- Only round-trip-proven families are `node` lines (`CallFunction` including
+  `call_kind:"interface_message"`, `VariableGet`, `VariableSet`, `Event`, `ComponentBoundEvent`,
+  `DynamicCast`, `MacroInstance`, `SwitchEnum`, `ConstructObject`, `IfThenElse`,
+  `ExecutionSequence`, `Self`, `Knot`, `MakeArray`, `SwitchInteger`, `SwitchString`). Everything
+  else is `opaque` and preserved; opaque nodes still carry editable edges and lossless defaults.
+  Unrepresentable stored defaults are read-only `{"kind":"native","value":...}` lines.
+- `graph_cmd(command="diff_text", params={"asset_path": ..., "text": ...})` (or `text_path`) never
+  mutates. It returns structured `diff.nodes/defaults/edges`, `counts`, `applicable`, `canonical`,
+  optional `base_matches` (when `expected_revision` is supplied; never refuses) and bounded
+  `refusals` (`node_retyped`, `opaque_retyped`, `opaque_create`, `not_text_authorable`,
+  `not_round_trippable`, `native_default_edit`, `default_on_connected_input`, `not_default_pin`,
+  `removal_blocked`, `unlinked_create_delegate`, `limit`). `out_path` writes the complete JSON
+  report to a file and returns only a bounded summary (identity, revision, fingerprint,
+  `base_matches?`, `canonical`, `applicable`, `counts`, `refusal_count`, `out_path`, `bytes`)
+  without inline `diff`/`refusals` arrays. Explicit defaults that would clear a stored value are
+  refused as `not_round_trippable`; omitted node lines are removal requests; omitted defaults
+  inherit the live/constructor default (`defaults.inherited`).
+- `graph_cmd(command="apply_text", params={"asset_path": ..., "text": ..., "expected_revision":
+  ...})` requires the export's `expected_revision`; a stale value fails `STALE_PRECONDITION` with
+  `details.current_revision` before mutation. **Default `dry_run=true`, `compile=true` performs
+  apply → compile → readback → fatal re-export round-trip verification → verified rollback** and
+  returns the real compile result; pass `compile=false` with `dry_run=true` for a pure preflight
+  diff (`verified:null`, skipped compile/readback/roundtrip). Preview compile is unavailable
+  (`compile_status:"unavailable"`, `verified:null`) when the Blueprint status is not up-to-date,
+  the asset is blocked or PIE is active; transient preview side effects (dirty notifications,
+  dependent recompilation, cleared breakpoints on removed nodes) are documented, while target
+  authoring hash/generated state/dirty/status/revision/undo history and saved package stay
+  unchanged. A preview compile readback or round-trip failure is a `VERIFICATION_FAILED`
+  command error carrying the compact outcome after rollback; the asset is blocked only when
+  rollback verification fails.
+- A real apply (`dry_run=false`) returns only `diff_counts` (never diff lists) plus
+  `verification {verified, checks, error_code?, message?}`, fresh `revision_after`/fingerprint and
+  phase statuses. `save=true` is allowed only with `dry_run=false` and `compile=true` and a clean
+  starting package. Empty diff returns `apply_status:"unchanged"` with no transaction, compile or
+  save. `apply_text` is standalone (real apply is a one-shot MCP call; never inside
+  `core_cmd(batch/batch_query)`), refuses pagination fields, and its revision replaces a separate
+  `expected_fingerprint` parameter.
+
 ### Discovery before a request
 
 1. `graph.get_authoring_context` for the asset: candidate graphs (with canonical GUIDs, kind,
