@@ -25,4 +25,5 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | Replay | List, replay and validate human-enabled recordings in PIE, check run status, recover an uncertain start | `cortex-replay` | `replay_cmd` |
 | Sequencer | Level sequences: bindings, tracks, keys, event endpoints, ranges, readback, validation | `cortex-sequencer` | `sequencer_cmd` |
 | MetaSound | Sources and patches: graph inputs/outputs, nodes, connections, literals, compile diagnostics, audition | `cortex-metasound` | `metasound_cmd` |
+| CustomizableObject | Mutable instances (parameters, update, bake) and guarded graph authoring/compile | `cortex-customizable-object` | `customizable_object_cmd` |
 | Reflect | Class hierarchy, usages, refactor impact | `cortex-reflect` | `reflect_cmd` |

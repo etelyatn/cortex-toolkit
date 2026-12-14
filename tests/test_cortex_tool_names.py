@@ -47,15 +47,15 @@ PYTHON_OWNED_PARAMS: dict[str, set[str]] = {
     qualified: set(params) for qualified, params in SURFACE.get("python_owned_params", {}).items()
 }
 
-ROUTER_OPEN = re.compile(r"(?<![\w}>*])([a-z][a-z0-9]*)_cmd\(")
-ROUTER_NAME = re.compile(r"(?<![\w}>*<$])([a-z][a-z0-9]*)_cmd\b")
-ROUTED_PROSE = re.compile(r"(?<![\w}>*])([a-z][a-z0-9]*)_cmd`?[ \t]+`?([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\b")
-SPLIT_BACKTICK = re.compile(r"`([a-z][a-z0-9]*)_cmd`[ \t]+`([a-z][a-z0-9_]*)`")
+ROUTER_OPEN = re.compile(r"(?<![\w}>*])([a-z][a-z0-9_]*)_cmd\(")
+ROUTER_NAME = re.compile(r"(?<![\w}>*<$])([a-z][a-z0-9_]*)_cmd\b")
+ROUTED_PROSE = re.compile(r"(?<![\w}>*])([a-z][a-z0-9_]*)_cmd`?[ \t]+`?([a-z][a-z0-9]*(?:_[a-z0-9]+)*)\b")
+SPLIT_BACKTICK = re.compile(r"`([a-z][a-z0-9_]*)_cmd`[ \t]+`([a-z][a-z0-9_]*)`")
 # `bp_variable` is the real mapping key of blueprint.adopt_native_member, not a legacy prefix.
 OLD_DOMAIN_PREFIX = re.compile(r"(?<![\w.])bp[._](?!variable\b)[a-z][a-z0-9_]*")
 MCP_PREFIXED = re.compile(r"\bmcp__[\w]+")
 JSON_COMMAND = re.compile(r"[\"']command[\"']\s*:\s*[\"']([a-z][\w.]*)[\"']")
-QUALIFIED = re.compile(r"(?<![\w./-])([a-z][a-z0-9]*)\.([a-z][a-z0-9_]*[a-z0-9])\b(?![*_])")
+QUALIFIED = re.compile(r"(?<![\w./-])([a-z][a-z0-9_]*)\.([a-z][a-z0-9_]*[a-z0-9])\b(?![*_])")
 IDENTIFIER = re.compile(r"(?<![\w.])([A-Za-z_][A-Za-z0-9_]*)(?![\w])")
 FIRST_ARG = re.compile(
     r"^\s*(?:(?:command\s*=\s*)|[\"']command[\"']\s*:\s*)?[\"']([a-z][\w.]*)[\"']"
@@ -303,7 +303,7 @@ class CortexToolNameLint(unittest.TestCase):
 
     def test_snapshot_covers_the_registered_domains(self) -> None:
         for domain in ("core", "data", "graph", "blueprint", "umg", "material", "editor", "level", "qa", "reflect",
-                       "statetree", "anim"):
+                       "statetree", "anim", "customizable_object"):
             self.assertIn(domain, SURFACE["domains"])
             self.assertIn(f"{domain}_cmd", EXPOSED, f"{domain}_cmd missing from exposed_tools")
         for domain in SURFACE["domains"]:
@@ -332,6 +332,12 @@ class CortexToolNameLint(unittest.TestCase):
         self.assertEqual([], lint_line("reflect.get_referencers(asset_path) is native"))
         self.assertEqual([], lint_line('graph_cmd(command="search_nodes", params={})'))
         self.assertEqual([], lint_line("`blueprint.graph_metrics` then `core_cmd get_status`"))
+        # Underscored domains are first-class router and qualified-command tokens.
+        self.assertEqual([], lint_line('customizable_object_cmd(command="get_instance", params={"asset_path": "/Game/COI"})'))
+        self.assertTrue(lint_line('customizable_object_cmd(command="not_real", params={})'))
+        self.assertEqual([], lint_line("customizable_object.get_instance(asset_path) is native"))
+        self.assertTrue(lint_line("customizable_object.not_real_command(asset_path)"))
+        self.assertTrue(lint_line("customizable_object_cmd make_up_command"))
 
     def test_lint_detects_new_false_negative_shapes(self) -> None:
         # unknown router domain

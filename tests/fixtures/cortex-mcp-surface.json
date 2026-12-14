@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "f62fd85f9ad91f3dc46fa80f239dc84114cb07f7",
-    "plugin_ref": "f62fd85",
+    "plugin_commit": "1562bca1ef50525f93393428ba09de5322848e5f",
+    "plugin_ref": "1562bca1ef",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -10,6 +10,7 @@
     "blueprint_cmd",
     "blueprint_compose",
     "core_cmd",
+    "customizable_object_cmd",
     "data_cmd",
     "editor_cmd",
     "editor_restart",
@@ -478,6 +479,19 @@
       "add_condition",
       "repair",
       "list_bindings"
+    ],
+    "customizable_object": [
+      "list_instances",
+      "get_instance",
+      "set_parameter",
+      "update_instance",
+      "bake",
+      "get_graph",
+      "add_node",
+      "link",
+      "set_node_props",
+      "compile",
+      "get_job"
     ],
     "anim": [
       "add_curve",
@@ -2952,6 +2966,88 @@
       "list_bindings": [
         "compile",
         "widget_blueprint"
+      ]
+    },
+    "customizable_object": {
+      "list_instances": [
+        "limit",
+        "offset",
+        "path_filter"
+      ],
+      "get_instance": [
+        "asset_path",
+        "limit",
+        "offset",
+        "option_limit",
+        "option_offset",
+        "parameter"
+      ],
+      "set_parameter": [
+        "instance",
+        "name",
+        "save",
+        "value"
+      ],
+      "update_instance": [
+        "instance",
+        "parameters",
+        "save"
+      ],
+      "bake": [
+        "base_name",
+        "dry_run",
+        "export_all_resources",
+        "instance",
+        "output_path",
+        "save"
+      ],
+      "get_graph": [
+        "asset_path",
+        "include_pins",
+        "include_properties",
+        "limit",
+        "link_limit",
+        "link_offset",
+        "node",
+        "offset",
+        "pin_limit",
+        "pin_offset"
+      ],
+      "add_node": [
+        "asset_path",
+        "class",
+        "dry_run",
+        "expected_fingerprint",
+        "group",
+        "position",
+        "save"
+      ],
+      "link": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "from",
+        "replace_existing",
+        "save",
+        "to"
+      ],
+      "set_node_props": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "pin_names",
+        "props",
+        "save"
+      ],
+      "compile": [
+        "asset_path"
+      ],
+      "get_job": [
+        "field",
+        "job_id",
+        "limit",
+        "offset"
       ]
     },
     "anim": {

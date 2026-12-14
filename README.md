@@ -190,6 +190,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-metasound` | Create, read, or edit MetaSound Sources and Patches: graph inputs/outputs, oscillators and node classes, connections, input literals, structural compile diagnostics, and source audition through `metasound_cmd` |
 
+### CustomizableObject
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-customizable-object` | Inspect and edit Mutable CustomizableObject instances (parameters, update, bake) and guarded graphs (nodes, links, properties, compile) through `customizable_object_cmd` |
+
 ### Reflect
 
 | Skill | Description |
@@ -237,7 +243,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── niagara.md
 │   ├── replay.md
 │   ├── sequencer.md
-│   └── metasound.md
+│   ├── metasound.md
+│   └── customizable-object.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...
