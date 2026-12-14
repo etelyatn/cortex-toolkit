@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "85a5f4ce5074b2141dd59db78330f712c8b8f6b3",
-    "plugin_ref": "85a5f4ce",
+    "plugin_commit": "f62fd85f9ad91f3dc46fa80f239dc84114cb07f7",
+    "plugin_ref": "f62fd85",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -131,6 +131,9 @@
       "get_node_settings",
       "set_node_settings",
       "auto_layout",
+      "export_text",
+      "diff_text",
+      "apply_text",
       "apply_patch"
     ],
     "blueprint": [
@@ -1017,6 +1020,38 @@
         "node_ids",
         "subgraph_path",
         "vertical_spacing"
+      ],
+      "export_text": [
+        "asset_path",
+        "graph_guid",
+        "graph_name",
+        "graph_path",
+        "out_path",
+        "subgraph_path"
+      ],
+      "diff_text": [
+        "asset_path",
+        "expected_revision",
+        "graph_guid",
+        "graph_name",
+        "graph_path",
+        "out_path",
+        "subgraph_path",
+        "text",
+        "text_path"
+      ],
+      "apply_text": [
+        "asset_path",
+        "compile",
+        "dry_run",
+        "expected_revision",
+        "graph_guid",
+        "graph_name",
+        "graph_path",
+        "save",
+        "subgraph_path",
+        "text",
+        "text_path"
       ],
       "apply_patch": [
         "allow_noop",

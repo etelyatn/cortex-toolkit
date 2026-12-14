@@ -15,6 +15,12 @@ Determine mode from user intent:
   Examples: "create a blueprint", "add a variable to", "wire up BeginPlay", "add a component"
   → Follow the `resources/blueprint-development.md` guide.
 
+- **Bulk graph edits / reviewable graph text**: User wants many node/edge changes, a graph diff, a
+  reviewable graph document, or to apply an edited text document
+  Examples: "export EventGraph as text", "apply this graph text", "diff the graph against this text"
+  → Follow the graph text authoring route in `resources/typed-blueprint-authoring.md`
+  (`graph.export_text` → edit → `graph.diff_text` → `graph.apply_text`).
+
 - **Review/Analyze**: User wants to understand or audit existing assets
   Examples: "review BP_Player", "check naming conventions", "audit complexity", "list all blueprints"
   → Follow the `resources/blueprint-development.md` guide.
@@ -35,6 +41,7 @@ Determine mode from user intent:
 |------|-------|
 | Create/Modify | `blueprint-development` |
 | Modify existing graph logic | `blueprint-development` + `typed-blueprint-authoring` |
+| Bulk graph edits / reviewable graph text | `typed-blueprint-authoring` (Graph text authoring) |
 | Review/Analyze | `blueprint-development` |
 | Debug | `blueprint-debugging` |
 | Reparent | built-in reparent workflow |
@@ -65,13 +72,13 @@ MANDATORY WORKFLOW:
 5. Pass `expected_fingerprint` on every mutation that touches a prefetched asset
 6. Design your variables[], functions[], nodes[], and connections[] as a JSON spec
 7a. NEW Blueprint → `blueprint_compose(name, path, ...)` as a SINGLE call; success is one undo entry named `Cortex: Compose Blueprint "<name>"` (`core_cmd(undo, {steps:1})` reverts it; the created asset survives)
-7b. EXISTING Blueprint graph logic → the guarded workflow in `resources/typed-blueprint-authoring.md`: live context → `graph.describe_node` → preview → apply → readback, with persistence only under explicit authority. Send it as `blueprint_compose(mode="update", asset_path="...", patch={...})` or `graph_cmd(command="apply_patch", params={...})`
+7b. EXISTING Blueprint graph logic → the guarded workflow in `resources/typed-blueprint-authoring.md`: live context → `graph.describe_node` → preview → apply → readback, with persistence only under explicit authority. Send it as `blueprint_compose(mode="update", asset_path="...", patch={...})` or `graph_cmd(command="apply_patch", params={...})`. For bulk edits, refactors or reviewable graph diffs, use the graph text route in the same guide: `graph.export_text` → edit → `graph.diff_text` → `graph.apply_text` with `expected_revision` (default dry run compiles and restores; `compile=false` for pure preflight)
 8. Before a raw `graph.add_node` mutation, call `graph_cmd(command="describe_node", ...)` for the node class. Use the returned node-class contract to select accepted parameters and pin names; correct validation failures before retrying.
 
 PROHIBITED:
 - Never call `graph_cmd` `add_node` or `connect` individually N times for multi-node operations.
 - Never send an existing-asset graph change as the removed legacy update batch (`mode="update"` carrying `nodes`/`connections` without a `patch`): it is refused, and there is no fallback to it.
-- Never substitute a `core_cmd(batch_query)` composition, `editor_cmd(run_python)` or raw add/connect calls when `graph.apply_patch` is unavailable or refuses: stop and report the blocker.
+- Never substitute a `core_cmd(batch_query)` composition, `editor_cmd(run_python)` or raw add/connect calls when `graph.apply_patch` or `graph.apply_text` is unavailable or refuses: stop and report the blocker. Real `graph.apply_text` calls are standalone one-shot mutations and are refused inside `core_cmd(batch/batch_query)`.
 - Individual graph tools are only acceptable for a single isolated change (e.g., set one pin value, connect one existing wire).
 ```
 
