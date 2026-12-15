@@ -1,6 +1,6 @@
 {
   "name": "cortex-toolkit",
-  "version": "0.12.68",
+  "version": "0.12.69",
   "description": "AI-powered Unreal Engine development toolkit for UnrealCortex.",
   "type": "module",
   "exports": {

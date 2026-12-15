@@ -298,10 +298,17 @@ when there is no structured route.
   `PROPERTY_NOT_EDITABLE` unless `force: true`, which reports a warning. JSON that only partially
   applies (unknown fields) is refused rather than reported as applied.
 
-Object paths accept asset, actor, component, sub-object and CDO paths. Sub-object paths require the
-owner to be loaded; open the asset or world first. A bare asset path is normalized to its object
-path. Struct fields that are not reflected (for example `FVector` components) have no member path;
-read and write the whole value as engine text (`(X=1,Y=2,Z=3)`).
+Object paths accept asset, actor, component, sub-object and CDO paths, for example asset
+`/Game/Data/DA_Balance.DA_Balance`, map actor
+`/Game/Maps/Demo.Demo:PersistentLevel.PointLight_0`, component
+`/Game/Maps/Demo.Demo:PersistentLevel.PointLight_0.LightComponent0`, or Blueprint CDO
+`/Game/Blueprints/BP_Lift.Default__BP_Lift_C`. Level replies return an `object_path` usable here
+directly (`list_actors`, `find_actors`, `select_actors`, `get_selection`, `get_actor`,
+`set_transform`, `spawn_actor`; `get_actor`/`set_transform` components and `list_components`
+entries also carry their own path). Sub-object paths require the owner to be loaded; open the
+asset or world first. A bare asset path is normalized to its object path. Struct fields that are
+not reflected (for example `FVector` components) have no member path; read and write the whole
+value as engine text (`(X=1,Y=2,Z=3)`).
 
 ---
 
@@ -1127,6 +1134,7 @@ targets an actor. `compile` defaults `wait:true` with a `timeout_seconds` budget
 - **Queries:** `list_actors(class?, tags?, folder?, recursive?, region?, limit?, offset?)` filters the level and echoes the applied `folder`/`recursive` when a folder filter is present. `find_actors(pattern, include_components?)` matches labels and internal names with wildcard matching (`*` any run, `?` one character, case-insensitive); a pattern without wildcards is substring-matched, punctuation is literal (not regex), and the response reports `matched_by` plus, on zero matches, a `hint` and — when a literal substring would match — a `suggested_pattern`. Folder filters on `list_actors`/`get_bounds` include subfolders by default; `recursive: false` matches only the exact folder on case-insensitive folder components (`Bench` matches `Bench/Batch`, not `Benchmark`).
 - **Bounds:** `get_bounds(class?, tags?, folder?, recursive?, region?, include_actors?)` unions each matched actor's world-space component bounds (`min`/`max` corners, `center`, half-size `extent`), not actor origins. Non-colliding components and per-class `GetComponentsBoundingBox` overrides are honored; an actor with no primitive component counts as a point at its location. `include_actors: true` adds `actors: [{name, label, class, min, max, extent}]`; narrow the filter because the MCP response layer may truncate a broad array (`_truncated`). `region` is matched against actor origins with a declared box/sphere shape (numeric 3-element arrays); a malformed region is `INVALID_VALUE`.
 - **Placement metadata:** `get_actor`, `set_transform` and the `spawn_actor` reply carry world-space `bounds {min,max,center,extent}` (same component-bounds semantics as `get_bounds`) and `pivot` (world transform origin, equal to `location`); `bounds.center - pivot` is the geometric offset. `spawn_actor(..., anchor)` places the geometry at `location`: `pivot` (default), `center`, `bottom_center`, or `top_center`; an unknown value is `INVALID_VALUE` and spawns nothing, and rotated actors anchor on the world AABB. `level_compose` spawn ops forward `anchor`.
+- **Object paths:** `list_actors`, `find_actors`, `select_actors`, `get_selection` and `spawn_actor` carry `object_path` on the actor; `get_actor`, `set_transform`, `list_components` and `find_actors {include_components: true}` carry it on each returned `components[]` entry. Pass it directly to `object_cmd` (`describe` / `get` / `set`) to read or write reflected properties.
 - **Mesh read:** `get_mesh_info(mesh)` returns a static mesh asset's pivot-relative `local_bounds {min,max,center,extent}` and `material_slots [{index, slot_name, material}]` without an actor or `editor.run_python`; a missing package is `ASSET_NOT_FOUND`, a loaded non-mesh asset is `INVALID_VALUE` with its class.
 - **Batched writes:** `delete_actor`, `duplicate_actor`, `rename_actor`, `set_component_property`, `attach_actor`, `detach_actor`, `set_tags` and `set_folder` accept `items: [{...}]`. Each item names its actor with `target` or the flat `actor` key; conflicting values are `INVALID_FIELD`. `core.get_operation_schema` publishes the per-item fields as `items.item_schema`, and the flat `actor` param is documented as optional next to `items`.
 - **PIE world:** every actor command above except `select_actors`/`get_selection`, plus the component, organization, and `get_info` commands, accepts `world: "editor" | "pie"` (default `editor`). `"pie"` resolves `GEditor->PlayWorld` and returns `PIE_NOT_ACTIVE` without a session; an unknown value is `INVALID_VALUE`. Batched forms apply a top-level `world` to each item unless the item sets its own; a malformed top-level batch `world` is `INVALID_VALUE` before any item runs. `duplicate_actor` refuses `world: "pie"` with `INVALID_OPERATION` in both forms (the batch fails at preflight). `set_pie_view(location, rotation, fov?)` spawns or reuses a transient PIE camera and sets the player view target; `fov` defaults to 90 and must be between 0 and 180.
