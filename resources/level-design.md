@@ -306,7 +306,7 @@ spawn_actor(
 Actors can be identified by:
 1. **Label** (display name) - preferred, human-readable
 2. **Internal name** - fallback
-3. **Full path** - `"PersistentLevel.PointLight_0"` - use when label is ambiguous
+3. **Full path** - `/Game/Maps/Demo.Demo:PersistentLevel.PointLight_0` (the `object_path` returned by actor replies) - use when label is ambiguous
 
 If a label matches multiple actors, tools return `AmbiguousActor` with a `matches` list. Use the full path.
 
