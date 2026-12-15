@@ -37,7 +37,12 @@ reports `source` / `editor_available:false`, so the map is readable but the list
 run until the editor reconnects. The text form is also exposed as the `cortex://capabilities` MCP
 resource for clients that cache it; a narrowed `CORTEX_TOOLSET` does not register the resource.
 
-Router descriptions are fixed summaries independent of capabilities; each points to `core_cmd capabilities` for its domain and leaves command names, required params, workflow notes and composite specs on demand. `CORTEX_TOOLSET` presets are domain-owned: `blueprint`, `data`, `fx`, `level` and `ui` expose only tools owned by their selected domains plus `core_cmd`; `all` is the only preset that can expose optional `gen`/`anim`/`replay` domains.
+Router descriptions are fixed summaries independent of capabilities; each non-core router points
+to `core_cmd capabilities` for its domain and leaves command names, required params, workflow
+notes and composite specs on demand (`core_cmd` defines the full discovery call and envelope).
+`CORTEX_TOOLSET` presets are domain-owned: `blueprint`, `data`, `fx`, `level` and `ui` expose
+only tools owned by their selected domains plus `core_cmd`; `all` is the only preset that can
+expose optional `gen`/`anim`/`replay` domains.
 
 ## MCP Server
 

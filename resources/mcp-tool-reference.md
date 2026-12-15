@@ -25,9 +25,9 @@ Router commands use **bare names** — e.g., `get_info`, `create`, `list`. Never
 
 **When in doubt:** Use the router tool `{domain}_cmd` with the bare command name from the lists below.
 
-> Router descriptions are fixed summaries with a `More: core_cmd capabilities {domain:"<name>"}`
-> pointer; command names and required params come from that domain scope, and parameter signatures
-> from `core.get_operation_schema`. On parameter errors, re-read — never guess.
+> Non-core router descriptions are fixed summaries with a `More: core_cmd capabilities
+> {domain:"<name>"}` pointer; command names and required params come from that domain scope, and
+> parameter signatures from `core.get_operation_schema`. On parameter errors, re-read — never guess.
 
 ### Standalone tools vs the router passthrough
 
