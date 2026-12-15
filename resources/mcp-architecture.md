@@ -28,12 +28,16 @@ The Python router adds **Python-only** `detail` (`names` default / `full`) and `
 `core_cmd capabilities` is the compact command index over the same document: one entry per command
 with its required params. Use it to answer "what can Cortex do here, and which inputs must I have
 ready?" in one call; `domain` scopes it and `format:"text"` (json is the default) returns the
-minimum-token one-line-per-command map. Optional params and exact contracts stay in
-`core.get_operation_schema`. When the editor is not connected it reads the Saved capabilities cache
-(or the generated fallback) and reports `source` / `editor_available:false`, so the map is readable
-but the listed commands cannot run until the editor reconnects. The text form is also exposed as the
-`cortex://capabilities` MCP resource for clients that cache it; a narrowed `CORTEX_TOOLSET` does not
-register the resource.
+minimum-token one-line-per-command map. With `domain`, JSON adds static `notes` and text embeds the
+same notes under `# notes`; notes carry workflow guidance and composite specs and work from live,
+Saved cache or fallback. Full-index text command lines are unindented and include a domain-notes
+pointer header. Optional params and exact contracts stay in `core.get_operation_schema`. When the
+editor is not connected it reads the Saved capabilities cache (or the generated fallback) and
+reports `source` / `editor_available:false`, so the map is readable but the listed commands cannot
+run until the editor reconnects. The text form is also exposed as the `cortex://capabilities` MCP
+resource for clients that cache it; a narrowed `CORTEX_TOOLSET` does not register the resource.
+
+Router descriptions are fixed summaries independent of capabilities; each points to `core_cmd capabilities` for its domain and leaves command names, required params, workflow notes and composite specs on demand. `CORTEX_TOOLSET` presets are domain-owned: `blueprint`, `data`, `fx`, `level` and `ui` expose only tools owned by their selected domains plus `core_cmd`; `all` is the only preset that can expose optional `gen`/`anim`/`replay` domains.
 
 ## MCP Server
 

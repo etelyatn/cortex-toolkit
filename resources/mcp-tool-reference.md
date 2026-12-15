@@ -25,8 +25,9 @@ Router commands use **bare names** — e.g., `get_info`, `create`, `list`. Never
 
 **When in doubt:** Use the router tool `{domain}_cmd` with the bare command name from the lists below.
 
-> Router docstrings list command **names only**; parameter signatures are published through the
-> capability inventory and `core.get_operation_schema`. On parameter errors, re-read — never guess.
+> Router descriptions are fixed summaries with a `More: core_cmd capabilities {domain:"<name>"}`
+> pointer; command names and required params come from that domain scope, and parameter signatures
+> from `core.get_operation_schema`. On parameter errors, re-read — never guess.
 
 ### Standalone tools vs the router passthrough
 
@@ -56,10 +57,13 @@ parameter signatures. Native `get_capabilities` itself declares no params and is
 `core_cmd capabilities` is the compact command index: every registered command with its required
 params, optional `domain` scope, and `format` (`json` default, `text` for one line per command).
 It is the one-call answer to "what is possible here"; optional params and exact contracts stay in
-`core.get_operation_schema`. With no editor it serves the Saved capabilities cache or the generated
-fallback and reports `source` / `editor_available:false`; every command still carries the
-manifest-level `requires_editor:true`. The text form is the `cortex://capabilities` MCP resource
-(registered for the default `all` toolset only).
+`core.get_operation_schema`. With `domain`, JSON adds static `notes` and text embeds them under
+`# notes`; notes carry workflow guidance and composite specs for that domain and work from live,
+cache or fallback. Full-index text command lines are unindented and include a domain-notes pointer
+header. With no editor it serves the Saved capabilities cache or the generated fallback and
+reports `source` / `editor_available:false`; every command still carries the manifest-level
+`requires_editor:true`. The text form is the `cortex://capabilities` MCP resource (registered for
+the default `all` toolset only).
 
 ---
 
@@ -1113,7 +1117,7 @@ targets an actor. `compile` defaults `wait:true` with a `timeout_seconds` budget
 - **PIE runtime pose:** `sample_runtime_pose` samples bone transforms of a running PIE skeletal mesh over game time (see below)
 - **Guarded authoring:** named notifies, float curves, montage sections, skeleton sockets, object notifies, and notify states.
 - Object notify selectors use `{ index, class_path, time }`; notify-state selectors also include `duration`.
-- Every mutation requires `expected_fingerprint`, supports `dry_run`, and defaults `save` to `false`. Only live capabilities advertise authoring families; later-stage animation systems remain unavailable. The one AnimBP mutation is `rebind_function` (see below); `anim_cmd` commands are live-capability only and absent from the fallback metadata.
+- Every mutation requires `expected_fingerprint`, supports `dry_run`, and defaults `save` to `false`. Only live capabilities advertise authoring families in `core.capabilities {domain:"anim"}` notes; later-stage animation systems remain unavailable. The one AnimBP mutation is `rebind_function` (see below); `anim_cmd` commands are live-capability only and absent from the fallback metadata.
 
 ---
 
@@ -1197,7 +1201,7 @@ Current boundary: StateTree support is structure-level plus value-only node inst
 Every mutating command requires the shared Cortex `expected_fingerprint`, supports
 `dry_run`, and defaults `save` to `false`. Inspect the matching asset first, then pass its
 `fingerprint` as `expected_fingerprint`. Use an authoring family only when live capabilities
-advertise that complete family.
+advertise that complete family in the `core.capabilities {domain:"anim"}` notes.
 
 Current boundary: Animation authoring covers sequence skeleton named/object notifies, notify
 states, editable float curves, montage sections, and skeleton sockets, plus `rebind_function` for
