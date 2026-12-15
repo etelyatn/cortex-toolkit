@@ -11,7 +11,8 @@ returns:
 - `asset_path`, `package`, `fingerprint`, `num_emitters`
 - `emitters[]`: `id` (GUID), `name`, `enabled`, `mode` (`standard`/`stateless`),
   `version{guid, major, minor}`, `sim_target` (`cpu`/`gpu`), `renderers[]` (renderer class names),
-  and `stacks[]` when `include` has `stacks` (the default)
+  and `stacks[]` only when `include` has `stacks` (the default summary omits stacks; pass
+  `include: ["stacks"]` or use `get_emitter` for module/input details)
 - `stacks[]`: `script` (engine stack name: `EmitterSpawnScript`, `EmitterUpdateScript`,
   `ParticleSpawnScript`, `ParticleUpdateScript`), `status` (that script's last compile status),
   `modules[]`
@@ -22,12 +23,15 @@ returns:
 - `user_params[]`: `{name, type, default}`
 - `bounds`: `{enabled, center[x,y,z], extent[x,y,z]}` (system fixed bounds); `warmup_time`;
   `effect_type` when set
-- `compile`: `{status, is_compiling, is_stale, has_errors, error_count, warning_count, requested}`
+- `compile`: `{status, is_compiling, is_stale, has_errors, has_warnings, error_count, warning_count, requested, scripts[]}`;
+  each `scripts[]` entry has optional `emitter`, `script`, `status`
 - `truncated` when any limit cut the result
 
-`include` accepts `emitters`, `stacks`, `user_params`, `bounds`, `compile`. Limits:
+`include` accepts `emitters`, `stacks`, `user_params`, `bounds`, `compile`. The default summary
+selects `emitters`, `user_params`, `bounds`, `compile` and omits stacks; `stacks` is opt-in. Limits:
 `emitter_limit` (50, max 200), `module_limit` (100, max 300), `input_limit` (64, max 200),
-`param_limit` (200, max 500).
+`param_limit` (200, max 500). If a response exceeds the MCP size budget, lower the relevant limits
+or narrow `include` as named in the refusal.
 
 `get_emitter {asset_path, emitter, usage?, module_limit?, input_limit?}` selects the emitter by
 its `id` GUID, `id` name or handle `name` from `get_system` (there is no index selector) and
@@ -142,7 +146,7 @@ spawned values); in the editor world the write is one undoable level instance ov
 1. Copy a project system that has user parameters (for example
    `/Game/LevelPrototyping/Interactable/JumpPad/Assets/NS_JumpPad`); engine templates ship none.
    Use `save:false` while experimenting.
-2. `get_system` → copy `fingerprint`; `add_module` with `dry_run:true`, then apply.
+2. `get_system` → copy `fingerprint`; add `include: ["stacks"]` when you need module/input structure; `add_module` with `dry_run:true`, then apply.
 3. `compile {wait:true}` → require `has_errors:false` before spawning.
 4. `level_cmd spawn_actor` (`class_name:"NiagaraActor"`), assign the system (for example with
    `editor_cmd run_python`), start PIE.
