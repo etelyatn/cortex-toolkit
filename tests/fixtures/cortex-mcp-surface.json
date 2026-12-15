@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "a880f98c4f2b568ff2258696f6e2ec83078d3253",
-    "plugin_ref": "a880f98c4f2b568ff2258696f6e2ec83078d3253",
+    "plugin_commit": "8e8ac1df6f6e36583060cc431b2332679e8814bc",
+    "plugin_ref": "8e8ac1df6f6e36583060cc431b2332679e8814bc",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1706,6 +1706,7 @@
         "action",
         "amount",
         "dry_run",
+        "include_hit_path",
         "player",
         "ref",
         "text"
