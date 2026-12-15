@@ -62,7 +62,7 @@ Input names are script parameter names (e.g. `SpawnRate`), not rapid-iteration n
 - Treat every write as an undoable editor edit: the engine context may request a compile and reinitialize live instances, exactly like editing in the editor. The engine can skip that request while another compile is outstanding, so run `compile {wait:true}` after a structural batch.
 - Do not invent renderer, emitter-version-merge, stateless-emitter, simulation-stage, event-stack or data-interface authoring. `get_system` reports stateless emitters with `mode:"stateless"` and no stacks; they are read-visible only.
 - Spawning, actor placement and screenshots belong to `level_cmd`/`editor_cmd`.
-- If a command is absent from live capabilities, report that Niagara support is unavailable in this editor session and recommend `/cortex-editor` to verify the connection.
+- If a command is absent from live capabilities, report that Niagara support is unavailable in this editor session and direct the user to `cortex-editor` to verify the connection.
 
 ## Verification
 

@@ -87,14 +87,19 @@ if (root / "scripts" / "generate-opencode-agents.sh").exists():
     raise SystemExit("generate-opencode-agents.sh must not exist — toolkit is skills-only")
 
 # Banned-pattern compliance across skills (neutral harness: no agent/tool dispatch).
-# Strip known-good toolkit references first — the git URL and the "./cortex-toolkit"
-# vendored-plugin path both legitimately contain "/cortex-".
+# Strip known-good toolkit references first — the git URL, the "./cortex-toolkit"
+# vendored-plugin path and the in-repo "resources/mcp-tool-reference.md" path
+# legitimately contain "/cortex-" or "/mcp".
 BANNED = ("subagent_type", "AskUserQuestion", "Skill tool", "Task tool", "max_turns", "/cortex-", "/mcp")
-LEGIT_CORTEX_SLASH = ("https://github.com/etelyatn/cortex-toolkit.git", '"./cortex-toolkit"')
+LEGIT_TOOLKIT_REFERENCES = (
+    "https://github.com/etelyatn/cortex-toolkit.git",
+    '"./cortex-toolkit"',
+    "resources/mcp-tool-reference.md",
+)
 for skill in sorted((root / "skills").glob("*/SKILL.md")):
     raw = skill.read_text(encoding="utf-8")
     text = raw.split("---", 2)[2] if raw.startswith("---") else raw
-    for legit in LEGIT_CORTEX_SLASH:
+    for legit in LEGIT_TOOLKIT_REFERENCES:
         text = text.replace(legit, "")
     for banned in BANNED:
         if banned in text:

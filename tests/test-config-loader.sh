@@ -19,7 +19,7 @@ assert_eq() {
 }
 
 run_loader() {
-  "$PYTHON_BIN" "$LOADER" --project-dir "$1" --get "$2"
+  "$PYTHON_BIN" "$LOADER" --project-dir "$1" --get "$2" | tr -d '\r'
 }
 
 python_bin() {
