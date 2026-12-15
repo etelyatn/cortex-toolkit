@@ -17,7 +17,7 @@ event stacks, and it does not spawn actors (Level/Editor own that).
 | Command | Purpose |
 |---------|---------|
 | `niagara.list_systems` | List Niagara system assets (`path_filter`, `query`, `limit`) |
-| `niagara.get_system` | Emitters, stacks, module input values, user parameters, bounds, last compile, fingerprint |
+| `niagara.get_system` | Summary: emitters, user parameters, bounds, last compile, fingerprint; `include: ["stacks"]` adds module stacks |
 | `niagara.get_emitter` | One emitter's stacks/modules/inputs; `usage` filters one stack |
 | `niagara.get_compile_state` | Last per-script compile result with events attributed to calling modules/pins; `requested` pending flag |
 | `niagara.list_component_vars` | Component user parameter defaults, overrides and runtime values; `world` auto/pie/editor |
@@ -32,6 +32,7 @@ event stacks, and it does not spawn actors (Level/Editor own that).
 ## Conventions
 
 - Read `niagara.get_system` first; pass its `fingerprint` as `expected_fingerprint` to `add_emitter`, `add_module`, `set_module_input` and `set_user_parameter`.
+- The default `get_system` reply is a summary and omits stacks; pass `include: ["stacks"]` or call `get_emitter` when you need module/input details.
 - Input names are script parameter names (e.g. `SpawnRate`), not rapid-iteration names.
 - Supported value types: float, int32, bool, Vector2D/3/4, Position, LinearColor, Quat4f, enums.
   Linked/expression/data/dynamic inputs are refused (`INPUT_NOT_LOCAL`).
