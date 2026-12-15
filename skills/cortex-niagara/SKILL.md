@@ -18,7 +18,7 @@ Work with Unreal Niagara systems through the `niagara` MCP domain.
 Inspection (never requests a compile or restarts a live instance):
 
 - `list_systems` — `path_filter`, `query`, `limit`
-- `get_system` — emitters with version/mode/sim target and per-script compile status, the four stacks with modules and input values, user parameters with defaults, fixed bounds, warmup, effect type, last compile summary; limits `emitter_limit`, `module_limit`, `input_limit`, `param_limit`
+- `get_system` — default summary: emitters with version/mode/sim target/renderers, user parameters with defaults, fixed bounds, warmup, effect type, last compile summary (including per-script status); `include: ["stacks"]` adds the four stacks with modules and input values; limits `emitter_limit`, `module_limit`, `input_limit`, `param_limit`
 - `get_emitter` — one emitter's stacks/modules/inputs; select it by `id` GUID, `id` name or handle `name` (no index); `usage` filters one stack (`emitter_spawn`, `emitter_update`, `particle_spawn`, `particle_update`)
 - `get_compile_state` — per-script last compile status and compile events attributed to the calling module chain and pin; `requested` is a pending recompile
 - `list_component_vars` — component user parameters: declared default, authored override and runtime value; without `component` the actor must have exactly one Niagara component; `world` is `auto` (default), `pie` or `editor`
@@ -37,7 +37,7 @@ Guarded authoring:
 
 ## Workflow
 
-1. `get_system {asset_path}` → emitters, stacks, `user_params`, `fingerprint`.
+1. `get_system {asset_path}` → summary emitters, `user_params`, `fingerprint`. Add `include: ["stacks"]` or call `get_emitter` when module/input details are needed.
 2. Preview: repeat the mutation with `dry_run:true`; the response lists the planned change and does not dirty or compile.
 3. Apply with the same `expected_fingerprint`. Read the new `current_fingerprint`.
 4. Re-read after every write. A `STALE_PRECONDITION` means another edit happened: re-inspect and replan; never reuse the old fingerprint.
