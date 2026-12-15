@@ -714,6 +714,7 @@ See `blueprint-patterns.md` for node class short names and full node type table.
 - **Instances:** `list_instances`, `get_instance`, `create_instance`, `delete_instance`
 - **Parameters:** `list_parameters`, `get_parameter`, `set_parameter`, `set_parameters`, `reset_parameter`
   On an instance, each `list_parameters` entry carries `is_overridden` (this instance's own override only), `current_value` (own override), `parent_value` (immediate parent's effective value), `effective_value` (own override or inherited value) and `default_value` (chain-resolved default). `get_instance` lists the instance's own scalar, vector, texture and static-switch overrides.
+  `set_parameter` / `set_parameters` validate names and types against the parent's declared global scalar/vector/texture parameters. Unknown names and type mismatches refuse `PARAMETER_NOT_FOUND` naming the parameter and listing available parameters (`Parameter 'NoSuchParam' not found in parent material. Available: ['Alpha', 'Roughness']`); a stale override on a parent instance does not authorize a name. Direct `set_parameters` callers keep partial-success reporting with per-entry `errors`; `material_instance_compose` and `material_compose` with `instances` treat any entry error as a failed step and remove the partial assets.
 - **Graph:** `list_nodes`, `get_node`, `add_node`, `remove_node`, `list_connections`, `connect`, `disconnect`, `auto_layout`, `set_node_property`, `get_node_pins`
 - **Collections:** `list_collections`, `get_collection`, `create_collection`, `delete_collection`, `add_collection_parameter`, `remove_collection_parameter`, `set_collection_parameter`
   `create_collection` accepts an optional `parameters` array (`[{name, type: scalar|vector, default_value}]`); entries are validated before the package exists and seeding builds the collection's uniform-buffer layout and world instances.
@@ -1004,8 +1005,8 @@ not supported.
 
 ### Composites
 
-- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
-- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`)
+- `material_compose` — atomic creation of a new Material with nodes and connections; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`). `instances` overrides are validated by the native `set_parameters` step; entry errors fail the compose and clean up.
+- `material_instance_compose` — atomic creation of a new Material Instance with parameter overrides; success includes the `undo` block (one titled entry, asset creation not covered) and `compile_status` (`deferred` unless `compile: true`). Unknown parent parameters fail the call and remove the partial instance. `verification.verified` is true only when every requested override is stored and resolves as overridden on the parent via `list_parameters`; otherwise check `warning` and `verification.unresolved`.
 - `material_compose`, `material_instance_compose`, `widget_compose` and `level_compose` accept
   `dry_run: true`: a static plan (`planned`, `validation`) with no editor call, no mutation and no
   `verification` block; editor-side asset/class existence is not checked

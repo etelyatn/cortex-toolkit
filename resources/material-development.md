@@ -51,8 +51,10 @@ Plan the full expression graph as JSON arrays:
 Call `material_compose` with the material name, path, nodes array, and connections array. This is the **ONLY** permitted tool for creating new materials. It executes atomically: all nodes, properties, and connections in a single batch. For a large or uncertain graph, send the same call once with `dry_run: true` first: the static response has `planned` (assets, nodes, connections) and `validation`, creates nothing, and never returns `verification`. Pass `compile: true` only when the caller needs shader validity in the same call (CI, unattended follow-up): the response then reports `compile_status` (`compiled`/`failed`) plus `shader_errors`/`compile_error`, and a shader failure keeps the created asset. The default `compile: false` is the fast path and reports `compile_status: "deferred"`.
 
 ### Step 4: Create instances (if needed)
-Use `material_instance_compose` for any material instances requested. It takes the same
-`compile: true` option and reports the same `compile_status` contract as `material_compose`.
+Use `material_instance_compose` for any material instances requested. Parameter names and types are
+validated against the parent's declared global parameters; unknown names are refused with the
+available parameter list and the partial instance is removed. It takes the same `compile: true`
+option and reports the same `compile_status` contract as `material_compose`.
 
 ## PROHIBITED Tools for New Materials
 
@@ -109,6 +111,16 @@ Use `material_cmd` `get_node_pins` to query actual pin names on any node. This i
 **Assets:** `list_materials`, `get_material`, `create_material`, `delete_material`, `list_instances`, `get_instance`, `create_instance`, `delete_instance`, `set_material_property`, `set_material_input`
 
 **Parameters:** `list_parameters`, `get_parameter`, `set_parameter`, `set_parameters`, `reset_parameter`
+
+`set_parameter` and `set_parameters` validate parameter names and types against the parent's
+declared global scalar/vector/texture parameters. Unknown names or type mismatches refuse with
+`PARAMETER_NOT_FOUND` naming the parameter and listing available parameters (for example
+`Parameter 'NoSuchParam' not found in parent material. Available: ['Alpha', 'Roughness']`).
+`set_parameters` keeps partial-success reporting with per-entry `errors`; the composite tools fail
+and clean up when any entry is refused. `material_instance_compose` verifies each requested
+override against `list_parameters` readback: `verification.verified` is true only when every
+override is stored and resolves as overridden on the parent; check `verification.unresolved` and
+the warning otherwise.
 
 **Graph (modify existing only):** `list_nodes`, `get_node`, `get_node_pins`, `add_node`, `remove_node`, `list_connections`, `connect`, `disconnect`, `set_node_property`, `auto_layout`
 

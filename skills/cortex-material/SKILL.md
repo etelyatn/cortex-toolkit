@@ -56,7 +56,9 @@ MANDATORY WORKFLOW:
    (create/nodes/connections/instances) and `validation` without creating anything. It does not
    check editor-side asset/class existence and returns no `verification` block.
 6. Include `expected_fingerprint` on every mutation that touches a prefetched asset
-7. Create material instances if requested
+7. Create material instances if requested with `material_instance_compose`; parameter overrides
+   validate against the parent's declared global parameters (unknown names refused with available
+   parameters) and `verification.verified: true` confirms every override resolved on the instance
 8. Compose does not compile shaders: the response reports `compile_status: "deferred"` unless you
    pass `compile: true`. Pass it (or call `material_cmd(compile)` after the batch) whenever the
    result must be shader-valid in this run — CI, packaging, or a follow-up that cannot inspect the

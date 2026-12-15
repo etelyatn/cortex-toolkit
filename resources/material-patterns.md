@@ -571,6 +571,8 @@ material_instance_compose(asset_path, name, parent_material,
     {name: "Roughness", value: 0.85}
   ])
 ```
+Overrides are validated against the parent's declared global parameters: an unknown name or wrong
+type refuses with `PARAMETER_NOT_FOUND` and the available list, and the partial instance is deleted.
 
 ### Modify Instance Parameters
 ```
