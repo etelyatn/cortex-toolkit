@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "81ff06724beaa96cb7c44e1957135ed2d009ba58",
-    "plugin_ref": "81ff06724beaa96cb7c44e1957135ed2d009ba58",
+    "plugin_commit": "774f7a631ac90538440c41e3cdaa29836f5f8255",
+    "plugin_ref": "774f7a631ac90538440c41e3cdaa29836f5f8255",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -109,7 +109,14 @@
       "compare_data_json",
       "apply_import_ops_json",
       "plan_type_replacement",
-      "verify_type_replacement"
+      "verify_type_replacement",
+      "list_user_types",
+      "create_user_struct",
+      "get_user_struct",
+      "update_user_struct",
+      "create_user_enum",
+      "get_user_enum",
+      "update_user_enum"
     ],
     "graph": [
       "get_authoring_context",
@@ -849,6 +856,44 @@
       "verify_type_replacement": [
         "out_path",
         "plan_path",
+        "save"
+      ],
+      "list_user_types": [
+        "kind",
+        "path_filter"
+      ],
+      "create_user_struct": [
+        "asset_path",
+        "dry_run",
+        "fields"
+      ],
+      "get_user_struct": [
+        "asset_path"
+      ],
+      "update_user_struct": [
+        "add",
+        "asset_path",
+        "change_type",
+        "dry_run",
+        "remove",
+        "rename",
+        "save"
+      ],
+      "create_user_enum": [
+        "asset_path",
+        "dry_run",
+        "values"
+      ],
+      "get_user_enum": [
+        "asset_path"
+      ],
+      "update_user_enum": [
+        "add",
+        "asset_path",
+        "dry_run",
+        "force",
+        "remove",
+        "rename",
         "save"
       ]
     },

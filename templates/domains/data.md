@@ -19,6 +19,8 @@
 
 <!-- Key struct schemas used by your DataTables.
      WHY: Agents use struct knowledge to create compatible rows without querying the editor.
+     For custom user-defined structs/enums, list them live with data_cmd(command="list_user_types")
+     and read exact fields/property names with get_user_struct and get_user_enum.
      Field types must match UE property types exactly (FString, float, int32, FGameplayTag, etc.)
      Example:
      FWeaponStats (used by DT_WeaponStats):
