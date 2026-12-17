@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "774f7a631ac90538440c41e3cdaa29836f5f8255",
-    "plugin_ref": "774f7a631ac90538440c41e3cdaa29836f5f8255",
+    "plugin_commit": "ec4924a55e4b2d286fcfae85778fc14f218228e3",
+    "plugin_ref": "ec4924a55e4b2d286fcfae85778fc14f218228e3",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -875,6 +875,7 @@
         "asset_path",
         "change_type",
         "dry_run",
+        "out_path",
         "remove",
         "rename",
         "save"
@@ -892,6 +893,7 @@
         "asset_path",
         "dry_run",
         "force",
+        "out_path",
         "remove",
         "rename",
         "save"
