@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "c982c72790cee180a5d6f1dcc5cd2d53bbddcfd4",
-    "plugin_ref": "c982c72790",
+    "plugin_commit": "7b8c1556a97279c0bcddd828ba1cd7b412e794ab",
+    "plugin_ref": "7b8c1556a9",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -53,6 +53,11 @@
       "close_asset",
       "reload_asset",
       "list_redirectors",
+      "validate_assets",
+      "get_asset_metadata",
+      "set_asset_metadata",
+      "diff_asset",
+      "fixup_redirectors",
       "asset_fingerprint",
       "delete_asset",
       "delete_folder",
@@ -569,6 +574,33 @@
         "dry_run"
       ],
       "list_redirectors": [
+        "path",
+        "recursive"
+      ],
+      "validate_assets": [
+        "assets",
+        "dry_run",
+        "fix",
+        "limit",
+        "offset",
+        "path",
+        "recursive"
+      ],
+      "get_asset_metadata": [
+        "asset_path"
+      ],
+      "set_asset_metadata": [
+        "asset_path",
+        "dry_run",
+        "tags"
+      ],
+      "diff_asset": [
+        "asset_a",
+        "asset_b",
+        "detail"
+      ],
+      "fixup_redirectors": [
+        "dry_run",
         "path",
         "recursive"
       ],
@@ -1340,6 +1372,7 @@
         "asset_path"
       ],
       "fixup_redirectors": [
+        "dry_run",
         "path",
         "recursive"
       ],

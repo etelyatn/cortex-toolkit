@@ -639,7 +639,7 @@ blueprint_cmd(command="rename", params={
 })
 ```
 
-`rename` leaves one redirector at the source path. It has no referencers and is harmless; leave it. Do not run `fixup_redirectors` as part of a migration: it is folder-wide and recursive by default and force-deletes unreferenced redirectors and rewrites referencers of the rest, which can touch unrelated assets. If cleanup is wanted, list first with `core_cmd(command="list_redirectors", params={"path": "/Game/Blueprints", "recursive": false})`, show the result to the user, and fix up only that single redirector path after explicit confirmation. Never use `rename` on the migrated Blueprint.
+`rename` leaves one redirector at the source path. It has no referencers and is harmless; leave it. Do not run `fixup_redirectors` as part of a migration: it is folder-wide and recursive by default, force-deletes unreferenced redirectors, and refuses referenced redirectors before mutation (Unreal's fixup opens its interactive report dialog), which can touch unrelated assets; use `dry_run: true` on `core.fixup_redirectors` to inspect classification and referencer packages without changing anything. If cleanup is wanted, list first with `core_cmd(command="list_redirectors", params={"path": "/Game/Blueprints", "recursive": false})`, show the result to the user, and fix up only that single redirector path after explicit confirmation. Never use `rename` on the migrated Blueprint.
 
 ### compare_blueprints
 

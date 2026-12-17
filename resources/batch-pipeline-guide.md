@@ -305,6 +305,11 @@ Three different failure contracts, and only two of them belong to a batch:
   `blueprint_compose(mode="update", asset_path=..., patch={...})`. For prune, follow the complete-or-
   refuse preflight and exact approved-set sequence in `resources/typed-blueprint-authoring.md`;
   never compose raw `graph.add_node`/`graph.connect` steps as a substitute.
+- **`core.validate_assets` with `fix: true` (without `dry_run: true`) is a standalone mutation.**
+  The Python router and native handler refuse it inside `core_cmd(batch_query)` before any step
+  executes, because the real fix is dispatched once and returns a bounded outcome rather than a
+  replayable batch result. Call `core_cmd(command="validate_assets", params={"path": ..., "fix": true})`
+  directly; a `fix: true, dry_run: true` preview may run in a batch.
 
 See `resources/typed-blueprint-authoring.md` for the guarded graph workflow, its phases and its
 recovery rules.
