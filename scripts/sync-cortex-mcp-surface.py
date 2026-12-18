@@ -286,6 +286,9 @@ def generate(plugin: Path, ref: str | None) -> dict:
             python_owned[qualified] = ["cursor", "limit"]
         python_owned["core.get_capabilities"] = ["detail", "domain"]
         python_owned["core.capabilities"] = ["domain", "format"]
+        # MCP-layer inline capture options owned by cortex_mcp.editor_capture (issue #445).
+        python_owned["editor.capture_screenshot"] = ["inline", "max_width", "max_bytes"]
+        python_owned["editor.capture_editor_panel"] = ["inline", "max_width", "max_bytes"]
 
     exposed = sorted(set(recorder.names))
     legacy: set[str] = set()
