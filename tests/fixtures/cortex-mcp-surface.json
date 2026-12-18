@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "180ad23b86fa81f01d29916d8131281938a21585",
-    "plugin_ref": "180ad23b86",
+    "plugin_commit": "8c782534c1b017aa9a499123ad8481f30e5bd76a",
+    "plugin_ref": "8c782534c1b017aa9a499123ad8481f30e5bd76a",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -3467,6 +3467,16 @@
     "core.capabilities": [
       "domain",
       "format"
+    ],
+    "editor.capture_screenshot": [
+      "inline",
+      "max_width",
+      "max_bytes"
+    ],
+    "editor.capture_editor_panel": [
+      "inline",
+      "max_width",
+      "max_bytes"
     ]
   },
   "facade_commands": {

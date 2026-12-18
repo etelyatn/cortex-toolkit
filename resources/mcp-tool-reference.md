@@ -1359,7 +1359,13 @@ viewport), `editor` (the level viewport, scene only) or `pie` (`PIE_NOT_ACTIVE` 
 reads the PIE viewport window (selected-viewport and new-window PIE alike) through Slate, so UMG is included.
 The response reports `source` and `includes_ui` (`true` for the PIE window), `view`, `pie_active` and
 `camera_available`. Only `camera_provenance=editor_client` has a `camera` pose; game-view
-pose is unavailable, not guessed. If the Slate PIE capture is impossible (hidden tab, modal dialog,
+pose is unavailable, not guessed. Through `editor_cmd`, the PNG is returned inline by default as an MCP
+image content block after the JSON metadata text (native fields plus `inline_width`, `inline_height`,
+`inline_bytes`, `inline_mime_type`, `inline_downscaled`); the full-resolution file stays at `path`.
+Optional MCP-layer `max_width` (default 1280, 16-16384 px) and `max_bytes` (default 1048576, 256-33554432
+raw PNG bytes) downscale only the inline copy; `inline: false` keeps the path-only JSON reply and rejects
+the bounds. Missing, non-PNG, corrupt or unmeetable captures return `INLINE_DELIVERY_FAILED` with no image
+block. If the Slate PIE capture is impossible (hidden tab, modal dialog,
 minimized window, no Slate rendering), `auto` falls back to the scene-only readback (`source: editor`,
 `includes_ui: false`) and explicit `source=pie` is refused. `set_viewport_camera` requires
 `location={x,y,z}` and optionally `rotation={pitch,yaw,roll}`. Possessed PIE rejects by
@@ -1377,7 +1383,9 @@ frame when the editor is in the background), `details` (largest visible `SDetail
 empty Details panel is one flat colour). A DataTable row editor is not a `details` panel. A graph whose view is still
 moving (just opened, or after `focus_node`) is captured once it settles (up to 2 s). Response: `path`, `width`,
 `height`, `file_size_bytes`, `capture_time_ms`, `panel`, `widget_type`, `window_title`, `match_count`
-(`details`/`graph`), and with `asset_path` also `asset_path`, `editor_name`. Missing panel → `WIDGET_NOT_FOUND`;
+(`details`/`graph`), and with `asset_path` also `asset_path`, `editor_name`. Like `capture_screenshot`, it
+returns the PNG inline by default with the same `inline`/`max_width`/`max_bytes` MCP options and
+`INLINE_DELIVERY_FAILED` refusal. Missing panel → `WIDGET_NOT_FOUND`;
 open modal dialog → `EDITOR_BUSY`; minimized window → `SCREENSHOT_FAILED`; `-NullRHI` → `EDITOR_NOT_AVAILABLE`.
 No refusal writes a file. Example: `editor_cmd capture_editor_panel {"asset_path": "/Game/Materials/MI_Foo", "panel": "details"}`
 for a material instance's parameter list.
