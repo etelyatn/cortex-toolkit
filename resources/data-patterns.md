@@ -14,6 +14,35 @@ When a workflow needs one deterministic schema artifact on disk for offline vali
 
 ## DataTable Workflows
 
+### Create User-Defined Row Types First
+```
+data_cmd("list_user_types") → data_cmd("create_user_enum") / data_cmd("create_user_struct") → data_cmd("create_datatable") → populate rows
+```
+
+```python
+data_cmd(
+    command="create_user_struct",
+    params={
+        "asset_path": "/Game/Data/S_EnemyDefinition",
+        "fields": [
+            {"name": "Health", "type": "int", "default": "50"},
+            {"name": "Damage", "type": "int", "default": "10"},
+            {"name": "Rarity", "type": "/Game/Data/E_Rarity.E_Rarity"}
+        ]
+    }
+)
+data_cmd(
+    command="update_user_struct",
+    params={
+        "asset_path": "/Game/Data/S_EnemyDefinition",
+        "add": [{"name": "Title", "type": "text"}],
+        "dry_run": True
+    }
+)
+```
+
+Use `list_user_types` (`kind="struct"` or `"enum"`, optional `path_filter`) to find existing types, `get_user_struct` for `property_name` (required by DataTable row JSON) and `get_user_enum` for value tokens. `create_datatable` accepts the saved `UUserDefinedStruct` as `row_struct` without a C++ `FTableRowBase` type. Enum `remove` renumbers later values; it refuses `HAS_REFERENCES` unless `force=true` remaps reflected DataTable rows.
+
 ### Create New DataTable
 ```
 data_cmd("create_datatable") → data_cmd("add_datatable_row") (×N) OR data_cmd("import_datatable_json") → data_cmd("query_datatable") (verify)
@@ -44,6 +73,8 @@ data_cmd("list_datatables") → data_cmd("get_datatable_schema") → data_cmd("q
 ```
 data_cmd("get_struct_schema") → prepare JSON → data_cmd("import_datatable_json") → data_cmd("query_datatable") (verify)
 ```
+
+For custom layouts, create or edit the row struct/enum first with `create_user_struct`/`create_user_enum` or `update_user_struct`/`update_user_enum` (`dry_run=true` first), then create the DataTable and populate it.
 
 ### Cross-Table Analysis
 ```

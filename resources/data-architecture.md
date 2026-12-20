@@ -13,7 +13,7 @@ Design data schemas, create and populate DataTables/DataAssets/CurveTables, and 
 1. Read `.cortex/context.md` for project overview
 2. Read `.cortex/domains/data.md` for existing schemas and conventions
 3. Check `.cortex/schema/_catalog.md` for struct schemas, table inventory, and tag prefixes (fast, no editor needed)
-4. Use `data_cmd(command="list_datatables")` and `data_cmd(command="list_data_assets")` for live data if schema files are missing or stale
+4. Use `data_cmd(command="list_datatables")`, `data_cmd(command="list_data_assets")` and `data_cmd(command="list_user_types")` for live data if schema files are missing or stale
 5. For large migrations, export raw files first with `export_datatable_json`, `export_string_table_json`, `export_data_assets_json`, or `export_bulk_json`, then inspect the files locally instead of asking MCP to return full payloads in chat
 6. For offline schema validation inputs, use `data_cmd(command="export_schema_json")` so migration scripts and agents can work from one deterministic schema artifact
 7. Use `data_cmd(command="compare_data_json")` when you need a deterministic diff between two exported snapshots, especially before generating or approving reconcile queues
@@ -28,10 +28,46 @@ Design data schemas, create and populate DataTables/DataAssets/CurveTables, and 
    - Define struct fields with appropriate types
    - Plan references between tables (FName keys, soft references)
    - Include GameplayTags for categorization where appropriate
-3. **Create assets** — use `data_cmd(command="create_datatable")` for DataTables, `data_cmd(command="create_string_table")` for StringTables, or `data_cmd(command="create_data_asset")` after choosing a concrete class with `data_cmd(command="list_data_asset_classes")`, or guide creation in editor
+3. **Create assets** — when the layout needs a custom struct or enum, create it with `data_cmd(command="create_user_struct")` or `data_cmd(command="create_user_enum")`; then use `data_cmd(command="create_datatable")` for DataTables, `data_cmd(command="create_string_table")` for StringTables, or `data_cmd(command="create_data_asset")` after choosing a concrete class with `data_cmd(command="list_data_asset_classes")`, or guide creation in editor
 4. **Choose write path by scope** — use direct mutation commands for small targeted changes; for large migrations, export raw files first, export schema when validators need one deterministic schema artifact, compare exported snapshots with `compare_data_json`, then preview/apply queue files with `apply_import_ops_json`
 5. **Populate data** — use `data_cmd(command="add_datatable_row")`, `data_cmd(command="import_datatable_json")`, `data_cmd(command="set_translation")`, `data_cmd(command="update_string_table")`, or `data_cmd(command="apply_import_ops_json")` as appropriate
 6. **Validate** — verify data integrity, reference resolution, tag validity, snapshot diffs, and file-backed import reports
+
+## Creating User-Defined Structs and Enums
+
+When a project has no matching compiled C++ struct/enum or existing user-defined type, create the `UUserDefinedStruct`/`UUserDefinedEnum` inside the data domain first. `dry_run=true` validates in a transient package without creating or saving anything; creates save the asset immediately on success.
+
+```python
+data_cmd(
+    command="create_user_enum",
+    params={
+        "asset_path": "/Game/Data/E_Rarity",
+        "values": [
+            {"name": "Common", "display_name": "Common"},
+            {"name": "Rare", "display_name": "Rare"}
+        ]
+    }
+)
+# {"asset_path": "/Game/Data/E_Rarity.E_Rarity", "kind": "enum", "created": true, ...}
+
+data_cmd(
+    command="create_user_struct",
+    params={
+        "asset_path": "/Game/Data/S_WeaponStats",
+        "fields": [
+            {"name": "Damage", "type": "float", "default": "10.0"},
+            {"name": "Rarity", "type": "/Game/Data/E_Rarity.E_Rarity"},
+            {"name": "Tags", "type": "TArray<name>"}
+        ]
+    }
+)
+```
+
+- Field entries are `{name, type, default?, tooltip?}`; names are unique Blueprint-compatible identifiers and `type` accepts scalars (`bool`, `int`, `int64`, `float`, `double`, `string`, `text`, `name`), referenced struct/enum names or asset paths, `Class*`, `TSubclassOf<Class>`, and `TArray<T>` (no nested containers). Omitted `fields` keeps the engine's default boolean member.
+- Enum values are `{name, display_name?}` (1–254); `name` is the stable token used by Blueprint defaults and DataTable row JSON. Tokens keep their value until a removal renumbers later values. Enum asset names must leave room for the engine's initial `AssetName::AssetName_MAX` sentinel within the `FName` length limit.
+- Read exact layouts with `data_cmd(command="get_user_struct")` (includes `property_name`, the GUID-suffixed property name used by DataTable row JSON; engine-normalized defaults may print as `1.500000`) and `data_cmd(command="get_user_enum")`. Discover existing assets with `data_cmd(command="list_user_types")` (`kind`, `path_filter`).
+- Edit with `data_cmd(command="update_user_struct")` (`add`, `remove`, `rename`, `change_type`) or `data_cmd(command="update_user_enum")` (`add`, `rename`, `remove`). Each call is one transaction; run with `dry_run=true` first, then apply the same call. Results report `operations`, `affected_assets`, `dependents` and `stale_dependents`; `save` defaults to `true`.
+- Enum `rename` changes display names only (the generated `_MAX` display name is reserved, including the planned display after add/remove and collision-suffixed sentinels). Value keys resolve stable tokens before display names, so swapped displays stay addressable. `remove` renumbers surviving values, so in-use values refuse with `HAS_REFERENCES` unless `force=true`; forced removal remaps reflected DataTable rows, reflected Blueprint CDO/DataAsset cells and UDS defaults recursively (set elements/map keys that would change are refused before mutation, a UDS default that would map to `_MAX` is refused because UDS save/reload cannot persist that sentinel, and `dry_run=true` runs the same preflight) and lists unwritten DataTable values in `warnings`. Adding a value moves old `_MAX` sentinels to the new `_MAX`; removing every value in one call or exceeding the 254-value intermediate limit is refused. Update responses cap embedded referencers at 100 total (`referencer_count`/`referencers_truncated`, plus top-level `referencers_truncated`); pass `out_path` as a `.json` file under `Saved` to write the complete report, and oversized applied responses automatically write one under `Saved/CortexUserTypes/` and return `report_path`.
 
 ## Creating DataTables via MCP
 
@@ -46,14 +82,38 @@ data_cmd(
 ```
 
 **Requirements:**
-- The struct must be compiled into the project or a plugin (C++ or Blueprint struct)
-- The struct must derive from `FTableRowBase`
+- The struct must be a C++ `FTableRowBase` child compiled into the project or plugin, or a saved `UUserDefinedStruct` created with `create_user_struct`
 - Both package path (`/Game/Data/DT_Weapons`) and full object path formats are accepted
 
 **Typical DataTable creation workflow:**
 ```
 data_cmd("create_datatable") → data_cmd("add_datatable_row") (×N) OR data_cmd("import_datatable_json") → data_cmd("query_datatable") (verify)
 ```
+
+## Editing User-Defined Structs and Enums
+
+```python
+data_cmd(
+    command="update_user_struct",
+    params={
+        "asset_path": "/Game/Data/S_WeaponStats",
+        "add": [{"name": "Icon", "type": "string", "tooltip": "UI icon name"}],
+        "dry_run": True
+    }
+)
+# Re-run without dry_run (or with dry_run=False) to apply and save.
+
+data_cmd(
+    command="update_user_enum",
+    params={
+        "asset_path": "/Game/Data/E_Rarity",
+        "add": [{"name": "Epic", "display_name": "Epic"}],
+        "dry_run": True
+    }
+)
+```
+
+User-type commands edit fields and values only; use the standard asset lifecycle commands for whole-asset operations.
 
 ## Creating StringTables via MCP
 

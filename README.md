@@ -134,7 +134,7 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 
 | Skill | Description |
 |-------|-------------|
-| `/cortex-data` | Create, populate, or review DataTables, DataAssets, CurveTables, or StringTables — including balance and integrity checks |
+| `/cortex-data` | Create, populate, or review DataTables, DataAssets, user-defined structs/enums, CurveTables, or StringTables — including balance and integrity checks |
 
 ### Level
 

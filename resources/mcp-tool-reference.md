@@ -326,11 +326,16 @@ value as engine text (`(X=1,Y=2,Z=3)`).
 - **Type replacement (UDS/UDE → native):** `plan_type_replacement`, `verify_type_replacement`
 - **GameplayTags:** `list_gameplay_tags`, `validate_gameplay_tag`, `register_gameplay_tag`, `register_gameplay_tags`, `resolve_tags`
 - **DataAssets:** `list_data_assets`, `list_data_asset_classes`, `get_data_asset`, `update_data_asset`
+- **User-defined types:** `list_user_types`, `create_user_struct`, `get_user_struct`, `update_user_struct`, `create_user_enum`, `get_user_enum`, `update_user_enum`
 - **CurveTables:** `list_curve_tables`, `get_curve_table`, `update_curve_table_row`
 - **StringTables:** `list_string_tables`, `create_string_table`, `get_translations`, `set_translation`, `update_string_table`
 - **Search:** `search_assets`
 
 `get_struct_schema` accepts a struct short name, the `F`-toggled name, or an object path under any mounted package root (`/Script/Module.FMyStruct`, a `/Game/...` user struct asset, plugin or engine content). An object path is loaded only when it exists and the Asset Registry says it is a struct; a non-struct asset is refused without loading.
+
+User-defined structs (`UUserDefinedStruct`) and enums (`UUserDefinedEnum`) are created and edited inside the domain: `list_user_types {kind?, path_filter?}`, `create_user_struct {asset_path, fields?, dry_run?}`, `get_user_struct {asset_path}`, `update_user_struct {asset_path, add?, remove?, rename?, change_type?, dry_run?, save?, out_path?}`, `create_user_enum {asset_path, values, dry_run?}`, `get_user_enum {asset_path}`, and `update_user_enum {asset_path, add?, rename?, remove?, force?, dry_run?, save?, out_path?}`. Struct field entries are `{name, type, default?, tooltip?}`; `type` accepts `bool`, `int`, `int64`, `float`, `double`, `string`, `text`, `name`, referenced struct/enum names or asset paths (`/Game/.../E_Rarity.E_Rarity`), `Class*` object references, `TSubclassOf<Class>` class references and `TArray<T>` (no nested containers). Enum `values` are `{name, display_name?}` with 1–254 entries. `get_user_struct` returns each field's `name`, `property_name` (the GUID-suffixed FProperty name DataTable row JSON uses), `type`, `guid`, `default`, `tooltip` and `editable`; engine-normalized defaults may differ in float formatting (for example `1.500000`). Updates run in one transaction; `remove`/`rename`/`change_type` keys refer to fields present before the call; results report `operations`, `affected_assets`, `dependents` and `stale_dependents`. `dry_run=true` validates in a transient package without creating or mutating anything and runs the same DataTable row/container preflight as apply; `save` defaults to `true` for updates (`save=false` leaves the edited package dirty without saving). Declared string/boolean parameters and nested descriptors require exact JSON types (numbers are not coerced). Enum `rename` changes display names only (token and value stay) and cannot use the generated `_MAX` display name; `remove` renumbers surviving values sequentially and refuses `HAS_REFERENCES` unless `force=true`, which remaps reflected DataTable row values (set elements/map keys that would change are refused before mutation) and reports any value it could not write in `warnings`. Adding a value moves old `_MAX` sentinels to the new `_MAX`. Removing every value in one call or exceeding the 254-value intermediate add limit is refused. `create_datatable` accepts a saved `UUserDefinedStruct` as `row_struct` as well as a C++ `FTableRowBase` struct.
+
+Enum value keys in `update_user_enum` resolve stable tokens before display labels. `update_user_struct` and `update_user_enum` cap embedded referencer lists at 100 entries (`referencer_count`/`referencers_truncated`, top-level `referencers_truncated`); pass `out_path` as a `.json` file under `Saved` to write the complete preview/apply report. Oversized applied responses automatically retain a complete report under `Saved/CortexUserTypes/` and return `report_path`, and the MCP response boundary preserves the applied/saved outcome (or refused `_error`/`_message` with list counts) while reducing oversized detail.
 
 `create_string_table` starts a localization workflow without leaving the data domain: `{string_table_path, namespace?}` creates and saves the asset, the namespace defaults to the asset name, and the returned `string_table_path` is ready for `set_translation` / `update_string_table`. Duplicate paths refuse with `ASSET_ALREADY_EXISTS` and an invalid or non-writable path refuses with `INVALID_FIELD`.
 
@@ -1403,7 +1408,13 @@ viewport), `editor` (the level viewport, scene only) or `pie` (`PIE_NOT_ACTIVE` 
 reads the PIE viewport window (selected-viewport and new-window PIE alike) through Slate, so UMG is included.
 The response reports `source` and `includes_ui` (`true` for the PIE window), `view`, `pie_active` and
 `camera_available`. Only `camera_provenance=editor_client` has a `camera` pose; game-view
-pose is unavailable, not guessed. If the Slate PIE capture is impossible (hidden tab, modal dialog,
+pose is unavailable, not guessed. Through `editor_cmd`, the PNG is returned inline by default as an MCP
+image content block after the JSON metadata text (native fields plus `inline_width`, `inline_height`,
+`inline_bytes`, `inline_mime_type`, `inline_downscaled`); the full-resolution file stays at `path`.
+Optional MCP-layer `max_width` (default 1280, 16-16384 px) and `max_bytes` (default 1048576, 256-33554432
+raw PNG bytes) downscale only the inline copy; `inline: false` keeps the path-only JSON reply and rejects
+the bounds. Missing, non-PNG, corrupt or unmeetable captures return `INLINE_DELIVERY_FAILED` with no image
+block. If the Slate PIE capture is impossible (hidden tab, modal dialog,
 minimized window, no Slate rendering), `auto` falls back to the scene-only readback (`source: editor`,
 `includes_ui: false`) and explicit `source=pie` is refused. `set_viewport_camera` requires
 `location={x,y,z}` and optionally `rotation={pitch,yaw,roll}`. Possessed PIE rejects by
@@ -1421,7 +1432,9 @@ frame when the editor is in the background), `details` (largest visible `SDetail
 empty Details panel is one flat colour). A DataTable row editor is not a `details` panel. A graph whose view is still
 moving (just opened, or after `focus_node`) is captured once it settles (up to 2 s). Response: `path`, `width`,
 `height`, `file_size_bytes`, `capture_time_ms`, `panel`, `widget_type`, `window_title`, `match_count`
-(`details`/`graph`), and with `asset_path` also `asset_path`, `editor_name`. Missing panel → `WIDGET_NOT_FOUND`;
+(`details`/`graph`), and with `asset_path` also `asset_path`, `editor_name`. Like `capture_screenshot`, it
+returns the PNG inline by default with the same `inline`/`max_width`/`max_bytes` MCP options and
+`INLINE_DELIVERY_FAILED` refusal. Missing panel → `WIDGET_NOT_FOUND`;
 open modal dialog → `EDITOR_BUSY`; minimized window → `SCREENSHOT_FAILED`; `-NullRHI` → `EDITOR_NOT_AVAILABLE`.
 No refusal writes a file. Example: `editor_cmd capture_editor_panel {"asset_path": "/Game/Materials/MI_Foo", "panel": "details"}`
 for a material instance's parameter list.
