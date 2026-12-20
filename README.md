@@ -196,6 +196,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-customizable-object` | Inspect and edit Mutable CustomizableObject instances (parameters, update, bake) and guarded graphs (nodes, links, properties, compile) through `customizable_object_cmd` |
 
+### Automation
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-automation` | List, run, poll and cancel Unreal automation tests through `automation_cmd`, with per-test errors, dirty-package provenance, retained run summaries and cached listing behavior |
+
 ### Reflect
 
 | Skill | Description |
@@ -244,7 +250,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── replay.md
 │   ├── sequencer.md
 │   ├── metasound.md
-│   └── customizable-object.md
+│   ├── customizable-object.md
+│   └── automation.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...
