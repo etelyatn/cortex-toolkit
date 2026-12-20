@@ -59,4 +59,7 @@
      - Item.Rarity.{Common|Uncommon|Rare|Epic|Legendary}
      - Quest.State.{Available|Active|Complete|Failed}
      - Enemy.Tier.{T1|T2|T3}
+     Author tags with data_cmd commands (list_gameplay_tag_sources, get_gameplay_tag,
+     add_gameplay_tag, rename_gameplay_tag, remove_gameplay_tag, set_gameplay_tag_comment);
+     use dry_run=true first and edit only writable ini/data_table sources. Native tags are read-only.
 -->
