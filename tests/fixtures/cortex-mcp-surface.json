@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "bacf71f962ac152da5d25eb4b02112ec10685f4c",
-    "plugin_ref": "bacf71f962ac152da5d25eb4b02112ec10685f4c",
+    "plugin_commit": "5e3b770d44699e30af1568745a17eb3661decef6",
+    "plugin_ref": "5e3b770d44699e30af1568745a17eb3661decef6",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -90,6 +90,12 @@
       "validate_gameplay_tag",
       "register_gameplay_tag",
       "register_gameplay_tags",
+      "list_gameplay_tag_sources",
+      "get_gameplay_tag",
+      "add_gameplay_tag",
+      "rename_gameplay_tag",
+      "remove_gameplay_tag",
+      "set_gameplay_tag_comment",
       "list_data_assets",
       "list_data_asset_classes",
       "get_data_asset",
@@ -753,6 +759,35 @@
       ],
       "register_gameplay_tags": [
         "tags"
+      ],
+      "list_gameplay_tag_sources": [],
+      "get_gameplay_tag": [
+        "tag"
+      ],
+      "add_gameplay_tag": [
+        "comment",
+        "dry_run",
+        "restricted",
+        "source",
+        "tag"
+      ],
+      "rename_gameplay_tag": [
+        "dry_run",
+        "force",
+        "from",
+        "source",
+        "to"
+      ],
+      "remove_gameplay_tag": [
+        "dry_run",
+        "force",
+        "source",
+        "tag"
+      ],
+      "set_gameplay_tag_comment": [
+        "comment",
+        "source",
+        "tag"
       ],
       "list_data_assets": [
         "class_name",
