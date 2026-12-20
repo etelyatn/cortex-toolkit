@@ -324,7 +324,7 @@ value as engine text (`(X=1,Y=2,Z=3)`).
 - **Snapshot diff:** `compare_data_json`
 - **File-backed imports:** `apply_import_ops_json`
 - **Type replacement (UDS/UDE → native):** `plan_type_replacement`, `verify_type_replacement`
-- **GameplayTags:** `list_gameplay_tags`, `validate_gameplay_tag`, `register_gameplay_tag`, `register_gameplay_tags`, `resolve_tags`
+- **GameplayTags:** `list_gameplay_tags`, `validate_gameplay_tag`, `register_gameplay_tag`, `register_gameplay_tags`, `resolve_tags`, `list_gameplay_tag_sources`, `get_gameplay_tag`, `add_gameplay_tag`, `rename_gameplay_tag`, `remove_gameplay_tag`, `set_gameplay_tag_comment`
 - **DataAssets:** `list_data_assets`, `list_data_asset_classes`, `get_data_asset`, `update_data_asset`
 - **User-defined types:** `list_user_types`, `create_user_struct`, `get_user_struct`, `update_user_struct`, `create_user_enum`, `get_user_enum`, `update_user_enum`
 - **CurveTables:** `list_curve_tables`, `get_curve_table`, `update_curve_table_row`
@@ -484,6 +484,8 @@ over a deterministic canonical object-path order applied *before* paging, so pag
 `assets=[]`, `count=total_matches`, `next_offset=total_matches`, `is_complete=true`. Malformed arrays/prefixes/fields
 refuse `INVALID_FIELD` before any registry fetch. The former scalar `class_filter`/`path_filter` reads
 and the `total_before_limit` field are gone.
+
+`list_gameplay_tag_sources` / `get_gameplay_tag` — source-aware tag inspection: sources report `kind` (`ini|data_table|native`), `path`, `writable`/`reason`, `restricted` and `tag_count`/`exact_count`; a tag node reports `comment`, `explicit`, `restricted`, `allow_non_restricted_children`, `parent_tags`, `child_tags` (capped with `child_tags_truncated`) and `sources`. `add_gameplay_tag` (`tag`, `comment?`, `source?`, `restricted?`, `dry_run?`), `rename_gameplay_tag` (`from`, `to`, `source?`, `dry_run?`, `force?`), `remove_gameplay_tag` (`tag`, `source?`, `dry_run?`, `force?`) and `set_gameplay_tag_comment` (`tag`, `comment`, `source?`) edit only writable sources and refresh the tag manager without restarting the editor. Duplicates refuse `TAG_EXISTS` naming the owner; read-only/native sources refuse `TAG_SOURCE_READ_ONLY`; `remove_gameplay_tag` refuses referenced tags with `HAS_REFERENCES` unless `force=true`; rename reports `references` (`references_rewritten: false`) and adds engine redirects where supported (`force=true` renames explicit children or proceeds without a redirect). The MCP boundary bounds oversized authoring outcomes while preserving applied/error fields and listing omitted detail arrays under `_outcome_detail_omitted`/`_outcome_detail_counts`. `resolve_tags` canonicalizes through the tag manager and redirects: `matched_tags` are canonical names and `unresolved_tags` echo the caller's strings. Legacy `register_gameplay_tag`/`register_gameplay_tags` are unchanged.
 
 `list_data_assets` — the filter parameter is `class_name` (optional, subclass-aware via `IsChildOf`);
 `path_filter` is unchanged. The retired `class_filter` is refused with `INVALID_FIELD` naming the

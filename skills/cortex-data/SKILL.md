@@ -12,7 +12,7 @@ Creates, populates, and reviews data assets following the `resources/data-archit
 Determine mode from user intent:
 
 - **Create/Modify**: User wants to build or change data assets
-  Examples: "create a DataTable", "add rows to DT_Weapons", "import data from CSV", "create a StringTable", "add localized strings", "create a CurveTable for level XP", "find a DataAsset class", "create or edit a user-defined struct or enum", "rename StringTable keys", "migrate localized text references", "apply a file-backed import plan", "run a migration queue"
+  Examples: "create a DataTable", "add rows to DT_Weapons", "import data from CSV", "create a StringTable", "add localized strings", "create a CurveTable for level XP", "find a DataAsset class", "create or edit a user-defined struct or enum", "rename StringTable keys", "migrate localized text references", "apply a file-backed import plan", "run a migration queue", "add, rename, remove or comment a GameplayTag in a specific source"
   → Follow the `resources/data-architecture.md` guide.
 
 - **Review/Balance**: User wants to audit, analyze, or validate existing data
@@ -48,7 +48,7 @@ Create/populate the following data asset:
 WORKFLOW:
 1. Read `.cortex/domains/data.md` for project conventions, existing schemas, and balance rules
 2. Check `.cortex/schema/_catalog.md` for existing assets to avoid duplicates
-3. Register any required GameplayTags before use
+ 3. Author GameplayTags through their source: `data_cmd(command="list_gameplay_tag_sources")` shows ini/table/native sources with `writable`, `reason` and `tag_count`; inspect with `data_cmd(command="get_gameplay_tag", params={"tag": "..."})`; preview then apply additions with `data_cmd(command="add_gameplay_tag", params={"tag": "...", "comment": "...", "source": "...", "restricted": false, "dry_run": true})` and repeat with `dry_run=false`; edit comments with `data_cmd(command="set_gameplay_tag_comment")`; rename with `data_cmd(command="rename_gameplay_tag", params={"from": "...", "to": "...", "source": "...", "dry_run": true})` (references are reported, not rewritten; redirects are added where the source supports them; `force=true` renames explicit children or skips redirects); remove with `data_cmd(command="remove_gameplay_tag")` (refuses references with `HAS_REFERENCES` unless `force=true`). Native/read-only sources refuse with `TAG_SOURCE_READ_ONLY`; duplicates refuse with `TAG_EXISTS` naming the source; invalid tag strings are rejected before any write. Legacy `register_gameplay_tag`/`register_gameplay_tags` remain available for simple registration
 4. Choose the read/write path by scope:
    - small targeted edits: use direct commands such as data_cmd(command="add_datatable_row"), data_cmd(command="update_datatable_row"), data_cmd(command="update_string_table"), or data_cmd(command="update_data_asset")
    - offline schema validation inputs: use data_cmd(command="export_schema_json")

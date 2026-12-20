@@ -12,6 +12,23 @@ core_cmd("schema_status") → (if stale) schema_generate → read _catalog.md �
 
 When a workflow needs one deterministic schema artifact on disk for offline validation or migration tooling, use `data_cmd(command="export_schema_json")` instead of piecing together repeated `get_datatable_schema`, `get_struct_schema`, or DataAsset class reads.
 
+## GameplayTag Authoring
+
+Inspect sources before editing, preview with `dry_run=true`, then apply deliberately:
+
+```python
+data_cmd(command="list_gameplay_tag_sources")
+data_cmd(command="get_gameplay_tag", params={"tag": "Item.Rarity.Rare"})
+data_cmd(command="add_gameplay_tag", params={"tag": "Item.Rarity.Mythic", "comment": "Mythic tier", "source": "MyProject_Tags.ini", "dry_run": True})
+data_cmd(command="add_gameplay_tag", params={"tag": "Item.Rarity.Mythic", "comment": "Mythic tier", "source": "MyProject_Tags.ini"})
+data_cmd(command="rename_gameplay_tag", params={"from": "Item.Rarity.Rare", "to": "Item.Rarity.Uncommon", "source": "MyProject_Tags.ini", "dry_run": True})
+data_cmd(command="remove_gameplay_tag", params={"tag": "Item.Rarity.Mythic", "source": "MyProject_Tags.ini", "dry_run": True})
+```
+
+- `source` is optional; omit it to resolve the writable owner by prefix map/prefix or default. Native/read-only sources refuse with `TAG_SOURCE_READ_ONLY`; duplicates refuse `TAG_EXISTS` with owner sources; invalid tag strings fail before writes.
+- Rename/remove report affected asset references and never rewrite references (`references_rewritten: false`). Rename adds redirects where supported; pass `force=true` for explicit children or sources without redirects (for example data tables and restricted sources). Remove refuses referenced tags with `HAS_REFERENCES` unless `force=true`.
+- Use `set_gameplay_tag_comment` for metadata-only edits and `resolve_tags` to check canonical/redirect-aware matching in DataTables (no editor restart needed after edits).
+
 ## DataTable Workflows
 
 ### Create User-Defined Row Types First
