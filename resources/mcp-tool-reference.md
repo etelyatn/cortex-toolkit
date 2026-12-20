@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (20):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (21):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `automation_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (4):** `editor_start`, `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1657,6 +1657,45 @@ Compile, update and bake return a `job_id` polled with `get_job`.
 
 Parameter writes cover bool/enum/float/color/texture/skeletal mesh/material; transform, projector,
 instanced-struct and multidimensional writes are refused. Follow the `cortex-customizable-object` skill.
+
+---
+
+## Automation (`automation_cmd`)
+
+Discover and run the editor's Unreal automation tests as an asynchronous job. Cortex drives the
+automation controller for the local editor worker; it never saves packages or writes reports.
+`run_tests` is one-shot and cannot run inside a core batch. Follow the `cortex-automation` skill.
+
+- `list_tests(prefix?, contains?, limit?, cursor?)` — case-insensitive full-name filters; native
+  `limit` (1-200, default 50) / opaque `cursor` page (`total`, `returned_count`, `has_more`,
+  `next_cursor`, `tests[]` with `full_name`, `display_name`, `test_name`, `flags`, `enabled`,
+  `tags`, `source_file`, `source_line`). Disabled tests are not enumerated by the engine.
+- `run_tests(filters, exclude?, timeout_seconds?, job_id?)` — `filters` is required (1-32 engine
+  expressions: `StartsWith:Name`, `^Name`, `Name$`, substring, `Group:Name`, `+` alternatives;
+  `exclude` uses the same syntax). Returns `{job_id, status: "running", test_count}` immediately.
+  Refusals: `INVALID_FIELD` (empty/anchor/unknown-group/tag-group), `JOB_ALREADY_EXISTS`,
+  `NOT_AVAILABLE` (commandlet/missing automation modules, with reason), `AUTOMATION_BUSY` (active
+  automation or PIE, or cleanup draining), `NO_MATCHES`. `timeout_seconds` defaults to 300 (max
+  3600). `job_id` is optional `[A-Za-z0-9._-]{1,128}` for later recovery.
+- `get_run(job_id, field?, limit?, cursor?)` — compact summary (`status` `running|succeeded|failed|cancelled|timed_out`,
+  `started_at`, `elapsed_seconds`, `test_count`, `counts {total, passed, failed, skipped, running, not_run}`,
+  `dirty_package_count`, optional `message`) plus a page of `tests` (default) or `dirty_packages`.
+  Test rows carry `state`, `duration_seconds`, `errors`, `warnings` (at most 10 each, messages
+  truncated to 512 chars with `*_total` / `*_truncated`). `dirty_packages` rows are
+  `{package, file, preexisting}`. Cursors are `<field>:<offset>` and must match `field`. Unknown or
+  evicted ids return `JOB_NOT_FOUND`.
+- `cancel_run(job_id)` — direct route only; stops a running job, waits for worker teardown, and
+  returns compact partial counts (in-flight test becomes `not_run`); terminal jobs return their
+  summary; duplicate pending cancel returns `INVALID_OPERATION`.
+- `list_reports()` — active plus up to 32 retained terminal run summaries newest first
+  (`job_id`, `status`, timestamps, `counts`, `timeout_seconds`, `dirty_package_count`).
+
+Timeout and cancellation are cooperative while the game thread is blocked; the timeout clock starts
+before synchronous test selection and discovery is capped at 30 seconds. One Cortex job at a time;
+each job restores the pre-run enabled selection and refuses active PIE. The controller's
+`KeepPIEOpen` setting is left unchanged, so engine completion cleanup still applies to PIE started
+by tests. `list_tests` caches the listing per backend until a module load/unload; reload or restart
+the editor if a newly registered test is missing.
 
 ---
 

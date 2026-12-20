@@ -1,12 +1,13 @@
 {
   "provenance": {
-    "plugin_commit": "4003416ba1f8db1bc3e67a15971699a5bdf952f3",
-    "plugin_ref": "4003416ba1f8db1bc3e67a15971699a5bdf952f3",
+    "plugin_commit": "bacf71f962ac152da5d25eb4b02112ec10685f4c",
+    "plugin_ref": "bacf71f962ac152da5d25eb4b02112ec10685f4c",
     "plugin_dirty": false
   },
   "exposed_tools": [
     "anim_cmd",
     "apply_import_ops_json",
+    "automation_cmd",
     "blueprint_cmd",
     "blueprint_compose",
     "core_cmd",
@@ -510,6 +511,13 @@
       "set_node_props",
       "compile",
       "get_job"
+    ],
+    "automation": [
+      "list_tests",
+      "run_tests",
+      "get_run",
+      "cancel_run",
+      "list_reports"
     ],
     "anim": [
       "add_curve",
@@ -3167,6 +3175,30 @@
         "limit",
         "offset"
       ]
+    },
+    "automation": {
+      "list_tests": [
+        "contains",
+        "cursor",
+        "limit",
+        "prefix"
+      ],
+      "run_tests": [
+        "exclude",
+        "filters",
+        "job_id",
+        "timeout_seconds"
+      ],
+      "get_run": [
+        "cursor",
+        "field",
+        "job_id",
+        "limit"
+      ],
+      "cancel_run": [
+        "job_id"
+      ],
+      "list_reports": []
     },
     "anim": {
       "list_assets": [
