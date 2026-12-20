@@ -1237,6 +1237,7 @@ no save command; use a mutation's `save=true` option, or `core.save_asset` where
 - **Editor UI capture:** `capture_editor_panel(asset_path?, panel?, output_path?)` renders an Editor panel to PNG (asset editor, Details panel, graph, or a whole window)
 - **Blueprint breakpoints** (saved per user and restored on load, so one left in an earlier session stops an automated PIE run; the game thread then sits in the Blueprint debugger and every call fails with `BLUEPRINT_BREAKPOINT_HIT` instead of timing out): `list_blueprint_breakpoints` (no params; read-only pre-flight — every persisted breakpoint with `node_path`, `enabled`, `loaded`, plus `paused`/`paused_at` and `break_on_exceptions`; works for breakpoints of Blueprints that are not loaded), `set_blueprint_breakpoints_enabled(enabled, node_paths?)` (JSON boolean; replies `changed_node_paths` — pass them back with `enabled: true` to restore exactly what was disabled), `resume_blueprint_debugger(disable_breakpoints? default true)` (the engine's Continue action; `INVALID_OPERATION` when not paused). These three, `ping`, `get_status`, `get_capabilities` and `client_hello` answer while the editor is paused; every other command is refused with `details.dispatched: false` (it did not run, safe to retry after the resume). `details.dispatched: true` means the command was already running: it is not cancelled, only its reply is dropped, so check the editor state before retrying it. A Blueprint loaded from disk arms its breakpoints only after it is compiled in the session; break-on-exception stops are not breakpoints and can pause again.
 - **Utilities:** `get_editor_state` (also `blueprint_breakpoints` `{count, enabled_count}`), `get_recent_logs`, `execute_console_command`, `set_time_dilation`, `get_world_info`, `capture_stats`
+- **Performance captures:** `get_frame_timing` (120 frames in PIE), `capture_gpu`, `csv_profile`, `memory`, `trace_start` / `trace_stop` (design/impl: `Plugins/UnrealCortex/docs/plans/2026-12-18-issue448-perf-captures-{design,impl}.md`)
 - **Blueprint editor:** `focus_node(asset_path, node_id, graph_name?, graph_guid?)` opens the Blueprint editor on a node; `graph_guid` (from `graph.list_graphs`, nested graphs included) selects the graph when several share a name.
 - **Turnaround** (deferred; the router widens its receive window; the native server honours a per-command deferred timeout instead of its 30 s default): `live_coding_compile` (no params; patches only when Live Coding is already running, never starts it; blocks the editor until the patch is built, so transport timeouts must cover the compile — native bound 1800 s, router window 1830 s; new reflected types need a full build), `wait_ready` (`reopen_assets` array — a map path is refused and reported under `failed`; `timeout` (or its alias `timeout_s`, exactly one) seconds >0 and <=3600, default 120, the transport waits it plus a grace; conditions are Asset Registry loaded and no asset compilation pending — Blueprint compiles are synchronous and not observable; returns `ready`, `waited_seconds`, `opened`, `failed`, or `TIMEOUT`)
 - **Input injection** (requires active PIE): `inject_key`, `inject_mouse`, `inject_input_action`, `inject_input_continuous`, `inject_input_sequence`, `set_pie_cursor`
@@ -1307,6 +1308,54 @@ exclusive_ms, calls_per_frame, children}`. `filter` substrings (stat name or des
 Blueprint function or asset name) make the matching nodes the roots; `max_depth` (default 6) and
 `min_ms` trim. One capture at a time; past `timeout_seconds` (default 30, max 300) it answers `TIMEOUT`.
 Use it before/after a change for comparable per-function cost instead of parsing `stat dumpave`.
+
+The perf captures complement `capture_stats` (per-function CPU scopes) with frame distribution, GPU, CSV,
+memory and trace data. All file outputs use the safe output path contract (project-relative or under
+`Saved/`/`Content/`/`Config/`; defaults under `Saved/CortexPerf/`; the resolved `output_path` is reported).
+The router widens its receive window to the command deadline plus 30 s for the deferred commands.
+
+- `get_frame_timing(frames?, source?, timeout_seconds?)` (deferred; `frames` 1–600 default 60, `source`
+  `auto|pie|editor` default `auto`, timeout 1–300 default 30): samples engine frames and returns
+  `source`, `frame_count`, `frame_time_ms {avg, min, p50, p95, p99, max}`, `fps {avg, min}`,
+  `game_thread_ms`/`render_thread_ms` `{avg, max}`, optional `gpu_ms {avg, max}` (omitted when the RHI
+  exposes no GPU samples), `worst_frames` (top 5 `{frame_index, ms}`) and `elapsed_seconds`.
+  `source=pie` requires active PIE (`PIE_NOT_ACTIVE`) and answers `PIE_TERMINATED` if PIE ends; `auto`
+  follows PIE while active, else samples editor frames. Thread/GPU timings are the engine's
+  latest-available readings; an editor-world capture in a background-throttled editor whose viewport is
+  not drawing every frame can report a stale latest game-thread value. One capture at a time; timeout
+  answers `TIMEOUT` and releases it.
+- `capture_gpu(frames?, passes?, top_n?, output_path?, timeout_seconds?)` (deferred; `frames` 1–600
+  default 30, `passes` `top|all` default `top`, `top_n` 1–200 default 20, timeout 1–300 default 30):
+  returns `frame_count`, `queue_count`, `passes [{name, queue, duration_ms, max_ms}]` sorted by average
+  duration (`top_n` or all up to 500), `truncated`, and `output_path` when a JSON report holds every
+  pass. `Queue Total` records are not passes; an unsupported RHI/platform or total-only capture replies
+  `NOT_AVAILABLE`. Pass timings come from the engine GPU profiler stats (not log parsing). One capture at
+  a time; timeout unsubscribes and releases it.
+- `csv_profile(seconds?, categories?, output_path?, timeout_seconds?)` (deferred; `seconds` 0.5–120
+  default 2, timeout 1–300 default 30): captures the CSV profiler and returns `output_path`, `row_count`,
+  `column_count`, `columns` and `summary {column: {avg, max, p95}}` for up to the first 64 series columns
+  (`truncated`), plus `duration_seconds`. The CSV footer header is authoritative (late columns included,
+  short early rows allowed, metadata skipped); the file on disk holds all columns. `categories` enables
+  those CSV categories for the capture and restores their previous state; unknown categories are
+  `INVALID_FIELD`. Refuses while another CSV capture is active/finalizing or when `csv.CompressionMode=1`
+  forces `.csv.gz`; timeout calls `EndCapture` and stops the capture before answering `TIMEOUT`. Note
+  `csv.BlockOnCaptureEnd=1` (default) blocks the game thread while the file is finalized.
+- `memory(detail?, top_n?, output_path?)` (synchronous; `detail` `classes|assets|summary` default
+  `classes`, `top_n` 1–100 default 20): returns `total_used_mb`, `total_physical_mb`,
+  `available_physical_mb`, `peak_used_mb`, `top_n`, `top_entries [{name, mb, count}]`,
+  `total_entries`, `report_path` and `truncated`. `classes` groups by UClass name, `assets` by outermost
+  package (transient/script/temp packages and opaque script objects skipped), sizes are exclusive UObject
+  resource sizes; `summary` returns totals with an empty list. A JSON report holds the ranked entries.
+- `trace_start(channels?, output_path?)` (synchronous): starts one Cortex-owned Unreal Insights file trace
+  and returns `trace_id`, the engine-published `path` (`.utrace`), `channels` and `started_at_seconds`.
+  Refuses `NOT_AVAILABLE` when trace support is unavailable, or `INVALID_OPERATION` when a trace is
+  already active/pending or the destination file exists (never truncates/overwrites); active channels
+  are restored on failure and after stop.
+- `trace_stop(trace_id, timeout_seconds?)` (deferred; timeout 1–120 default 15): stops the owned trace
+  and returns `trace_id`, `path`, `size_bytes` and `duration_seconds` after the writer has flushed.
+  Wrong/missing `trace_id` is `INVALID_FIELD` and never stops the active trace; the engine destination is
+  re-checked before stopping; a pending start is retried on the ticker; timeout answers `TIMEOUT`; the
+  trace is never left intentionally running.
 
 See `qa-patterns.md` for input injection documentation.
 

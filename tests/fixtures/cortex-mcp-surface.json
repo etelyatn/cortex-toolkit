@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "d38df64e22582697e2bdf866b79dbbe33a53d75b",
-    "plugin_ref": "d38df64e",
+    "plugin_commit": "6c118543af39b5e4d5f8dae13701a38b4f51d225",
+    "plugin_ref": "6c118543af39b5e4d5f8dae13701a38b4f51d225",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -272,7 +272,13 @@
       "run_python",
       "live_coding_compile",
       "wait_ready",
-      "capture_stats"
+      "capture_stats",
+      "get_frame_timing",
+      "capture_gpu",
+      "csv_profile",
+      "memory",
+      "trace_start",
+      "trace_stop"
     ],
     "material": [
       "list_materials",
@@ -1878,6 +1884,37 @@
         "max_depth",
         "min_ms",
         "timeout_seconds"
+      ],
+      "get_frame_timing": [
+        "frames",
+        "source",
+        "timeout_seconds"
+      ],
+      "capture_gpu": [
+        "frames",
+        "output_path",
+        "passes",
+        "timeout_seconds",
+        "top_n"
+      ],
+      "csv_profile": [
+        "categories",
+        "output_path",
+        "seconds",
+        "timeout_seconds"
+      ],
+      "memory": [
+        "detail",
+        "output_path",
+        "top_n"
+      ],
+      "trace_start": [
+        "channels",
+        "output_path"
+      ],
+      "trace_stop": [
+        "timeout_seconds",
+        "trace_id"
       ]
     },
     "material": {
