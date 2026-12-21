@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "5e3b770d44699e30af1568745a17eb3661decef6",
-    "plugin_ref": "5e3b770d44699e30af1568745a17eb3661decef6",
+    "plugin_commit": "a1c9f97fe55584047336cc3502299f4835ae419f",
+    "plugin_ref": "a1c9f97fe55584047336cc3502299f4835ae419f",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -27,6 +27,7 @@
     "material_instance_compose",
     "metasound_cmd",
     "mvvm_cmd",
+    "nav_cmd",
     "niagara_cmd",
     "object_cmd",
     "profile_operation_schema",
@@ -524,6 +525,13 @@
       "get_run",
       "cancel_run",
       "list_reports"
+    ],
+    "nav": [
+      "get_info",
+      "project_point",
+      "find_path",
+      "random_point",
+      "test_reachable"
     ],
     "anim": [
       "add_curve",
@@ -3234,6 +3242,43 @@
         "job_id"
       ],
       "list_reports": []
+    },
+    "nav": {
+      "get_info": [
+        "world"
+      ],
+      "project_point": [
+        "agent",
+        "extent",
+        "point",
+        "query_filter",
+        "world"
+      ],
+      "find_path": [
+        "agent",
+        "end",
+        "extent",
+        "query_filter",
+        "start",
+        "world"
+      ],
+      "random_point": [
+        "agent",
+        "navigable_radius",
+        "origin",
+        "query_filter",
+        "radius",
+        "world"
+      ],
+      "test_reachable": [
+        "agent",
+        "extent",
+        "from",
+        "query_filter",
+        "radius",
+        "to",
+        "world"
+      ]
     },
     "anim": {
       "list_assets": [
