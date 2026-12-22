@@ -29,6 +29,9 @@ Every frame input requires `time_unit` (`tick` or `display`). Conversions are ex
 rounded; fractional/overflowing values are `TIME_NOT_REPRESENTABLE`. Ranges are half-open
 `[start, end)`; readback reports both units, exactness and boundedness.
 
+A spawnable binding's `track_index` 0 is the engine's `spawn` track and takes no sections or
+keys; use the `track_index` returned by `add_track`.
+
 Every write except `create` requires the `fingerprint` object from a read as
 `expected_fingerprint`. Re-read after every write. `save` defaults to false on mutations and
 true on create.

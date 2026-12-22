@@ -93,6 +93,9 @@ requested name is `NAME_COLLISION`. A spawnable always creates a new binding.
 | `audio` | omitted (master) | — |
 | `camera_cut` | omitted (master) | — |
 
+A spawnable binding reserves `track_index` 0 for the engine's `spawn` track, so user tracks start
+at 1. Pass the `track_index` returned by `add_track`; do not count user tracks from 0.
+
 `add_track` is idempotent per owner: a repeated request returns the existing track with
 `changed:false`. Float/bool tracks are keyed by property; a missing leaf property is `PROPERTY_NOT_FOUND`, an
 unresolved dotted segment is `INVALID_PROPERTY_PATH`, and a wrong type is `TYPE_MISMATCH`.
@@ -110,6 +113,13 @@ sequencer_cmd(command="add_section", params={
 
 Audio accepts `sound_asset`; camera-cut accepts `camera_binding` (an existing binding GUID or
 name). A camera-cut section without one is a validation error.
+
+A command on a track type it does not support is `INVALID_OPERATION`; the message names the
+track type and the indices on the same binding or master list that do support it, and nothing is
+written. `add_section` accepts `transform`, `float`, `bool`, `event`, `audio` and `camera_cut`
+(not `spawn` or `other`); `set_keys` refuses `spawn`, `event`, `audio` and `camera_cut`, and
+decides `other` tracks by their section (float, bool or transform only); `add_event_key` accepts
+`event`.
 
 `set_keys` replaces the touched channels:
 
@@ -196,6 +206,7 @@ paths are excluded. A missing `compiled_signature_crc` is `INVALID_FIELD`; a sta
 - `actor` resolves only in the current editor world. Use `spawnable` for a class/Blueprints.
 - `spawnable` always creates a new binding; there is no dedupe.
 - Master indices are positional: adding camera-cut shifts the other master tracks.
+- Track 0 of a spawnable binding is its `spawn` track; it takes no sections or keys here.
 - `add_event_key` requires an existing trigger section created by `add_section`; it does not
   create one.
 - Event keys compile a director Blueprint, which can emit Blueprint compiler output; check
