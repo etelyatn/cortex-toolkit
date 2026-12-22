@@ -47,6 +47,7 @@ expected = sorted([
     "cortex-metasound",
     "cortex-customizable-object",
     "cortex-automation",
+    "cortex-nav",
 ])
 if actual != expected:
     raise SystemExit(f"expected skill dirs {expected}, got {actual}")

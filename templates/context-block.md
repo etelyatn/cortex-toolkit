@@ -27,4 +27,5 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | MetaSound | Sources and patches: graph inputs/outputs, nodes, connections, literals, compile diagnostics, audition | `cortex-metasound` | `metasound_cmd` |
 | CustomizableObject | Mutable instances (parameters, update, bake) and guarded graph authoring/compile | `cortex-customizable-object` | `customizable_object_cmd` |
 | Automation | Discover, run, poll and cancel Unreal automation tests; inspect errors and dirty packages | `cortex-automation` | `automation_cmd` |
+| Navigation | Read-only navmesh queries: nav data and bounds, projected points, paths, reachability, random points (editor or PIE) | `cortex-nav` | `nav_cmd` |
 | Reflect | Class hierarchy, usages, refactor impact | `cortex-reflect` | `reflect_cmd` |
