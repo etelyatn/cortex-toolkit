@@ -1,13 +1,12 @@
 ---
 name: cortex-ai
-description: Use when inspecting, validating or editing Unreal Behavior Trees and Blackboard keys, or reading EQS Environment Queries, through the Cortex ai domain - tree hierarchy and node ids, adding, moving, removing or configuring composite, task, decorator and service nodes, adding, retyping or removing blackboard keys, broken key references, and EQS generators, tests and contexts.
+description: Use when inspecting, validating or editing Unreal Behavior Trees, Blackboard keys or EQS Environment Queries through the Cortex ai domain - tree hierarchy and node ids, adding, moving, removing or configuring composite, task, decorator and service nodes, adding, retyping or removing blackboard keys, broken key references, and reading, adding, removing or configuring EQS generators, tests, scoring, filters and contexts.
 ---
 
 # CortexAI
 
-Work on AI assets through `ai_cmd`. One router covers Behavior Trees, Blackboards and EQS; EQS is
-read-only. Reads change nothing. Writes need a fingerprint, open one editor transaction and do not
-save unless `save: true`.
+Work on AI assets through `ai_cmd`. One router covers Behavior Trees, Blackboards and EQS. Reads change
+nothing. Writes need a fingerprint, open one editor transaction and do not save unless `save: true`.
 
 Read `resources/ai-development.md` before the first write. It carries the exact command contracts,
 response fields, refusal codes and recipes.
@@ -18,7 +17,8 @@ response fields, refusal codes and recipes.
 - "add/move/remove a task, decorator, service or composite", "change a node's settings", "assign a
   blackboard" -> Tree Edit Mode
 - "add/retype/remove a blackboard key", "what keys exist" -> Blackboard Mode
-- "what does this EQS query score", "which contexts does it use" -> EQS Mode
+- "what does this EQS query score", "which contexts does it use", "add a distance test", "change the
+  grid size" -> EQS Mode
 
 ## Inspect Mode
 
@@ -62,12 +62,22 @@ response fields, refusal codes and recipes.
 
 ## EQS Mode
 
-`ai_cmd(command="list_queries", params={})`, then
-`ai_cmd(command="get_query", params={"asset_path": "/Game/AI/EQS_FindCover"})` returns `options[]`
-with `generator`, `tests`, `disabled_tests` and the query-wide `contexts`.
+1. `ai_cmd(command="list_queries", params={})`, then
+   `ai_cmd(command="get_query", params={"asset_path": "/Game/AI/EQS_FindCover"})` returns `options[]`
+   with `node_id`, `generator`, `tests`, `disabled_tests`, the query-wide `contexts` and the
+   `fingerprint`.
+2. Preview `add_option`, `remove_option`, `add_test`, `remove_test` or `set_query_node_properties` with
+   `dry_run: true`, then apply with `expected_fingerprint` and chain the returned `fingerprint`.
+3. Read back with `get_query`. Save only on explicit authority.
+
+- The engine tries options in `index` order and uses the first that yields items.
+- An option's `node_id` addresses its generator in `set_query_node_properties`.
+- A context property takes a class name, `/Script/` path or Blueprint path. Provider values
+  (`GridSize`, `ScoringFactor`, `FloatValueMax`) take a literal.
+- `has_graph: false` with options present: open and save the query in the EQS editor first.
 
 ## What This Skill Cannot Do
 
-Create Behavior Tree or Blackboard assets, rename blackboard keys, author composite-decorator logic,
-edit injected subtree nodes, author EQS queries, or debug a running tree in PIE. Writes are refused
-while PIE is active.
+Create Behavior Tree, Blackboard or Environment Query assets, rename blackboard keys, author
+composite-decorator logic, edit injected subtree nodes, reorder existing EQS options or tests, enable or
+disable EQS tests, or debug a running tree or query in PIE. Writes are refused while PIE is active.

@@ -20,7 +20,12 @@ refusal codes and recipes.
 | `move_node` | `asset_path`, `node`, `new_parent` | `index` | `node_id`, `node`, `reset_flow_abort_modes[]` |
 | `set_node_properties` | `asset_path`, `node`, `properties` | - | `node_id`, `node`; on `root`: `broken_references[]` |
 | `list_queries` | - | `path_filter`, `limit` | `queries[]` (`asset_path`, `name`), `count`, `total`, `path_filter` |
-| `get_query` | `asset_path` | - | `asset_path`, `options[]`, `contexts[]` |
+| `get_query` | `asset_path` | - | `asset_path`, `has_graph`, `options[]`, `contexts[]`, `fingerprint` |
+| `add_option` | `asset_path`, `class` | `index`, `properties` | `class`, `node_id`, `node` |
+| `remove_option` | `asset_path`, `option` | - | `removed_node_ids[]` |
+| `add_test` | `asset_path`, `option`, `class` | `index`, `properties` | `class`, `node_id`, `node` |
+| `remove_test` | `asset_path`, `test` | - | `removed_node_ids[]` |
+| `set_query_node_properties` | `asset_path`, `node`, `properties` | - | `node_id`, `node` |
 
 Every write also takes `expected_fingerprint`, `dry_run` and `save` (default `false`), and replies with
 `asset_path`, `dry_run`, `saved` and `fingerprint`. Tree writes add `compiled`; key writes add `name`.
@@ -29,7 +34,7 @@ Every write also takes `expected_fingerprint`, `dry_run` and `save` (default `fa
 
 ## Fingerprint and Preview Flow
 
-The `fingerprint` object from `get_tree`, `get_blackboard`, a preview or the previous write is passed
+The `fingerprint` object from `get_tree`, `get_blackboard`, `get_query`, a preview or the previous write is passed
 back whole as `expected_fingerprint`. It covers the asset content, so node property and key type edits
 made in the editor also make it stale.
 
@@ -40,8 +45,9 @@ made in the editor also make it stale.
 3. Chain each reply's `fingerprint` into the next write on the same asset. A tree and its blackboard
    have separate tokens.
 
-A preview changes nothing: `add_node` returns only `class` (no new id), and `node` in a `move_node` or
-`set_node_properties` preview shows the current state. All refusals happen before the first change.
+A preview changes nothing: `add_node`, `add_option` and `add_test` return only `class` (no new id), and
+`node` in a `move_node`, `set_node_properties` or `set_query_node_properties` preview shows the current
+state. All refusals happen before the first change.
 
 ## Behavior Tree Readback
 
@@ -137,10 +143,47 @@ unconnected node.
 
 ## EQS Readback
 
-Each `options[]` entry has `index`, `generator`, `tests[]` and `disabled_tests[]` (switched off in the
-editor, so they do not run). Generators and tests carry `class`, `class_path`, non-default
-`properties` and `contexts[]`; generators also `name`; tests also `test_purpose`, `filter_type`,
-`scoring_equation` and `scoring_factor`.
+Each `options[]` entry has `node_id`, `index`, `generator`, `tests[]` and `disabled_tests[]` (switched
+off in the editor, so they do not run). Generators and tests carry `class`, `class_path`, non-default
+`properties` and `contexts[]`; generators also `name`; tests also `node_id`, `index`, `test_purpose`,
+`filter_type`, `scoring_equation` and `scoring_factor`. A test's `index` counts disabled tests too.
+
+A query with options but `has_graph: false` has no `node_id`s and refuses writes until it is opened and
+saved in the EQS editor. A new, empty query gets its graph on the first write.
+
+## EQS Authoring
+
+```text
+ai_cmd(command="add_option", params={
+  "asset_path": "/Game/AI/EQS_FindCover", "class": "EnvQueryGenerator_SimpleGrid",
+  "properties": {"GridSize": 1200, "SpaceBetween": 150, "GenerateAround": "EnvQueryContext_Querier"},
+  "expected_fingerprint": <fingerprint>})
+
+ai_cmd(command="add_test", params={
+  "asset_path": "/Game/AI/EQS_FindCover", "option": "<option node_id>", "class": "EnvQueryTest_Distance",
+  "properties": {"TestPurpose": "FilterAndScore", "FilterType": "Range", "FloatValueMin": 200,
+                 "FloatValueMax": 1000, "ScoringEquation": "InverseLinear", "ScoringFactor": 2,
+                 "DistanceTo": "/Game/AI/EQC_Player"},
+  "expected_fingerprint": <fingerprint>})
+```
+
+- `class` and class properties such as contexts take a class name, a `/Script/` path or a Blueprint path
+  and must belong to the property's family. Abstract classes are refused unless the property allows them
+  (`SearchedActorClass`). A class name finds only loaded Blueprints; use the path.
+- A provider value (`GridSize`, `ScoringFactor`, `BoolValue`, ...) takes a literal, which also clears a
+  binding, or an object. To expose it as a named query parameter:
+  `{"DefaultValue": 900, "DataBinding": {"_class": "AIDataProvider_QueryParams", "properties":
+  {"ParamName": "MaxRange"}}}`. `DataField` is filled in when omitted.
+- `EnvQueryGenerator_Composite` takes `Generators: [{"_class": ..., "properties": {...}}]`. They must
+  yield the same item type and not run async. Setting the list replaces it. Fields the editor does not
+  expose, such as `ItemType`, are ignored there.
+- A bool test (`EnvQueryTest_Trace`, `EnvQueryTest_Pathfinding` with `PathExist`) needs `FilterType`
+  `Match` and `ScoringEquation` `Constant`; a float test needs `Minimum`, `Maximum` or `Range`. Set
+  `BoolValue` to choose the wanted result.
+- `index` positions a new option or test among its siblings; default appends. The engine uses the first
+  option that yields items.
+- Test properties keep their engine defaults: `FilterAndScore` with `FilterType` `Range` and limits of 0
+  filters almost everything out. Set `TestPurpose` to `Score`, or set the limits.
 
 ## Refusal Codes
 
@@ -148,12 +191,12 @@ editor, so they do not run). Generators and tests carry `class`, `class_path`, n
 |---|---|
 | `ASSET_NOT_FOUND` | Missing asset or wrong asset class |
 | `INVALID_FIELD` | Missing required param, unknown key name, `base_class`/`enum_type` on the wrong key type, empty `properties` |
-| `INVALID_VALUE` | Bad `kind`, node `class`, `index`, `key_type`, `enum_type` or key name; duplicate key |
+| `INVALID_VALUE` | Bad `kind`, node, generator or test `class`, `index`, `key_type`, `enum_type` or key name; duplicate key |
 | `CLASS_NOT_FOUND` | `base_class` not found |
-| `NODE_NOT_FOUND` | No node with that id |
+| `NODE_NOT_FOUND` | No node with that id, or a test id where an option is expected and the reverse |
 | `INVALID_PROPERTY_PATH` | No such editable property (`root` has only `BlackboardAsset`) |
-| `INVALID_PROPERTY_VALUE` | Value rejected, missing or incompatible key, unsupported `FlowAbortMode` |
-| `INVALID_OPERATION` | PIE active, non-writable or blocked asset, illegal placement, tree without a usable graph, protected key or node, save with broken references |
+| `INVALID_PROPERTY_VALUE` | Value rejected, missing or incompatible key, unsupported `FlowAbortMode`, class of the wrong family, filter or scoring mode the test does not support |
+| `INVALID_OPERATION` | PIE active, non-writable or blocked asset, illegal placement, tree or query without a usable graph, protected key or node, save with broken references, EnvironmentQueryEditor plugin disabled |
 | `STALE_PRECONDITION` | `expected_fingerprint` missing or outdated |
 | `HAS_REFERENCES` | Key still used; retarget the nodes or pass `force` |
 | `EDITOR_NOT_READY` | Asset registry still scanning, so references cannot be checked; retry |
@@ -176,5 +219,6 @@ Blueprints and C++ for the old name.
 
 ## Limits
 
-No Behavior Tree or Blackboard asset creation, key rename, composite-decorator logic authoring, EQS
-authoring or runtime (PIE) tree debugging. Writes are refused while PIE is active.
+No Behavior Tree, Blackboard or Environment Query asset creation, key rename, composite-decorator logic
+authoring, reordering or enabling/disabling of existing EQS options and tests, or runtime (PIE)
+debugging. Writes are refused while PIE is active.

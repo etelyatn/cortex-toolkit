@@ -1759,7 +1759,7 @@ Follow the `cortex-nav` skill and `resources/nav-development.md`.
 
 ## AI (`ai_cmd`)
 
-Behavior Trees, Blackboard keys and EQS readback. Every write takes `expected_fingerprint` (required
+Behavior Trees, Blackboard keys and EQS queries. Every write takes `expected_fingerprint` (required
 unless `dry_run`), `dry_run` and `save` (default `false`), returns the next `fingerprint`, and is
 refused while PIE is active. Follow the `cortex-ai` skill and `resources/ai-development.md`.
 
@@ -1779,9 +1779,14 @@ refused while PIE is active. Follow the `cortex-ai` skill and `resources/ai-deve
 - `move_node(asset_path, node, new_parent, index?)` — `node`, `reset_flow_abort_modes[]`.
 - `set_node_properties(asset_path, node, properties)` — on `"root"` only `BlackboardAsset`.
 - `list_queries(path_filter?, limit?)` — `queries[]`, `count`, `total`.
-- `get_query(asset_path)` — `options[]` (`generator`, `tests[]`, `disabled_tests[]`), `contexts[]`.
-
-EQS is read-only.
+- `get_query(asset_path)` — `has_graph`, `options[]` (`node_id`, `index`, `generator`, `tests[]`,
+  `disabled_tests[]`), `contexts[]`, `fingerprint`.
+- `add_option(asset_path, class, index?, properties?)` — adds a generator; returns `node_id`, `node`.
+- `remove_option(asset_path, option)` — with its tests; `removed_node_ids[]`.
+- `add_test(asset_path, option, class, index?, properties?)` — returns `node_id`, `node`.
+- `remove_test(asset_path, test)` — `removed_node_ids[]`.
+- `set_query_node_properties(asset_path, node, properties)` — a test id, or an option id for its
+  generator.
 
 ---
 
