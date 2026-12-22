@@ -54,7 +54,7 @@ Create or update the following StateTree using the MANDATORY pipeline:
 **Schema class:** [required for create, e.g. /Script/GameplayStateTreeModule.StateTreeComponentSchema or a verified project-specific UStateTreeSchema subclass]
 **Prefetched state:** [embed the main-thread prefetched_state block here before proceeding]
 **States:** [state names, hierarchy, type, tags, enabled state, selection behavior]
-**Transitions:** [source, target, trigger, event tag, priority]
+**Transitions:** [source, target kind/state, trigger, event tag or required event, delegate listener, delay, priority]
 **Nodes and bindings:** [slot, class, owner, values; binding source and target]
 **Validation:** [check only, validate, compile, save]
 

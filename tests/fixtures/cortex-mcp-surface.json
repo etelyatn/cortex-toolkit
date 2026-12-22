@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "ca42f297c39fe465844f182cdf84797b2038b72e",
-    "plugin_ref": "ca42f297c39fe465844f182cdf84797b2038b72e",
+    "plugin_commit": "009b3717a0a5a7bc78202471217dd068ff45b06b",
+    "plugin_ref": "HEAD",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -567,7 +567,12 @@
       "move_node",
       "set_node_properties",
       "list_queries",
-      "get_query"
+      "get_query",
+      "add_option",
+      "remove_option",
+      "add_test",
+      "remove_test",
+      "set_query_node_properties"
     ],
     "anim": [
       "add_curve",
@@ -2791,12 +2796,19 @@
       "add_transition": [
         "asset_path",
         "compile",
+        "delay",
+        "delegate",
+        "enabled",
         "event_tag",
         "expected_fingerprint",
+        "payloads",
         "priority",
+        "reactivate_target_state",
+        "required_event",
         "save",
         "source_state_id",
         "source_state_path",
+        "target",
         "target_state_id",
         "target_state_path",
         "trigger"
@@ -3565,6 +3577,47 @@
       ],
       "get_query": [
         "asset_path"
+      ],
+      "add_option": [
+        "asset_path",
+        "class",
+        "dry_run",
+        "expected_fingerprint",
+        "index",
+        "properties",
+        "save"
+      ],
+      "remove_option": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "option",
+        "save"
+      ],
+      "add_test": [
+        "asset_path",
+        "class",
+        "dry_run",
+        "expected_fingerprint",
+        "index",
+        "option",
+        "properties",
+        "save"
+      ],
+      "remove_test": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "save",
+        "test"
+      ],
+      "set_query_node_properties": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "properties",
+        "save"
       ]
     },
     "anim": {

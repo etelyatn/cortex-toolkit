@@ -152,7 +152,7 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 
 | Skill | Description |
 |-------|-------------|
-| `/cortex-statetree` | Create, update, review, validate, or compile StateTree assets — structure, hierarchy, tags, and simple transitions |
+| `/cortex-statetree` | Create, update, review, validate, or compile StateTree assets — structure, hierarchy, tags, and transitions |
 
 ### Animation
 
