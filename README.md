@@ -202,6 +202,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-automation` | List, run, poll and cancel Unreal automation tests through `automation_cmd`, with per-test errors, dirty-package provenance, retained run summaries and cached listing behavior |
 
+### Navigation
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-nav` | Read-only navigation queries through `nav_cmd`: nav data, agents and bounds volumes, point projection, paths, reachability and random navigable points in the editor or PIE world |
+
 ### Reflect
 
 | Skill | Description |
@@ -251,7 +257,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── sequencer.md
 │   ├── metasound.md
 │   ├── customizable-object.md
-│   └── automation.md
+│   ├── automation.md
+│   └── nav.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...

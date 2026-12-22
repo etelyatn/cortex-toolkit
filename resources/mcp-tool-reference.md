@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (21):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `automation_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (22):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `automation_cmd`, `nav_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (4):** `editor_start`, `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1716,6 +1716,29 @@ each job restores the pre-run enabled selection and refuses active PIE. The cont
 `KeepPIEOpen` setting is left unchanged, so engine completion cleanup still applies to PIE started
 by tests. `list_tests` caches the listing per backend until a module load/unload; reload or restart
 the editor if a newly registered test is missing.
+
+---
+
+## Navigation (`nav_cmd`)
+
+Read-only navigation queries in the editor world or the active PIE world (`world`: `auto` default,
+`editor`, `pie`). No command builds navigation, creates nav data or dirties a package. Points are
+`[x, y, z]` arrays. Negative answers are replies with a `reason`; invalid arguments are errors.
+Follow the `cortex-nav` skill and `resources/nav-development.md`.
+
+- `get_info(world?)` — `navigation_system_present`, `is_building`, `build_locked`, `needs_rebuild`,
+  `default_agent`, `supported_agents[]`, `nav_data[]` (`bounds` or `null`, Recast `tile_count` of populated
+  tiles), `bounds_volumes[]` (up to 100) with `bounds_volume_count` / `bounds_volumes_truncated`.
+- `project_point(point, extent?, agent?, query_filter?, world?)` — `valid`, `point`, `distance`, `extent`;
+  `reason` `no_nav_data` or `no_navmesh_at_point`.
+- `find_path(start, end, extent?, agent?, query_filter?, world?)` — `reachable` (complete path only),
+  `partial`, `reason`, `failed_point`, `path[]` (at most 512 points, `path_truncated`), `path_length`,
+  `point_count`, `start_projected`, `end_projected`.
+- `random_point(origin, radius, navigable_radius?, agent?, query_filter?, world?)` — `valid`, `point`;
+  reachable-from-origin sampler by default, any navigable point with `navigable_radius: true`; `reason`
+  `sampling_failed` after 16 attempts.
+- `test_reachable(from, to, radius?, extent?, agent?, query_filter?, world?)` — `reachable`, `partial`,
+  `path_length`; `radius` accepts a partial path ending within it (`reason: "within_radius"`).
 
 ---
 
