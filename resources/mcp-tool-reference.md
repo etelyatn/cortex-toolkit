@@ -1544,7 +1544,9 @@ Author and inspect Level Sequences. `sequencer.get` returns the canonical model 
 - `add_binding` — exactly one of `actor` (editor-world actor) or `spawnable` (actor class,
   Blueprint or instance); returns `binding_id`, `kind`, `changed`.
 - `add_track` — `transform`, `float`, `bool`, `event` (with `binding`) or `audio`,
-  `camera_cut` (master, no binding). `float`/`bool` require a validated `property`.
+  `camera_cut` (master, no binding). `float`/`bool` require a validated `property`. A spawnable
+  binding's `track_index` 0 is its `spawn` track; pass the returned `track_index` to later
+  commands. A section or key command on an unsupported track type is `INVALID_OPERATION`.
 - `add_section` — half-open `[start, end)` with required `time_unit` (`tick` or `display`);
   audio accepts `sound_asset`, camera-cut accepts `camera_binding`.
 - `set_keys` — replace float `{time,value,interp?}`, bool `{time,value}` or transform
