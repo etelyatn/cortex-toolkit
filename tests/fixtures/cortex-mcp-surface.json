@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "e560626063b74ea0980dc605a961a8ef56aaac37",
-    "plugin_ref": "e560626063b74ea0980dc605a961a8ef56aaac37",
+    "plugin_commit": "3619980f3e269fd45613412e65e65b27478dee31",
+    "plugin_ref": "3619980f3e269fd45613412e65e65b27478dee31",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -449,6 +449,7 @@
       "set_transition_properties",
       "get_node_bindings",
       "set_node_properties",
+      "describe_node_class",
       "add_node",
       "move_node",
       "remove_node",
@@ -2685,6 +2686,7 @@
       ],
       "create_asset": [
         "asset_path",
+        "dry_run",
         "root_name",
         "save",
         "schema_class"
@@ -2828,6 +2830,12 @@
         "node_id",
         "properties",
         "save"
+      ],
+      "describe_node_class": [
+        "asset_path",
+        "class",
+        "schema_class",
+        "slot"
       ],
       "add_node": [
         "asset_path",

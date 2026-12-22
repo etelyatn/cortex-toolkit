@@ -61,7 +61,7 @@ A StateTree asset whose rollback could not be verified is quarantined: every mut
 
 ## Creation Pipeline
 
-For new StateTrees with more than one structure change, use one `statetree_compose` call:
+For new StateTrees with more than one change (states, transitions, nodes or bindings), use one `statetree_compose` call (nodes and bindings: `statetree-patterns.md`, "Compose First"):
 
 ```python
 statetree_compose(
@@ -137,7 +137,7 @@ A failed `compile` or `save` restores the previous values (`rollback_status:rest
 The shipped StateTree domain covers structure, node authoring and Blueprint-to-native node replacement:
 
 - Supported: asset CRUD, dump/get state across all non-null subtrees, opt-in stored editor instance/parameter/binding inspection, per-node binding report (`get_node_bindings`, UE 5.8+), structure checks, validate, compile, state hierarchy edits, whitelisted state properties, simple transitions, Gameplay Tag validation, node add/move/remove (`add_node`, `move_node`, `remove_node`, UE 5.8+), property and delegate binding authoring (`add_binding`, `remove_binding`, UE 5.8+), value-only node instance edits (`set_node_properties`), `replace_node` (UE 5.8+), and `get_runtime_state` (PIE).
-- Not supported: parameter bag editing, output or property-function bindings, node operations inside `statetree_compose`, object-reference/instanced-subobject/set/indexed-element instance values, or porting Blueprint logic into native code.
+- Not supported: parameter bag editing, output or property-function bindings, `replace_node` inside `statetree_compose`, object-reference/instanced-subobject/set/indexed-element instance values, or porting Blueprint logic into native code.
 
 If a request requires authoring outside this list, report that the MCP surface does not support it yet and suggest a manual editor step or a future feature request.
 
