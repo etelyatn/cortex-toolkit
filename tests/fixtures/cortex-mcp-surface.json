@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "834c8cfc718dcfa80d7293e4d12e9ecf63b0ac9b",
-    "plugin_ref": "834c8cfc",
+    "plugin_commit": "e560626063b74ea0980dc605a961a8ef56aaac37",
+    "plugin_ref": "e560626063b74ea0980dc605a961a8ef56aaac37",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -452,6 +452,8 @@
       "add_node",
       "move_node",
       "remove_node",
+      "add_binding",
+      "remove_binding",
       "replace_node",
       "get_runtime_state"
     ],
@@ -2859,6 +2861,23 @@
         "dry_run",
         "expected_fingerprint",
         "node_id",
+        "save"
+      ],
+      "add_binding": [
+        "asset_path",
+        "compile",
+        "dry_run",
+        "expected_fingerprint",
+        "save",
+        "source",
+        "target"
+      ],
+      "remove_binding": [
+        "asset_path",
+        "binding_id",
+        "compile",
+        "dry_run",
+        "expected_fingerprint",
         "save"
       ],
       "replace_node": [

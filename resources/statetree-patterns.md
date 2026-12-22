@@ -143,7 +143,7 @@ statetree_compose(
 
 Use the fingerprint returned by `dump_tree`, `check_structure`, `get_node_bindings`, `validate_asset`, `compile`, or any mutation. Pass it back as `expected_fingerprint` before every later mutation. StateTree fingerprints include `editor_content_hash`; a token without it (hand-built or from another domain) is refused with `STALE_PRECONDITION`, and a nested edit moves the hash.
 
-For runtime mutations, `expected_fingerprint` is required on `validate_asset`, `compile`, all state mutation commands, all transition mutation commands, `add_node`, `move_node`, `remove_node`, `set_node_properties`, and `replace_node`. For `delete_asset`, it is required whenever `dry_run` is false.
+For runtime mutations, `expected_fingerprint` is required on `validate_asset`, `compile`, all state mutation commands, all transition mutation commands, `add_node`, `move_node`, `remove_node`, `add_binding`, `remove_binding`, `set_node_properties`, and `replace_node`. For `delete_asset`, it is required whenever `dry_run` is false.
 
 If a fingerprint mismatch occurs, re-read with `dump_tree`, compare the changed structure, and retry only after reconciling the user-visible difference.
 
@@ -200,12 +200,49 @@ Behavior:
 - `remove_node` deletes every binding that reads from or writes into the node and reports them in `removed_bindings`. Use `dry_run: true` first when the node may be bound.
 - Schema restrictions are enforced (`INVALID_OPERATION`), and tasks are accepted only on `State` and `Subtree` states.
 - `compile: true` rolls the call back on `COMPILE_FAILED`. It also refuses with `VERIFICATION_FAILED` (`compile_would_discard`) when the tree already holds content the compiler's validation would delete.
-- Compose a tree with `compile: false` and run `compile` once at the end: a node with a required input (for example the engine Compare conditions) does not compile until that input is bound, and no command creates bindings yet.
-- `dump_tree(include_nodes=True)` lists state nodes under `states[].nodes`, transition conditions under `states[].transitions[].conditions`, and top-level `evaluators` and `global_tasks`.
+- Compose a tree with `compile: false`, bind required inputs with `add_binding` (for example the engine Compare conditions do not compile unbound), then run `compile` once at the end.
+- `dump_tree(include_nodes=True)` lists state nodes under `states[].nodes`, transition conditions under `states[].transitions[].conditions`, top-level `evaluators` and `global_tasks`, and every stored binding under `bindings`.
+
+## Binding Authoring
+
+`add_binding` and `remove_binding` (UE 5.8+) author property and delegate bindings. `compile`, `save` and `dry_run` default to false; each call is one undo step and validates both sides before writing.
+
+```python
+bound = statetree_cmd(command="add_binding", params={
+    "asset_path": "/Game/AI/ST_Guard",
+    "target": {"node_id": task_id, "property_path": "Duration"},
+    "source": {"kind": "context", "context_name": "Actor", "property_path": "InitialLifeSpan"},
+    "compile": True,
+    "expected_fingerprint": fingerprint,
+})
+statetree_cmd(command="remove_binding", params={
+    "asset_path": "/Game/AI/ST_Guard",
+    "binding_id": bound["binding_id"],
+    "expected_fingerprint": bound["fingerprint"],
+})
+```
+
+| `source.kind` | Selector | `property_path` |
+|---|---|---|
+| `node` | `node_id` | output or property of a node updated before the target |
+| `state_parameter` | `state_id` or `state_path` | parameter name |
+| `tree_parameter` | none | parameter name |
+| `context` | `context_name` (optional with one context) | optional; empty binds the context object |
+
+Paths are dot-separated property names with `[i]` indices, as `get_node_bindings` reports them; `Actor->RootComponent.RelativeLocation` is `context_name: "Actor"`, `property_path: "RootComponent.RelativeLocation"`.
+
+Delegates: bind a `FStateTreeDelegateListener` property (`target`) to a node's `FStateTreeDelegateDispatcher` (`source.kind: node`), or to task completion with `source: {kind: node, node_id, completion: Succeeds|Fails|Completes}` (no `property_path`). For a delegate transition set the trigger to `OnDelegate`, then use `target: {transition_id, property_path: "DelegateListener"}`. `struct_part: instance|node_struct` disambiguates a member declared on both.
+
+Behavior:
+
+- Refusals carry `side`, `path`, `reason` (and `available` names): `INVALID_PROPERTY_PATH`, `TYPE_MISMATCH`, `INVALID_OPERATION` (source not accessible, `Output` target, nested target, or a target overlapping an existing binding, which is named in `binding_id`).
+- Binding an already bound target replaces it (`replaced_binding`). Parameters must already exist; no command creates them.
+- `binding_id` is `<target struct GUID>:<target path>`. A `replace_node` `property_map` rename of the target property changes it; re-read afterwards.
+- Removing an absent id succeeds with `removed: false`. The node falls back to its stored literal.
 
 ## Node Binding Inspection And Replacement
 
-`get_node_bindings {asset_path, node_id | state_id | state_path, direction, limit, offset}` is the read-only per-node view of stored bindings (UE 5.8+). With no selector it pages every node that has a binding (default 50 nodes, max 200; `has_more`, `whole_tree_binding_count`). A binding side is `{struct_id, owner:{kind, name, state_path}, path, resolved, segments[{name, display_name, array_index, property_guid}]}`; `owner.kind` is `node`, `state_parameters`, `root_parameters`, `context`, `property_function` or `unknown`. An unbound `Context` property the compiler binds implicitly is listed with `implicit_context:true` and no stored binding. A null `property_guid` marks a native segment: after a Blueprint-to-native swap every first segment turns null.
+`get_node_bindings {asset_path, node_id | state_id | state_path, direction, limit, offset}` is the read-only per-node view of stored bindings (UE 5.8+). With no selector it pages every node that has a binding (default 50 nodes, max 200; `has_more`, `whole_tree_binding_count`). A binding side is `{struct_id, owner:{kind, name, state_path}, path, resolved, segments[{name, display_name, array_index, property_guid}]}`; `owner.kind` is `node`, `state_parameters`, `root_parameters`, `context`, `property_function`, `transition` or `unknown`. Each binding also carries `binding_id` (null for implicit context) and `kind` in the `add_binding` `source.kind` vocabulary. An unbound `Context` property the compiler binds implicitly is listed with `implicit_context:true` and no stored binding. A null `property_guid` marks a native segment: after a Blueprint-to-native swap every first segment turns null.
 
 Replacement pattern (one Blueprint class used by several nodes):
 
@@ -250,6 +287,7 @@ Supported:
 - Per-node binding report (`get_node_bindings`) and Blueprint-to-native node replacement (`replace_node`), UE 5.8+
 - Node authoring (`add_node`, `move_node`, `remove_node`) in every node slot, UE 5.8+
 - Value-only node instance data edits (`set_node_properties`): scalars, text, enums, tags, safe structs, arrays and maps
+- Property and delegate binding authoring (`add_binding`, `remove_binding`), UE 5.8+
 - Running-component report in PIE (`get_runtime_state`)
 - State hierarchy and paths
 - State tags and whitelisted state properties
@@ -261,6 +299,6 @@ Not supported:
 
 - Node operations inside `statetree_compose`
 - Parameter bag editing
-- Creating or editing property bindings (only the identity-preserving remap inside `replace_node` and the cleanup inside `remove_node`)
+- Output bindings and property-function binding creation
 - Porting Blueprint node logic into native code
 - Object-reference, instanced-subobject/instanced-struct, set, static-array and indexed-element instance values

@@ -70,7 +70,7 @@ PROHIBITED:
 - Do not edit `.uasset` files directly.
 - Do not write Unreal Python scripts as a workaround for StateTree mutation.
 - Do not create GameplayTags implicitly. Invalid tags must be reported.
-- Author nodes with `add_node`, `move_node` and `remove_node` (`resources/statetree-patterns.md`, "Node Authoring"). Do not claim binding or parameter-bag authoring; `set_node_properties` edits values only, and `replace_node` keeps node IDs and bindings but never ports logic. `statetree_compose` has no node operations.
+- Author nodes with `add_node`, `move_node` and `remove_node` (`resources/statetree-patterns.md`, "Node Authoring") and bindings with `add_binding`/`remove_binding` ("Binding Authoring"). Do not claim parameter-bag authoring; `set_node_properties` edits values only, and `replace_node` keeps node IDs and bindings but never ports logic. `statetree_compose` has no node operations.
 ```
 
 **For Review/Analyze**, pass the review scope and keep it read-only:
@@ -84,7 +84,7 @@ Review the following StateTree(s):
 
 READ-ONLY MODE:
 Permitted tools: statetree_cmd(list_assets), statetree_cmd(dump_tree), statetree_cmd(get_state), statetree_cmd(check_structure), statetree_cmd(get_node_bindings), statetree_cmd(get_runtime_state), reflect_cmd(get_dependencies), reflect_cmd(get_referencers).
-Do not call validate_asset, compile, add_state, remove_state, rename_state, move_state, set_state_properties, add_node, move_node, remove_node, set_node_properties, add_transition, remove_transition, set_transition_properties, replace_node, create_asset, duplicate_asset, or delete_asset.
+Do not call validate_asset, compile, add_state, remove_state, rename_state, move_state, set_state_properties, add_node, move_node, remove_node, add_binding, remove_binding, set_node_properties, add_transition, remove_transition, set_transition_properties, replace_node, create_asset, duplicate_asset, or delete_asset.
 
 WORKFLOW:
 1. Read `.cortex/domains/statetree.md` if present, then read `cortex-toolkit/resources/statetree-patterns.md`
