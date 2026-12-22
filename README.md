@@ -194,7 +194,7 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 
 | Skill | Description |
 |-------|-------------|
-| `/cortex-customizable-object` | Inspect and edit Mutable CustomizableObject instances (parameters, update, bake) and guarded graphs (nodes, links, properties, compile) through `customizable_object_cmd` |
+| `/cortex-customizable-object` | Create, inspect and edit Mutable CustomizableObjects and instances (create, parameters, state, update, bake) and guarded graphs (node discovery, add/link/move/remove nodes, properties, compile) through `customizable_object_cmd` |
 
 ### Automation
 

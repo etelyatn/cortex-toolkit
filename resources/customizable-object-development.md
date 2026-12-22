@@ -4,6 +4,26 @@ Workflows for the `customizable_object` domain (`customizable_object_cmd`). Read
 `cortex-customizable-object` first; this guide carries the contracts, response fields and failure
 recovery rules.
 
+## Create from nothing
+
+```
+customizable_object_cmd(command="create_object", params={"asset_path": "/Game/Characters/CO_Hero", "root_object_name": "Hero", "save": true})
+customizable_object_cmd(command="create_instance", params={"asset_path": "/Game/Characters/COI_Hero", "customizable_object": "/Game/Characters/CO_Hero", "save": true})
+```
+
+- `create_object` runs the engine's `UCustomizableObjectFactory` (graph plus base Object node) and
+  returns `asset_path`, `object_path`, `base_node`, `root_object_name`, `compiled` and, with
+  `save:true`, `saved_packages`. `root_object_name` sets the base Object node's name.
+- `create_instance` creates a `UCustomizableObjectInstance` owned by an existing object and returns
+  `customizable_object` and `compiled`. Its parameters appear in `get_instance` once the owning object
+  is compiled. `save:true` is refused (`INVALID_OPERATION`) while the owning object has never been saved.
+- Both refuse an existing asset (`ASSET_ALREADY_EXISTS`), an invalid or read-only path (`INVALID_VALUE`)
+  and a missing owner (`ASSET_NOT_FOUND`); a refused call leaves no package behind. Creation is not
+  undoable, and `save` defaults to false.
+- `list_parameters {asset_path}` reads a compiled object's parameters (`name`, `type`, `default`, enum
+  `options`, `allowed_class`, `struct` for external types, `multidimensional`) with the same paging
+  fields as `get_instance`; `OBJECT_NOT_COMPILED` before the first compile.
+
 ## Instances
 
 ### Read an instance
@@ -64,7 +84,12 @@ Refusals:
 - `INVALID_OPTION` with `allowed`: the option is not in the compiled enum table; nothing is
   written. The rejected attempt is recorded transiently and reported by the next `update_instance`
   in `ignored`.
-- `INVALID_VALUE`: wrong JSON type or asset reference.
+- `INVALID_VALUE`: wrong JSON type or asset reference. For `transform` all of `location`, `rotation`
+  and `scale` are required three-number arrays; a `projector` needs `position`, `direction`, `up`,
+  `scale` and `angle` (optional `type`, which must equal the compiled type: reason `type_immutable`).
+  An `instanced_struct` value is a JSON object of the external struct's fields over the stored value
+  (unknown fields and wrongly-typed values are refused).
+- `UNSUPPORTED_OPERATION`: multidimensional parameters cannot be written.
 - `ASSET_NOT_FOUND`: an object reference cannot be resolved; wrong asset class reports
   `INVALID_VALUE` with `expected`.
 - `PARAMETER_NOT_FOUND`: parameter not compiled on this object.
@@ -99,6 +124,16 @@ The call has two phases:
 Admission errors: `JOB_IN_PROGRESS` (active compile/bake on the root or active update/bake on the
 instance; details name `job_id`), `COMPILE_IN_PROGRESS`, `PARENT_GRAPH_INVALID`.
 
+### Force a state
+
+```
+customizable_object_cmd(command="set_instance_state", params={"instance": "/Game/Character/COI_Hero", "state": "FormalState"})
+```
+
+The state must exist in the compiled object (`INVALID_VALUE` with `details.allowed`; `OBJECT_NOT_COMPILED`
+before compile). Success reports `previous`, `state`, `available` and `needs_update:true`; run
+`update_instance` afterwards. It is one undoable transaction; `save` defaults to false.
+
 ### Bake to assets
 
 ```
@@ -122,6 +157,14 @@ customizable_object_cmd(command="bake", params={
 - A compile or save failure ends the job `failed`; partial written packages are retained and
   `field="diagnostics"` carries compile diagnostics when present. A failed bake does not block a
   later bake on another instance.
+- `options` selects output naming and material handling:
+  `{"generate_constant_material_instances": true, "replace_restricted_characters": true,
+  "prefixes": {"skeletal_mesh": "SKX_", "texture": "TX_"}}`. Prefix keys are `skeletal_mesh`, `skeleton`,
+  `physics_asset`, `texture`, `material`, `material_instance`, `material_dynamic_instance`,
+  `material_constant_instance`; each is 1-32 characters of `[A-Za-z0-9_]` (`INVALID_VALUE` otherwise,
+  `INVALID_FIELD` for an unknown key). The effective values are echoed as `bake_options` on `dry_run`,
+  the start response and the terminal job `result` (also when the bake fails).
+- Bake output is skeletal-mesh assets only: UE 5.8's baking configuration has no static-mesh option.
 
 ## Graphs
 
@@ -143,6 +186,27 @@ The response has `nodes`, `links`, `links_total`/`links_offset`/`links_limit`/`l
   `link_offset`/`link_limit` page output links within the selected node page. `pin_offset` without
   `node` is `INVALID_FIELD`.
 - Every read is side-effect free and does not modify the package.
+
+### Discover node types
+
+```
+customizable_object_cmd(command="list_node_types", params={"asset_path": "/Game/Character/CO_Hero", "search": "switch", "limit": 20})
+```
+
+The editor's node menu for that graph, not a hard-coded list. Entries: `node_type`, `class`,
+`class_path`, `title`, `category`, `tooltip`, `source` (`menu` or `class`), `self_initializing` (a plain
+`add_node class` works), `instantiable` (this entry's template has valid pins) and `inputs`/`outputs`
+(`Name (category)`). Pages use `limit` (default 50, max 200) and `offset`; `search` is a case-insensitive
+substring of class, title, category or node type. A class with several menu entries (one Switch per pin
+type, Float Addition/Subtraction, Import/Export per pin type) has ids of the form
+`Class|Category|Title`; a class with one entry is identified by its short name. Ids are opaque and only
+stable for one editor build and settings, so list again rather than caching them.
+
+- `recommended_only` defaults to true (menu entries only). With false, concrete compatible classes
+  without a menu entry are appended as `source:"class"` (use them with `add_node class`).
+- Table and Macro Instance entries are listed with `instantiable:false` (no pins until a table or
+  macro is assigned) and cannot be added; macro-only tunnel nodes are never listed.
+- The base Object node is only offered while the graph has none.
 
 ### Author a graph
 
@@ -169,11 +233,28 @@ customizable_object_cmd(command="set_node_props", params={
 
 - Every mutation requires `expected_fingerprint`; missing is `INVALID_FIELD`, stale is
   `STALE_PRECONDITION` with `current_fingerprint`.
-- `add_node`: class path, short name or unique candidate; abstract/deprecated/invalid classes are
-  `CLASS_NOT_FOUND`/`AMBIGUOUS_CLASS`; classes needing menu-supplied template configuration are
-  `CLASS_REQUIRES_CONFIGURATION`; adding a second base Object node is `INVALID_OPERATION`. `group`
+- `add_node`: exactly one of `class` (path, short name or unique candidate) or `node_type` (an id from
+  `list_node_types`); neither or both is `INVALID_FIELD`. Abstract/deprecated/invalid classes and unknown
+  ids are `CLASS_NOT_FOUND`/`AMBIGUOUS_CLASS`; a class whose plain template has no valid pins is
+  `CLASS_REQUIRES_CONFIGURATION` and `details.node_types` lists its configured menu variants (use one
+  as `node_type`); adding a second base Object node is `INVALID_OPERATION`. `group`
   names an Object Group node (its UObject `name`, not its editable name) and wires the new node's
   Object output into its `Objects` input. `position` is optional `[x, y]`.
+- `remove_node {asset_path, node, expected_fingerprint}`: the editor's delete sequence. It breaks every
+  link, destroys the node and verifies no link to it survives; `removed` reports `node`, `class`, the
+  broken `links`, any `cleared_imports` and any `cleared_tags`. A removed Export (`ExposePin`) clears the
+  reference of Import nodes in the same asset; a removed mesh section (`CONodeSkeletalMeshSection`,
+  `CONodeModifierExtendSkeletalMeshSection`) is dropped from the `RequiredTags` of same-asset modifiers. The base Object node is `INVALID_OPERATION`; an Object Group or Export that
+  another CustomizableObject references (child parent-group or importing node), and a mesh section a
+  child modifier selects by tag, is `CROSS_ASSET_EDIT`
+  with `details.referenced_by`. One undo restores the node, its links and the cleared references.
+- `move_node {asset_path, node, position?, parent?, expected_fingerprint}`: at least one of `position`
+  (`[x, y]`) and `parent` (an Object Group node name; not an Object group -> `INVALID_FIELD`). `parent`
+  re-links the node's single visible Object output into the group's `Objects` pin and breaks every other
+  link on that output; they are reported in `unlinked` (also on `dry_run`). Moving the base Object
+  node under a group, a node under itself, or a group below its own descendant is `INVALID_OPERATION`.
+  Re-linking into the current parent with no other links is a `changed:0` no-op. Parenting under an Object
+  node's `Children` pin is not covered; use `link`.
 - `link`: fails `PIN_DIRECTION`, `PIN_NOT_CONNECTABLE`, `INVALID_CONNECTION` or `LINK_WOULD_REPLACE`
   (listing existing links); pass `replace_existing:true` to allow breaking them and inspect
   `broken_links`. A repeat link returns `changed:0`.
@@ -182,7 +263,7 @@ customizable_object_cmd(command="set_node_props", params={
   pin names; unrenameable pins report `PIN_NOT_RENAMEABLE`, linked Name pin `NAME_DRIVEN_BY_PIN`,
   overlong names `INVALID_VALUE`). Group renames update same-asset root states and refuse
   cross-asset reach with `CROSS_ASSET_EDIT`.
-- All three accept `dry_run` (validate only; no dirtying or saving) and `save` (default false).
+- All five accept `dry_run` (validate only; no dirtying or saving) and `save` (default false).
   Late failures roll back through transaction undo, restoring graph topology/pin casing and
   package dirty state.
 
@@ -196,6 +277,13 @@ customizable_object_cmd(command="get_job", params={"job_id": "<uuid>", "field": 
 
 - `compile` returns immediately with `job_id` and `status` (`queued`/`running`). A second compile
   while the first is active returns the same `job_id` and `reused:true`.
+- `compile.options` overrides the object's own compilation settings for that request:
+  `optimization_level` (0-2), `texture_compression` (`none`, `fast`, `high_quality`),
+  `embedded_data_bytes_limit`, `min_disk_mips` (0-16) and `gather_references`
+  (which also writes `ReferencedObjects` and dirties the asset). Bad values are `INVALID_VALUE`, unknown
+  keys `INVALID_FIELD`. The values the request actually carries are returned as `compile_options` on the
+  start response and in the terminal `result`, including failed jobs. A duplicate compile with options
+  that differ from the running one is `JOB_IN_PROGRESS`; without `options` it reuses the running job.
 - `get_job` summary stays compact: terminal jobs include `result` scalars, scalar counts and (for
   compile) a bounded diagnostics preview. Use `field` (`diagnostics`, `saved_packages`, `applied`,
   `ignored`, `components`) with `offset`/`limit` to page the full list.
@@ -209,6 +297,9 @@ customizable_object_cmd(command="get_job", params={"job_id": "<uuid>", "field": 
   enum options and asset references before writing and reports every ignored value instead of
   silently dropping it.
 - Never call engine setters or getters with guessed names; read `get_instance` first.
+- Not exposed: node duplication, graph variables, macro libraries and macros, asset
+  duplicate/rename/delete (use `core_cmd delete_asset`), multidimensional parameter writes and
+  static-mesh bake output.
 - `update_instance` refuses stale stored descriptor options rather than overwriting them.
 - Bake requires explicit `save:true`; packages are real assets and should be intentional.
 - Requires UE 5.8 with the `Mutable` plugin enabled and the `CortexCustomizableObject` module

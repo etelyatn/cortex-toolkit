@@ -1631,34 +1631,52 @@ default (`compile=false` skips it, `save=true` saves and implies compile) and re
 
 ## CustomizableObject (`customizable_object_cmd`)
 
-Inspect and edit Mutable CustomizableObject instances and graphs. Graph writes are fingerprint-guarded
-with `expected_fingerprint` from `get_graph`; graph writes accept `dry_run` and `save` (default false).
-Compile, update and bake return a `job_id` polled with `get_job`.
+Create, inspect and edit Mutable CustomizableObjects, instances and graphs. Graph writes are
+fingerprint-guarded with `expected_fingerprint` from `get_graph`; graph writes accept `dry_run` and `save`
+(default false). Compile, update and bake return a `job_id` polled with `get_job`.
 
+- `create_object(asset_path, root_object_name?, save?)` — create an object with its base Object node;
+  not undoable, `save` defaults to false.
+- `create_instance(asset_path, customizable_object, save?)` — create an instance owned by an existing object.
+- `list_node_types(asset_path, recommended_only?, search?, limit?, offset?)` — the editor's node menu for the
+  graph including configured variants; use a `node_type` with `add_node`.
+- `list_parameters(asset_path, limit?, offset?, parameter?, option_offset?, option_limit?)` — compiled
+  parameters of an object (`OBJECT_NOT_COMPILED` until compiled).
 - `list_instances(path_filter?, limit?, offset?)` — native page of instance assets under a mounted path.
 - `get_instance(asset_path, limit?, offset?, parameter?, option_offset?, option_limit?)` — compile state, states,
   stored `value` / committed `effective_value`, enum options, defaults, asset class and components.
 - `set_parameter(instance, name, value, save?)` — validates and writes one parameter with readback;
   invalid options return `INVALID_OPTION` with `allowed` and are reported by the next update.
+- `set_instance_state(instance, state, save?)` — force a compiled state (`INVALID_VALUE` lists `allowed`);
+  run `update_instance` afterwards.
 - `update_instance(instance, parameters?, save?)` — validates supplied values and the stored descriptor,
   applies valid ones, returns a `job_id`; invalid values and recorded rejections appear in `ignored`.
   Stale stored options refuse with `details.ignored` before any mutation or job.
-- `bake(instance, output_path, save?, base_name?, export_all_resources?, dry_run?)` — async bake to real
-  assets; `save` must be literally `true` unless `dry_run:true`; reports `saved_packages`.
+- `bake(instance, output_path, save?, base_name?, export_all_resources?, dry_run?, options?)` — async bake to
+  real assets; `save` must be literally `true` unless `dry_run:true`; reports `saved_packages` and the applied
+  `bake_options` (`generate_constant_material_instances`, `replace_restricted_characters`, `prefixes`).
 - `get_graph(asset_path, include_properties?, include_pins?, limit?, offset?, node?, pin_offset?, pin_limit?, link_offset?, link_limit?)`
   — node/pin page, independently paged links, groups, parameters and whole-graph fingerprint.
-- `add_node(asset_path, class, expected_fingerprint, group?, position?, dry_run?, save?)` — add a
-  self-initializing node class (classes needing menu configuration return `CLASS_REQUIRES_CONFIGURATION`).
+- `add_node(asset_path, class | node_type, expected_fingerprint, group?, position?, dry_run?, save?)` — add a
+  node by `node_type` (from `list_node_types`) or by `class`; a class needing configuration returns
+  `CLASS_REQUIRES_CONFIGURATION` with `details.node_types`.
+- `remove_node(asset_path, node, expected_fingerprint, dry_run?, save?)` — editor delete sequence; refuses the
+  base Object node and cross-asset references (`CROSS_ASSET_EDIT`); undoable.
+- `move_node(asset_path, node, expected_fingerprint, position?, parent?, dry_run?, save?)` — set position and/or
+  re-link the node's Object output into an Object Group; other links on it are reported in `unlinked`.
 - `link(asset_path, from, to, expected_fingerprint, replace_existing?, dry_run?, save?)` — connect
   `Node.Pin[#k]` output to input; silent rewiring returns `LINK_WOULD_REPLACE`.
 - `set_node_props(asset_path, node, expected_fingerprint, props?, pin_names?, dry_run?, save?)` — edit
   reflected editable properties and editable pin names, including canonical Object Group renames.
-- `compile(asset_path)` — enqueue compile, returning `job_id` immediately; duplicate active compiles reuse it.
+- `compile(asset_path, options?)` — enqueue compile, returning `job_id` immediately; duplicate active compiles
+  reuse it. `options` (`optimization_level`, `texture_compression`, `embedded_data_bytes_limit`,
+  `min_disk_mips`, `gather_references`) are reported back as `compile_options`.
 - `get_job(job_id, field?, offset?, limit?)` — compact summary or `field` page of `diagnostics`,
   `saved_packages`, `applied`, `ignored` or `components`.
 
-Parameter writes cover bool/enum/float/color/texture/skeletal mesh/material; transform, projector,
-instanced-struct and multidimensional writes are refused. Follow the `cortex-customizable-object` skill.
+Parameter writes cover bool/enum/float/color/texture/skeletal mesh/material/transform/projector and
+external-type (`instanced_struct`) values; multidimensional writes are refused. Follow the
+`cortex-customizable-object` skill.
 
 ---
 
