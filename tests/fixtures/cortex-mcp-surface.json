@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "3619980f3e269fd45613412e65e65b27478dee31",
-    "plugin_ref": "3619980f3e269fd45613412e65e65b27478dee31",
+    "plugin_commit": "ca42f297c39fe465844f182cdf84797b2038b72e",
+    "plugin_ref": "ca42f297c39fe465844f182cdf84797b2038b72e",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -474,6 +474,13 @@
       "set_keys",
       "add_event_key",
       "set_range",
+      "add_marked_frame",
+      "remove_marked_frame",
+      "open",
+      "play",
+      "pause",
+      "set_playback_time",
+      "get_playback_state",
       "validate"
     ],
     "niagara": [
@@ -2938,6 +2945,7 @@
       "add_binding": [
         "actor",
         "asset_path",
+        "component",
         "expected_fingerprint",
         "name",
         "save",
@@ -2947,27 +2955,40 @@
         "asset_path",
         "binding",
         "expected_fingerprint",
+        "material_slot",
         "property",
         "save",
         "track_type"
       ],
       "add_section": [
+        "animation",
         "asset_path",
+        "attenuation",
         "binding",
         "camera_binding",
         "end",
         "expected_fingerprint",
+        "fade_in",
+        "fade_out",
+        "hierarchical_bias",
+        "loop",
+        "play_rate",
         "save",
         "sound_asset",
         "start",
+        "start_offset",
+        "sub_sequence",
+        "time_scale",
         "time_unit",
-        "track"
+        "track",
+        "volume"
       ],
       "set_keys": [
         "asset_path",
         "binding",
         "expected_fingerprint",
         "keys",
+        "parameter",
         "save",
         "section",
         "time_unit",
@@ -2978,6 +2999,7 @@
         "binding",
         "expected_fingerprint",
         "function",
+        "payload",
         "save",
         "section",
         "time",
@@ -2991,6 +3013,41 @@
         "save",
         "start",
         "time_unit"
+      ],
+      "add_marked_frame": [
+        "asset_path",
+        "comment",
+        "expected_fingerprint",
+        "label",
+        "save",
+        "time",
+        "time_unit"
+      ],
+      "remove_marked_frame": [
+        "asset_path",
+        "expected_fingerprint",
+        "label",
+        "save",
+        "time",
+        "time_unit"
+      ],
+      "open": [
+        "asset_path"
+      ],
+      "play": [
+        "asset_path",
+        "speed"
+      ],
+      "pause": [
+        "asset_path"
+      ],
+      "set_playback_time": [
+        "asset_path",
+        "time",
+        "time_unit"
+      ],
+      "get_playback_state": [
+        "asset_path"
       ],
       "validate": [
         "asset_path",
