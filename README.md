@@ -212,7 +212,7 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 
 | Skill | Description |
 |-------|-------------|
-| `/cortex-ai` | Inspect, validate and author Behavior Trees, read and edit Blackboard keys, and read EQS queries through `ai_cmd`; writes are fingerprint-guarded with dry-run preview |
+| `/cortex-ai` | Inspect, validate and author Behavior Trees, read and edit Blackboard keys, and read and author EQS queries through `ai_cmd`; writes are fingerprint-guarded with dry-run preview |
 
 ### Reflect
 

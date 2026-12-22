@@ -5,7 +5,7 @@
 ## What CortexAI Does
 
 `CortexAI` exposes the `ai` MCP domain (`ai_cmd`): Behavior Tree inspection, validation and guarded
-node authoring, Blackboard key read and edits, and read-only EQS query readback.
+node authoring, Blackboard key read and edits, and EQS query readback and guarded authoring.
 
 ## Commands
 
@@ -18,14 +18,17 @@ node authoring, Blackboard key read and edits, and read-only EQS query readback.
 | `ai.add_key` / `ai.update_key` / `ai.remove_key` | Guarded blackboard key edits |
 | `ai.add_node` / `ai.move_node` / `ai.remove_node` | Guarded tree structure edits |
 | `ai.set_node_properties` | Node properties; `root` sets `BlackboardAsset` |
-| `ai.list_queries` / `ai.get_query` | Environment Query inventory and options |
+| `ai.list_queries` / `ai.get_query` | Environment Query inventory, options, node ids and fingerprint |
+| `ai.add_option` / `ai.remove_option` | EQS options with their generator |
+| `ai.add_test` / `ai.remove_test` | Tests of an EQS option |
+| `ai.set_query_node_properties` | Generator and test properties, including contexts |
 
 ## Conventions
 
 - Writes require `expected_fingerprint` from a read or a `dry_run` preview; `save` defaults to false.
 - `remove_key` and breaking `update_key` refuse with `HAS_REFERENCES` unless `force`.
 - Key names used from Blueprint graphs or C++ are not detected by reference checks.
-- EQS is read-only.
+- EQS node ids come from `get_query`; an option id addresses its generator.
 
 ## Project Notes
 
