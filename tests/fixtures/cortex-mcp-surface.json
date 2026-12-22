@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "a60f2bc4f7f4b756ea9955b34a780ac274176168",
-    "plugin_ref": "a60f2bc4",
+    "plugin_commit": "9b9d4a69099cb4636faa196ec212291233455c9f",
+    "plugin_ref": "9b9d4a69099cb4636faa196ec212291233455c9f",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -448,6 +448,9 @@
       "set_transition_properties",
       "get_node_bindings",
       "set_node_properties",
+      "add_node",
+      "move_node",
+      "remove_node",
       "replace_node",
       "get_runtime_state"
     ],
@@ -2806,6 +2809,40 @@
         "expected_fingerprint",
         "node_id",
         "properties",
+        "save"
+      ],
+      "add_node": [
+        "asset_path",
+        "class",
+        "compile",
+        "dry_run",
+        "expected_fingerprint",
+        "index",
+        "name",
+        "save",
+        "slot",
+        "state_id",
+        "state_path",
+        "transition_id"
+      ],
+      "move_node": [
+        "asset_path",
+        "compile",
+        "expected_fingerprint",
+        "index",
+        "new_slot",
+        "new_state_id",
+        "new_state_path",
+        "new_transition_id",
+        "node_id",
+        "save"
+      ],
+      "remove_node": [
+        "asset_path",
+        "compile",
+        "dry_run",
+        "expected_fingerprint",
+        "node_id",
         "save"
       ],
       "replace_node": [

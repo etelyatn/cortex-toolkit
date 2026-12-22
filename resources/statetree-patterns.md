@@ -42,6 +42,9 @@ Transition mutation:
 
 Node mutation:
 
+- `add_node(asset_path, slot, class, state_id? | state_path?, transition_id?, index?, name?, dry_run?, compile?, save?, expected_fingerprint)`
+- `move_node(asset_path, node_id, index?, new_slot?, new_state_id? | new_state_path?, new_transition_id?, compile?, save?, expected_fingerprint)`
+- `remove_node(asset_path, node_id, dry_run?, compile?, save?, expected_fingerprint)`
 - `set_node_properties(asset_path, node_id, properties, dry_run?, compile?, save?, expected_fingerprint)`
 
 ## Stored Editor Inspection
@@ -140,7 +143,7 @@ statetree_compose(
 
 Use the fingerprint returned by `dump_tree`, `check_structure`, `get_node_bindings`, `validate_asset`, `compile`, or any mutation. Pass it back as `expected_fingerprint` before every later mutation. StateTree fingerprints include `editor_content_hash`; a token without it (hand-built or from another domain) is refused with `STALE_PRECONDITION`, and a nested edit moves the hash.
 
-For runtime mutations, `expected_fingerprint` is required on `validate_asset`, `compile`, all state mutation commands, all transition mutation commands, `set_node_properties`, and `replace_node`. For `delete_asset`, it is required whenever `dry_run` is false.
+For runtime mutations, `expected_fingerprint` is required on `validate_asset`, `compile`, all state mutation commands, all transition mutation commands, `add_node`, `move_node`, `remove_node`, `set_node_properties`, and `replace_node`. For `delete_asset`, it is required whenever `dry_run` is false.
 
 If a fingerprint mismatch occurs, re-read with `dump_tree`, compare the changed structure, and retry only after reconciling the user-visible difference.
 
@@ -156,6 +159,49 @@ Read-only review permits:
 - `reflect_cmd(command="get_referencers", params={...})`
 
 Do not call `validate_asset` or `compile` during read-only review. Both can dirty assets. `get_node_bindings` and `get_runtime_state` are read-only and safe to use in review.
+
+## Node Authoring
+
+`add_node`, `move_node` and `remove_node` (UE 5.8+, `NOT_AVAILABLE` below) create, place and delete nodes. `compile`, `save` and `dry_run` default to false; each call is one undo step.
+
+| `slot` | Owner params | Node type |
+|---|---|---|
+| `task` | `state_id`/`state_path` | task |
+| `single_task` | `state_id`/`state_path` | task (only when the schema allows one task per state) |
+| `enter_condition` | `state_id`/`state_path` | condition |
+| `consideration` | `state_id`/`state_path` | consideration |
+| `transition_condition` | `transition_id` | condition |
+| `global_task` | none | task |
+| `evaluator` | none | evaluator |
+
+`class` is a native node struct path (`/Script/StateTreeModule.StateTreeDelayTask`) or a class deriving the slot's StateTree Blueprint base (`/Game/AI/STT_Patrol.STT_Patrol_C`). `add_node` returns `node_id`, usable at once with `set_node_properties`, `get_node_bindings`, `move_node` and `remove_node`.
+
+```python
+added = statetree_cmd(command="add_node", params={
+    "asset_path": "/Game/AI/ST_Guard",
+    "slot": "task",
+    "state_path": "Root/Patrol",
+    "class": "/Game/AI/Tasks/STT_Patrol.STT_Patrol_C",
+    "expected_fingerprint": fingerprint,
+})
+statetree_cmd(command="set_node_properties", params={
+    "asset_path": "/Game/AI/ST_Guard",
+    "node_id": added["node_id"],
+    "properties": {"Radius": 500.0},
+    "compile": True,
+    "expected_fingerprint": added["fingerprint"],
+})
+```
+
+Behavior:
+
+- `index` is the insert position (add) or the final position (move), default end. `single_task` takes no `index` or `name`.
+- `move_node` reorders, or moves to another owner or compatible slot (same node type). The node keeps its ID and bindings; a move that would make a binding source inaccessible is refused (`VERIFICATION_FAILED`, `inaccessible_bindings`).
+- `remove_node` deletes every binding that reads from or writes into the node and reports them in `removed_bindings`. Use `dry_run: true` first when the node may be bound.
+- Schema restrictions are enforced (`INVALID_OPERATION`), and tasks are accepted only on `State` and `Subtree` states.
+- `compile: true` rolls the call back on `COMPILE_FAILED`. It also refuses with `VERIFICATION_FAILED` (`compile_would_discard`) when the tree already holds content the compiler's validation would delete.
+- Compose a tree with `compile: false` and run `compile` once at the end: a node with a required input (for example the engine Compare conditions) does not compile until that input is bound, and no command creates bindings yet.
+- `dump_tree(include_nodes=True)` lists state nodes under `states[].nodes`, transition conditions under `states[].transitions[].conditions`, and top-level `evaluators` and `global_tasks`.
 
 ## Node Binding Inspection And Replacement
 
@@ -202,6 +248,7 @@ Supported:
 
 - StateTree asset CRUD and opt-in stored editor instance/parameter/binding inspection
 - Per-node binding report (`get_node_bindings`) and Blueprint-to-native node replacement (`replace_node`), UE 5.8+
+- Node authoring (`add_node`, `move_node`, `remove_node`) in every node slot, UE 5.8+
 - Value-only node instance data edits (`set_node_properties`): scalars, text, enums, tags, safe structs, arrays and maps
 - Running-component report in PIE (`get_runtime_state`)
 - State hierarchy and paths
@@ -212,8 +259,8 @@ Supported:
 
 Not supported:
 
-- Authoring new task, condition, evaluator, or global task nodes
+- Node operations inside `statetree_compose`
 - Parameter bag editing
-- General property binding editing (only the identity-preserving remap inside `replace_node`)
+- Creating or editing property bindings (only the identity-preserving remap inside `replace_node` and the cleanup inside `remove_node`)
 - Porting Blueprint node logic into native code
 - Object-reference, instanced-subobject/instanced-struct, set, static-array and indexed-element instance values
