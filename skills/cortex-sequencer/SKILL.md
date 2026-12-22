@@ -36,7 +36,8 @@ every write requires.
    for a new sequence. `create` saves by default.
 2. `add_binding` with exactly one of `actor` (editor-world actor label/name/path) or
    `spawnable` (actor class, Blueprint or instance path). `spawnable` always creates a new
-   binding and the engine adds a `spawn` track.
+   binding and the engine adds a `spawn` track at `track_index` 0, so user tracks start at 1.
+   Use the `track_index` returned by `add_track`; section and key commands refuse the spawn track.
 3. `add_track` with `track_type`:
    - `transform`, `float`, `bool`, `event` require `binding`.
    - `float`/`bool` require `property` (validated on the bound class).
