@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "6a914e59cade36d25bd56d150fdee20796388199",
-    "plugin_ref": "6a914e59cade36d25bd56d150fdee20796388199",
+    "plugin_commit": "a60f2bc4f7f4b756ea9955b34a780ac274176168",
+    "plugin_ref": "a60f2bc4",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -517,6 +517,13 @@
       "link",
       "set_node_props",
       "compile",
+      "create_object",
+      "create_instance",
+      "list_node_types",
+      "remove_node",
+      "move_node",
+      "list_parameters",
+      "set_instance_state",
       "get_job"
     ],
     "automation": [
@@ -3167,6 +3174,7 @@
         "dry_run",
         "export_all_resources",
         "instance",
+        "options",
         "output_path",
         "save"
       ],
@@ -3188,6 +3196,7 @@
         "dry_run",
         "expected_fingerprint",
         "group",
+        "node_type",
         "position",
         "save"
       ],
@@ -3210,7 +3219,54 @@
         "save"
       ],
       "compile": [
-        "asset_path"
+        "asset_path",
+        "options"
+      ],
+      "create_object": [
+        "asset_path",
+        "root_object_name",
+        "save"
+      ],
+      "create_instance": [
+        "asset_path",
+        "customizable_object",
+        "save"
+      ],
+      "list_node_types": [
+        "asset_path",
+        "limit",
+        "offset",
+        "recommended_only",
+        "search"
+      ],
+      "remove_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "save"
+      ],
+      "move_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "parent",
+        "position",
+        "save"
+      ],
+      "list_parameters": [
+        "asset_path",
+        "limit",
+        "offset",
+        "option_limit",
+        "option_offset",
+        "parameter"
+      ],
+      "set_instance_state": [
+        "instance",
+        "save",
+        "state"
       ],
       "get_job": [
         "field",
