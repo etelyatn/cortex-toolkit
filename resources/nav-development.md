@@ -15,7 +15,8 @@ recipes.
 | `test_reachable` | `from`, `to` | `radius`, `extent`, `agent`, `query_filter`, `world` | `reachable`, `partial`, `reason?`, `failed_point?`, `path_length`, `start_projected`, `end_projected` |
 
 Every reply also has `world` (`editor` or `pie`, the resolved mode), `agent` and `is_building`.
-Points are `[x, y, z]` arrays in world centimeters. `extent` components must all be greater than 0.
+Points are `[x, y, z]` arrays in world centimeters. `extent` components must be in (0, 100000] and
+`random_point` `radius` in (0, 100000]; larger values are refused.
 
 ## `get_info` Fields
 
