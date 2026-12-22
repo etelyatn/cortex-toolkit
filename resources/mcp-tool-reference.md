@@ -5,7 +5,7 @@ Flat catalog of all UnrealCortex MCP tools organized by domain.
 ## Tool Architecture
 
 Tools fall into three categories:
-- **Routers (22):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `automation_cmd`, `nav_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
+- **Routers (23):** `core_cmd`, `object_cmd`, `data_cmd`, `blueprint_cmd`, `graph_cmd`, `level_cmd`, `material_cmd`, `umg_cmd`, `qa_cmd`, `reflect_cmd`, `editor_cmd`, `statetree_cmd`, `anim_cmd`, `replay_cmd`, `sequencer_cmd`, `niagara_cmd`, `metasound_cmd`, `mvvm_cmd`, `customizable_object_cmd`, `automation_cmd`, `nav_cmd`, `ai_cmd`, `gen_cmd` — dispatch named commands to existing assets. `gen_cmd`, `anim_cmd` and `replay_cmd` are optional: they exist only when live capabilities prove the editor exposes those domains.
 - **Composites (7):** `blueprint_compose`, `material_compose`, `material_instance_compose`, `widget_compose`, `level_compose`, `scenario_compose`, `statetree_compose` — declarative creation workflows; `blueprint_compose(mode="update")` is a facade over one guarded `graph.apply_patch` envelope
 - **Standalone (4):** `editor_start`, `editor_restart`, `schema_generate`, `qa_test_step`
 
@@ -1739,6 +1739,34 @@ Follow the `cortex-nav` skill and `resources/nav-development.md`.
   `sampling_failed` after 16 attempts.
 - `test_reachable(from, to, radius?, extent?, agent?, query_filter?, world?)` — `reachable`, `partial`,
   `path_length`; `radius` accepts a partial path ending within it (`reason: "within_radius"`).
+
+---
+
+## AI (`ai_cmd`)
+
+Behavior Trees, Blackboard keys and EQS readback. Every write takes `expected_fingerprint` (required
+unless `dry_run`), `dry_run` and `save` (default `false`), returns the next `fingerprint`, and is
+refused while PIE is active. Follow the `cortex-ai` skill and `resources/ai-development.md`.
+
+- `list_trees(path_filter?, limit?)` — `trees[]`, `count`, `total`.
+- `get_tree(asset_path, node?, include_properties?)` — `blackboard`, `has_graph`, `node_count`, nested
+  `root` (`node_id`, `node_type`, `class`, `properties`, `blackboard_keys[]`, `decorators[]`,
+  `services[]`, `children[]`), `unconnected[]`, `fingerprint`. Oversized replies are refused.
+- `validate(asset_path)` — `valid`, `compiled`, `errors[]`, `warnings[]`.
+- `get_blackboard(asset_path)` — `parent`, `keys[]` (own and inherited), `fingerprint`.
+- `add_key(asset_path, name, key_type, base_class?, enum_type?, description?, category?, instance_synced?)`
+- `update_key(asset_path, name, key_type?, base_class?, enum_type?, description?, category?, instance_synced?, force?)`
+  and `remove_key(asset_path, name, force?)` — refuse with `HAS_REFERENCES` while the change would
+  break tree nodes, unless `force`.
+- `add_node(asset_path, parent, kind, class, index?, properties?)` — `kind` `composite`, `task`,
+  `decorator` or `service`; `parent` is a `node_id` or `"root"`; returns `node_id` and `node`.
+- `remove_node(asset_path, node)` — removes the subtree; `removed_node_ids[]`, `referenced_keys[]`.
+- `move_node(asset_path, node, new_parent, index?)` — `node`, `reset_flow_abort_modes[]`.
+- `set_node_properties(asset_path, node, properties)` — on `"root"` only `BlackboardAsset`.
+- `list_queries(path_filter?, limit?)` — `queries[]`, `count`, `total`.
+- `get_query(asset_path)` — `options[]` (`generator`, `tests[]`, `disabled_tests[]`), `contexts[]`.
+
+EQS is read-only.
 
 ---
 
