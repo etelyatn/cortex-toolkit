@@ -11,7 +11,7 @@ Use `statetree_cmd(command="...", params={...})` for direct commands and `statet
 Asset lifecycle:
 
 - `list_assets(path_filter?, limit?)`
-- `create_asset(asset_path, schema_class, root_name?, save?)`
+- `create_asset(asset_path, schema_class, root_name?, save?, dry_run?)`
 - `duplicate_asset(asset_path, new_asset_path, save?)`
 - `delete_asset(asset_path, dry_run?, force?, expected_fingerprint?)`
 
@@ -45,6 +45,7 @@ Node mutation:
 - `add_node(asset_path, slot, class, state_id? | state_path?, transition_id?, index?, name?, dry_run?, compile?, save?, expected_fingerprint)`
 - `move_node(asset_path, node_id, index?, new_slot?, new_state_id? | new_state_path?, new_transition_id?, compile?, save?, expected_fingerprint)`
 - `remove_node(asset_path, node_id, dry_run?, compile?, save?, expected_fingerprint)`
+- `describe_node_class(slot, class?, schema_class | asset_path)` (read-only, UE 5.8+): checks a class against a slot and schema with `add_node`'s rules and returns `node_type`, `instance_properties`, `node_properties`
 - `set_node_properties(asset_path, node_id, properties, dry_run?, compile?, save?, expected_fingerprint)`
 
 ## Stored Editor Inspection
@@ -114,6 +115,38 @@ statetree_compose(
     save=True
 )
 ```
+
+### Nodes, Bindings and Aliases
+
+The same call adds nodes and property bindings (UE 5.8+). Name new nodes and transitions with `alias`; later steps use the alias wherever an id goes, and the reply's `aliases` maps them to ids.
+
+```python
+statetree_compose(
+    mode="create",
+    asset_path="/Game/AI/StateTrees/ST_Wait",
+    schema_class="/Script/GameplayStateTreeModule.StateTreeComponentSchema",
+    states=[{"name": "Idle", "parent_state_path": "Root"}],
+    transitions=[{"alias": "Done", "source_state_path": "Root/Idle", "target_state_path": "Root",
+                  "trigger": "OnStateCompleted"}],
+    nodes=[
+        {"alias": "Wait", "slot": "task", "class": "/Script/StateTreeModule.StateTreeDelayTask",
+         "owner_ref": "Root/Idle", "properties": {"Duration": 2.0}},
+        {"alias": "CanEnter", "slot": "enter_condition",
+         "class": "/Script/StateTreeModule.StateTreeRandomCondition", "owner_ref": "Root/Idle"},
+        {"alias": "CanLeave", "slot": "transition_condition",
+         "class": "/Script/StateTreeModule.StateTreeCompareFloatCondition", "owner_ref": "Done"}
+    ],
+    bindings=[{"from_ref": "Wait", "from_path": "Duration", "to_ref": "CanLeave", "to_path": "Left"}]
+)
+```
+
+- `owner_ref`: transition alias or id for `transition_condition`, state path or id for state slots, omitted for `global_task` and `evaluator`.
+- `bindings[].kind`: `node` (default, `from_ref` is a node), `state_parameter` (`from_ref` is a state), `tree_parameter` (no `from_ref`), `context` (`from_ref` is the context name, optional). `completion`, `to_struct_part` and `from_struct_part` pass through to `add_binding`.
+- `node_removals=[{"node_id": ...}]` removes nodes before anything is added; `move_node` and `remove_binding` go in `operations`.
+- Step order: `operations`, `node_removals`, `removals`, `states`, `transitions`, `nodes`, `bindings`, validate, compile. An alias works only after the step that creates it.
+- Preflight refuses before any write: unknown aliases, ids and state paths, wrong slots or owners, index bounds, a missing transition target, node classes and schema slot rules (`describe_node_class`), and misspelled first property names on new nodes. Types and accessibility are checked when the step runs. `dry_run=True` stops after preflight.
+- A failed step in create mode deletes the new asset (not after a lost response: check it yourself). Update mode does not roll back: read `committed_steps`, `failed_step.outcome` (`not_applied`, `partially_applied`, `unknown`) and `saved` before doing anything else.
+- Some inputs must be bound to compile (for example `StateTreeCompareIntCondition.Left`); bind them in the same call.
 
 For updates:
 
@@ -297,7 +330,7 @@ Supported:
 
 Not supported:
 
-- Node operations inside `statetree_compose`
+- `replace_node` inside `statetree_compose`, and rollback of committed update-mode steps
 - Parameter bag editing
 - Output bindings and property-function binding creation
 - Porting Blueprint node logic into native code

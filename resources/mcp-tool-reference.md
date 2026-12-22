@@ -1204,9 +1204,9 @@ Mutating commands require `expected_fingerprint` for existing assets. Use `dump_
 
 ### Composite
 
-- `statetree_compose` — create or update one StateTree from declarative states and transitions, with fingerprint threading, update-mode preflight, optional validation, optional compile, optional save, and create-mode cleanup on failure.
+- `statetree_compose` — create or update one StateTree from declarative `states`, `transitions`, `nodes`, `bindings`, `removals` and `node_removals` (plus explicit `operations`), with aliases for new nodes and transitions, preflight before any write (`dry_run` stops there), fingerprint threading, optional validation, compile and save, and create-mode cleanup on failure. Update mode reports `committed_steps` instead of rolling back.
 
-Current boundary: StateTree support covers structure, node add/move/remove, value-only node instance edits (`set_node_properties`) and Blueprint-to-native node replacement (`replace_node`). It does not create or edit property bindings or parameter bags, and `statetree_compose` has no node operations.
+Current boundary: StateTree support covers structure, node add/move/remove, value-only node instance edits (`set_node_properties`) and Blueprint-to-native node replacement (`replace_node`). It does not edit parameter bags or create output or property-function bindings.
 
 ---
 

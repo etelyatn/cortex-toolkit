@@ -55,12 +55,13 @@ Create or update the following StateTree using the MANDATORY pipeline:
 **Prefetched state:** [embed the main-thread prefetched_state block here before proceeding]
 **States:** [state names, hierarchy, type, tags, enabled state, selection behavior]
 **Transitions:** [source, target, trigger, event tag, priority]
+**Nodes and bindings:** [slot, class, owner, values; binding source and target]
 **Validation:** [check only, validate, compile, save]
 
 MANDATORY WORKFLOW:
 1. Read `.cortex/domains/statetree.md` if present, then read `cortex-toolkit/resources/statetree-patterns.md`
 2. Use `prefetched_state` first. Do not re-fetch the same baseline if it is already present.
-3. For new assets with 2+ states or transitions, design a JSON spec and call `statetree_compose(...)` once.
+3. For new assets with 2+ states, transitions, nodes or bindings, design a JSON spec and call `statetree_compose(...)` once (`dry_run=True` first to check it).
 4. For existing assets with 2+ changes, prefer `statetree_compose(mode="update", asset_path="...", expected_fingerprint=...)`.
 5. For one isolated existing-asset change, use `statetree_cmd(command="...", params={...})`.
 6. Pass `expected_fingerprint` on every mutation that touches a prefetched StateTree.
@@ -70,7 +71,7 @@ PROHIBITED:
 - Do not edit `.uasset` files directly.
 - Do not write Unreal Python scripts as a workaround for StateTree mutation.
 - Do not create GameplayTags implicitly. Invalid tags must be reported.
-- Author nodes with `add_node`, `move_node` and `remove_node` (`resources/statetree-patterns.md`, "Node Authoring") and bindings with `add_binding`/`remove_binding` ("Binding Authoring"). Do not claim parameter-bag authoring; `set_node_properties` edits values only, and `replace_node` keeps node IDs and bindings but never ports logic. `statetree_compose` has no node operations.
+- Author nodes with `add_node`, `move_node` and `remove_node` (`resources/statetree-patterns.md`, "Node Authoring") and bindings with `add_binding`/`remove_binding` ("Binding Authoring"). Do not claim parameter-bag authoring; `set_node_properties` edits values only, and `replace_node` keeps node IDs and bindings but never ports logic. `statetree_compose` takes `nodes`, `bindings` and `node_removals` ("Compose First" in the patterns guide).
 ```
 
 **For Review/Analyze**, pass the review scope and keep it read-only:
