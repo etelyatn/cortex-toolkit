@@ -36,9 +36,26 @@ State mutation:
 
 Transition mutation:
 
-- `add_transition(asset_path, source_state_id? | source_state_path?, target_state_id? | target_state_path?, trigger?, event_tag?, priority?, compile?, save?, expected_fingerprint)`
+- `add_transition(asset_path, source_state_id? | source_state_path?, target? | target_state_id? | target_state_path?, trigger?, event_tag?, required_event?, delegate?, delay?, reactivate_target_state?, payloads?, priority?, enabled?, compile?, save?, expected_fingerprint)`
 - `remove_transition(asset_path, state_id? | state_path?, transition_id, compile?, save?, expected_fingerprint)`
-- `set_transition_properties(asset_path, state_id? | state_path?, transition_id, properties, compile?, save?, expected_fingerprint)`
+- `set_transition_properties(asset_path, state_id? | state_path?, transition_id, properties, compile?, save?, expected_fingerprint)`; `properties` takes the same transition params
+
+### Transition params
+
+| Param | Shape | Notes |
+|---|---|---|
+| `target` | `{kind, state_id? \| state_path?}` | `goto` (needs a state), `succeeded`, `failed`, `next_state`, `next_selectable_state`, `none`; `parent`, `next_parent`, `next_selectable_parent` UE 5.8+. `target_state_id/path` still means `goto`; never both |
+| `required_event` | `{payload_struct?, consume_on_select?}` | trigger `OnEvent` only; the tag stays `event_tag`; `payload_struct: ""` clears; `OnEvent` needs a tag or a payload |
+| `delegate` | `{kind: "node", node_id, property_path \| completion}` | trigger `OnDelegate` only and required with it unless a listener is already bound; replaces the listener (UE 5.8+) |
+| `delay` | `{enabled?, duration?, random_variance?}` | seconds 0..25; `enabled` defaults to true; refused on completion triggers (the default trigger is one) |
+| `reactivate_target_state` | `Default`, `ForceChanged`, `ForceSustained` | UE 5.8+ |
+| `payloads` | `[{struct, data?}]` | replaces the array, `[]` clears; `FStateTreeTransitionPayloadBase` structs (UE 5.9+) |
+
+- Refused input writes nothing. A change that would break a stored binding (for example replacing the payload struct a condition reads) is refused with `broken_bindings`; remove them first.
+- Switching to a completion trigger clears the delay. Switching away from `OnDelegate`/`OnEvent` keeps the stored listener and required event.
+- Add conditions with `add_node(slot="transition_condition", transition_id=...)`.
+- Readback (`dump_tree`, `get_state`, and the mutation reply's `transition`): `target`, `delay`, `required_event`, `delegate` (`null` or the binding with its `binding_id`), `reactivate_target_state`, `payloads`; `conditions` with `include_nodes`.
+- `compile:true` on a transition command does not roll back: on `COMPILE_FAILED` the edit is still in the asset.
 
 Node mutation:
 
@@ -142,6 +159,7 @@ statetree_compose(
 
 - `owner_ref`: transition alias or id for `transition_condition`, state path or id for state slots, omitted for `global_task` and `evaluator`.
 - `bindings[].kind`: `node` (default, `from_ref` is a node), `state_parameter` (`from_ref` is a state), `tree_parameter` (no `from_ref`), `context` (`from_ref` is the context name, optional). `completion`, `to_struct_part` and `from_struct_part` pass through to `add_binding`.
+- `OnDelegate` transition: give `delegate` (existing node) or a `bindings[]` entry `{to_ref: <transition alias>, to_path: "DelegateListener", from_ref, from_path}`; compose switches the trigger once the node exists (until then the transition is disabled `OnTick`; a failed update can leave it so). With neither, preflight refuses.
 - `node_removals=[{"node_id": ...}]` removes nodes before anything is added; `move_node` and `remove_binding` go in `operations`.
 - Step order: `operations`, `node_removals`, `removals`, `states`, `transitions`, `nodes`, `bindings`, validate, compile. An alias works only after the step that creates it.
 - Preflight refuses before any write: unknown aliases, ids and state paths, wrong slots or owners, index bounds, a missing transition target, node classes and schema slot rules (`describe_node_class`), and misspelled first property names on new nodes. Types and accessibility are checked when the step runs. `dry_run=True` stops after preflight.
@@ -264,7 +282,7 @@ statetree_cmd(command="remove_binding", params={
 
 Paths are dot-separated property names with `[i]` indices, as `get_node_bindings` reports them; `Actor->RootComponent.RelativeLocation` is `context_name: "Actor"`, `property_path: "RootComponent.RelativeLocation"`.
 
-Delegates: bind a `FStateTreeDelegateListener` property (`target`) to a node's `FStateTreeDelegateDispatcher` (`source.kind: node`), or to task completion with `source: {kind: node, node_id, completion: Succeeds|Fails|Completes}` (no `property_path`). For a delegate transition set the trigger to `OnDelegate`, then use `target: {transition_id, property_path: "DelegateListener"}`. `struct_part: instance|node_struct` disambiguates a member declared on both.
+Delegates: bind a `FStateTreeDelegateListener` property (`target`) to a node's `FStateTreeDelegateDispatcher` (`source.kind: node`), or to task completion with `source: {kind: node, node_id, completion: Succeeds|Fails|Completes}` (no `property_path`). For a delegate transition pass that source as `delegate` with `trigger: "OnDelegate"` (see Transition params); `add_binding` with `target: {transition_id, property_path: "DelegateListener"}` rebinds an existing one. Dispatchers come from tasks, global tasks and evaluators, not from context objects. `struct_part: instance|node_struct` disambiguates a member declared on both.
 
 Behavior:
 
@@ -324,7 +342,7 @@ Supported:
 - Running-component report in PIE (`get_runtime_state`)
 - State hierarchy and paths
 - State tags and whitelisted state properties
-- Simple transitions
+- Transitions: target kinds, delay, required event, delegate listener, reactivation, payloads
 - Gameplay Tag validation
 - Structure validation and compile diagnostics
 
