@@ -40,7 +40,8 @@ Set up the project for UnrealCortex.
    - `CortexCustomizableObject` -> `customizable_object`
    - `CortexAutomation` -> `automation`
    - `CortexNavigation` -> `nav`
-5. Create `.cortex/config.yaml`, `.cortex/context.md`, and `.cortex/domains/*.md` for detected domains. Domain files use the established names, not the module id: `CortexBlueprint` -> `blueprint` -> `.cortex/domains/blueprints.md` (the `cortex-blueprint` skill reads `blueprints.md`). Generate `.cortex/domains/replay.md` from `templates/domains/replay.md` only when `CortexReplay` is detected, `.cortex/domains/sequencer.md` from `templates/domains/sequencer.md` only when `CortexSequencer` is detected, `.cortex/domains/metasound.md` from `templates/domains/metasound.md` only when `CortexMetaSound` is detected, `.cortex/domains/customizable-object.md` from `templates/domains/customizable-object.md` only when `CortexCustomizableObject` is detected, `.cortex/domains/automation.md` from `templates/domains/automation.md` only when `CortexAutomation` is detected, and `.cortex/domains/nav.md` from `templates/domains/nav.md` only when `CortexNavigation` is detected; never for another module. When a detected domain has a matching template file, copy it; otherwise create a minimal placeholder for that domain. Ensure `.gitignore` contains `.cortex/config.local.yaml`.
+   - `CortexAI` -> `ai`
+5. Create `.cortex/config.yaml`, `.cortex/context.md`, and `.cortex/domains/*.md` for detected domains. Domain files use the established names, not the module id: `CortexBlueprint` -> `blueprint` -> `.cortex/domains/blueprints.md` (the `cortex-blueprint` skill reads `blueprints.md`). Generate `.cortex/domains/replay.md` from `templates/domains/replay.md` only when `CortexReplay` is detected, `.cortex/domains/sequencer.md` from `templates/domains/sequencer.md` only when `CortexSequencer` is detected, `.cortex/domains/metasound.md` from `templates/domains/metasound.md` only when `CortexMetaSound` is detected, `.cortex/domains/customizable-object.md` from `templates/domains/customizable-object.md` only when `CortexCustomizableObject` is detected, `.cortex/domains/automation.md` from `templates/domains/automation.md` only when `CortexAutomation` is detected, `.cortex/domains/nav.md` from `templates/domains/nav.md` only when `CortexNavigation` is detected, and `.cortex/domains/ai.md` from `templates/domains/ai.md` only when `CortexAI` is detected; never for another module. When a detected domain has a matching template file, copy it; otherwise create a minimal placeholder for that domain. Ensure `.gitignore` contains `.cortex/config.local.yaml`.
  6. Create or update `.mcp.json` so `mcpServers.cortex_mcp` runs `uv run --directory {plugin_root}/MCP cortex-mcp` with `CORTEX_PROJECT_DIR={project_root}`.
  7. If the user works in OpenCode, ask whether to configure OpenCode. If yes, read the project's `opencode.json` (or start from `{}`), preserve all existing top-level keys and all existing `mcp` entries, and upsert:
     - the `cortex_mcp` MCP entry — same command and `CORTEX_PROJECT_DIR` as `.mcp.json`, using the absolute project root (forward slashes);
@@ -122,7 +123,7 @@ Print a short reference card with:
 - `cortex-setup` for onboarding, initialization, schema refresh, and discovery
 - `cortex-editor` for editor lifecycle and MCP diagnostics
 - `cortex-build` for compile/build work
-- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-niagara`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-metasound`, `cortex-customizable-object`, `cortex-automation`, `cortex-nav`, `cortex-reflect`
+- Domain skills: `cortex-blueprint`, `cortex-data`, `cortex-material`, `cortex-umg`, `cortex-level`, `cortex-statetree`, `cortex-niagara`, `cortex-animation`, `cortex-replay`, `cortex-sequencer`, `cortex-metasound`, `cortex-customizable-object`, `cortex-automation`, `cortex-nav`, `cortex-ai`, `cortex-reflect`
 - Testing skills: `cortex-qa`, `cortex-test`
 
 ### Phase 3: What's Next?
@@ -140,6 +141,7 @@ Print a short reference card with:
    - `customizable_object_cmd(command="list_instances", params={"limit": 1})` when the `customizable_object` domain is registered
    - `automation_cmd(command="list_tests", params={"limit": 1})` when the `automation` domain is registered
    - `nav_cmd(command="get_info", params={})` when the `nav` domain is registered
+   - `ai_cmd(command="list_trees", params={"limit": 1})` when the `ai` domain is registered
 3. Check `.cortex/domains/*.md` for template-only or nearly empty files.
 4. Generate ordered suggestions backed by detected content. Keep the order foundational -> analytical -> creative.
 5. Stop after presenting suggestions. Do not auto-run one.
@@ -187,6 +189,7 @@ If the user asks for the full catalog, print the approved public surface:
 - `cortex-customizable-object`
 - `cortex-automation`
 - `cortex-nav`
+- `cortex-ai`
 - `cortex-reflect`
 - `cortex-test`
 - `cortex-qa`

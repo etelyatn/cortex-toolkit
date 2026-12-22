@@ -208,6 +208,12 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 |-------|-------------|
 | `/cortex-nav` | Read-only navigation queries through `nav_cmd`: nav data, agents and bounds volumes, point projection, paths, reachability and random navigable points in the editor or PIE world |
 
+### AI
+
+| Skill | Description |
+|-------|-------------|
+| `/cortex-ai` | Inspect, validate and author Behavior Trees, read and edit Blackboard keys, and read EQS queries through `ai_cmd`; writes are fingerprint-guarded with dry-run preview |
+
 ### Reflect
 
 | Skill | Description |
@@ -258,7 +264,8 @@ Cortex Toolkit reads project-specific knowledge from `.cortex/`:
 │   ├── metasound.md
 │   ├── customizable-object.md
 │   ├── automation.md
-│   └── nav.md
+│   ├── nav.md
+│   └── ai.md
 └── schema/              # LLM-readable project snapshots
     ├── _catalog.md      # Index of all schema files
     └── ...

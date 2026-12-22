@@ -1,10 +1,11 @@
 {
   "provenance": {
-    "plugin_commit": "9b9d4a69099cb4636faa196ec212291233455c9f",
-    "plugin_ref": "9b9d4a69",
+    "plugin_commit": "834c8cfc718dcfa80d7293e4d12e9ecf63b0ac9b",
+    "plugin_ref": "834c8cfc",
     "plugin_dirty": false
   },
   "exposed_tools": [
+    "ai_cmd",
     "anim_cmd",
     "apply_import_ops_json",
     "automation_cmd",
@@ -542,6 +543,21 @@
       "find_path",
       "random_point",
       "test_reachable"
+    ],
+    "ai": [
+      "list_trees",
+      "get_tree",
+      "validate",
+      "get_blackboard",
+      "add_key",
+      "update_key",
+      "remove_key",
+      "add_node",
+      "remove_node",
+      "move_node",
+      "set_node_properties",
+      "list_queries",
+      "get_query"
     ],
     "anim": [
       "add_curve",
@@ -3371,6 +3387,100 @@
         "radius",
         "to",
         "world"
+      ]
+    },
+    "ai": {
+      "list_trees": [
+        "limit",
+        "path_filter"
+      ],
+      "get_tree": [
+        "asset_path",
+        "include_properties",
+        "node"
+      ],
+      "validate": [
+        "asset_path"
+      ],
+      "get_blackboard": [
+        "asset_path"
+      ],
+      "add_key": [
+        "asset_path",
+        "base_class",
+        "category",
+        "description",
+        "dry_run",
+        "enum_type",
+        "expected_fingerprint",
+        "instance_synced",
+        "key_type",
+        "name",
+        "save"
+      ],
+      "update_key": [
+        "asset_path",
+        "base_class",
+        "category",
+        "description",
+        "dry_run",
+        "enum_type",
+        "expected_fingerprint",
+        "force",
+        "instance_synced",
+        "key_type",
+        "name",
+        "save"
+      ],
+      "remove_key": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "force",
+        "name",
+        "save"
+      ],
+      "add_node": [
+        "asset_path",
+        "class",
+        "dry_run",
+        "expected_fingerprint",
+        "index",
+        "kind",
+        "parent",
+        "properties",
+        "save"
+      ],
+      "remove_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "save"
+      ],
+      "move_node": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "index",
+        "new_parent",
+        "node",
+        "save"
+      ],
+      "set_node_properties": [
+        "asset_path",
+        "dry_run",
+        "expected_fingerprint",
+        "node",
+        "properties",
+        "save"
+      ],
+      "list_queries": [
+        "limit",
+        "path_filter"
+      ],
+      "get_query": [
+        "asset_path"
       ]
     },
     "anim": {

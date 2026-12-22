@@ -28,4 +28,5 @@ Editor lifecycle: load the `cortex-editor` skill to start/verify/reconnect the U
 | CustomizableObject | Mutable objects/instances (create, parameters, update, bake) and guarded graph authoring/compile | `cortex-customizable-object` | `customizable_object_cmd` |
 | Automation | Discover, run, poll and cancel Unreal automation tests; inspect errors and dirty packages | `cortex-automation` | `automation_cmd` |
 | Navigation | Read-only navmesh queries: nav data and bounds, projected points, paths, reachability, random points (editor or PIE) | `cortex-nav` | `nav_cmd` |
+| AI | Behavior Tree inspection, validation and node authoring, Blackboard keys, read-only EQS | `cortex-ai` | `ai_cmd` |
 | Reflect | Class hierarchy, usages, refactor impact | `cortex-reflect` | `reflect_cmd` |
