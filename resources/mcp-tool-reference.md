@@ -1535,26 +1535,35 @@ failure object (`success: false`, `_error`, `_message`, `isError: true`); `outco
 
 ## Sequencer (`sequencer_cmd`)
 
-Author and inspect Level Sequences. `sequencer.get` returns the canonical model and the
-`fingerprint` object every write requires as `expected_fingerprint`.
+Author, inspect and preview Level Sequences. `sequencer.get` returns the canonical model and the
+`fingerprint` object every asset write requires as `expected_fingerprint`.
 
 - `create` — create a LevelSequence with `display_rate` / `tick_resolution`; saves by default.
 - `get` — rates, playback range, bindings, master tracks, sections, channels, keys and
   fingerprint. `key_limit` bounds keys per channel (default 200, max 2000).
 - `add_binding` — exactly one of `actor` (editor-world actor) or `spawnable` (actor class,
-  Blueprint or instance); returns `binding_id`, `kind`, `changed`.
-- `add_track` — `transform`, `float`, `bool`, `event` (with `binding`) or `audio`,
-  `camera_cut` (master, no binding). `float`/`bool` require a validated `property`. A spawnable
+  Blueprint or instance); `component` with `actor` binds that component. Returns `binding_id`,
+  `kind`, `changed`.
+- `add_track` — `transform`, `float`, `bool`, `event`, `material`, `particle`, `animation`
+  (with `binding`) or `audio`, `camera_cut`, `subsequence`, `shot` (master, no binding).
+  `float`/`bool` require a validated `property`; `material` takes `material_slot`. A spawnable
   binding's `track_index` 0 is its `spawn` track; pass the returned `track_index` to later
   commands. A section or key command on an unsupported track type is `INVALID_OPERATION`.
 - `add_section` — half-open `[start, end)` with required `time_unit` (`tick` or `display`);
-  audio accepts `sound_asset`, camera-cut accepts `camera_binding`.
-- `set_keys` — replace float `{time,value,interp?}`, bool `{time,value}` or transform
-  `{time,location?,rotation?,scale?,interp?}` channel keys.
-- `add_event_key` — call an existing zero-parameter, zero-return non-editor-only UFUNCTION on
-  the bound object through a generated director endpoint.
+  `sound_asset`, `volume`, `fade_in`, `fade_out`, `attenuation` (audio); `camera_binding`;
+  `sub_sequence`, `start_offset`, `time_scale`, `loop`, `hierarchical_bias` (subsequence/shot);
+  `animation`, `play_rate` (animation).
+- `set_keys` — replace float `{time,value,interp?}`, bool `{time,value}`, transform
+  `{time,location?,rotation?,scale?,interp?}`, material (`parameter`; number or `[r,g,b,a]`)
+  or particle (`activate`/`deactivate`/`trigger`) keys.
+- `add_event_key` — call an existing non-editor-only UFUNCTION without return value or out
+  parameters; `payload` supplies every parameter.
+- `add_marked_frame`, `remove_marked_frame` — marked frames; `get` returns `marked_frames`.
 - `set_range` — half-open playback range.
-- `validate` — section/key/event/camera-cut findings; `valid` is true only without errors.
+- `open`, `play`, `pause`, `set_playback_time`, `get_playback_state` — preview in the Sequencer
+  editor; all but `open` and `get_playback_state` need it open (`SEQUENCE_NOT_OPEN`).
+- `validate` — section/key/event/camera-cut/sub-sequence findings; `valid` is true only
+  without errors.
 
 Time values are never silently converted: a fractional/overflowing display-to-tick conversion
 is `TIME_NOT_REPRESENTABLE`, and readback reports both units with exactness/boundedness.
