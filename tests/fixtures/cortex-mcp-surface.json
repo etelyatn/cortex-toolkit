@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "38c8eba7660088973b8aa27dc3103a7d62ebf383",
-    "plugin_ref": "38c8eba7660088973b8aa27dc3103a7d62ebf383",
+    "plugin_commit": "4ebea22eb19d4fc9b8fc1f11c583ab147fd62ba1",
+    "plugin_ref": "4ebea22eb19d4fc9b8fc1f11c583ab147fd62ba1",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1907,6 +1907,7 @@
         "action",
         "allow_editor_shortcut",
         "duration_ms",
+        "focus",
         "key"
       ],
       "inject_mouse": [
