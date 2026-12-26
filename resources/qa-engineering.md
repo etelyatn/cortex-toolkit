@@ -37,7 +37,7 @@ For each scenario step:
 |-----------|------|
 | Interact with a specific actor (door, button, NPC) | `qa_cmd(command="interact")` |
 | Move player to a location or actor | `qa_cmd(command="move_to")` |
-| Single key tap outside actor context | `editor_cmd(command="inject_key", params={...})` |
+| Single key tap outside actor context | `editor_cmd(command="inject_key", params={...})` (pass `focus="keep"` for focused UI navigation) |
 | Hold-then-release (charge, sprint) | `editor_cmd(command="inject_input_sequence", params={...})` with press + release steps |
 | Multi-key combo or timed sequence | `editor_cmd(command="inject_input_sequence", params={...})` |
 | Wait for a condition after input | `qa_cmd(command="wait_for")` |

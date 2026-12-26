@@ -75,7 +75,7 @@ editor_cmd(command="inject_input_sequence", params={
 - `INVALID_FIELD` error → bad key name or action string (fix the scenario)
 - `qa_cmd(command="wait_for")` timeout after input → mechanic not responding; file as MAJOR
 
-**Known limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm Slate dispatch, not game receipt. Always verify effects with `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` after injecting input. A sequence step that is refused ends the sequence with that step's error (PlayWorld shortcuts are checked before any step runs); `allow_editor_shortcut` on the step overrides. Steps may also carry `target` for mouse and `delivery`/`duration_ms` for action steps.
+**Known limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm Slate dispatch, not game receipt. Always verify effects with `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` after injecting input. Pass `focus: "keep"` on `inject_key` (or on `key` sequence steps) when testing keyboard UI navigation or `NativeOnKeyDown` so focus is not moved back to the viewport (`focused_before` / `focused_after` report the keyboard-focused widget). A sequence step that is refused ends the sequence with that step's error (PlayWorld shortcuts are checked before any step runs); `allow_editor_shortcut` on the step overrides. Steps may also carry `target` for mouse and `delivery`/`duration_ms` for action steps.
 
 **Typed/sustained Enhanced Input:**
 ```python
