@@ -1299,11 +1299,12 @@ ejects/possesses, F10 steps, and the pause/abort/step chords) with `INVALID_OPER
 Optional `focus: "viewport" | "keep"` (default `"viewport"`) controls keyboard focus: `"viewport"`
 focuses the PIE game viewport before press and release, while `"keep"` leaves the current Slate
 keyboard focus untouched (so a focused widget receives the key, arrow/Tab navigation moves focus,
-and unhandled keys bubble to parent `NativeOnKeyDown` handlers) and refuses with `INVALID_OPERATION`
-when keyboard focus is outside the PIE viewport. Its reply reports `press_handled` (press, tap) or
-`release_handled` (release) — whether Slate handled the event (a tap release lands later, is not
-reported, and in `keep` mode is skipped if focus left PIE) — plus `focused_before` (focus on
-arrival) and `focused_after` (focus after press/release; for `tap`, right after press) as
+and unhandled keys bubble to parent `NativeOnKeyDown` handlers) and refuses `press` and `tap` with
+`INVALID_OPERATION` when keyboard focus is outside the PIE viewport; a release (including a delayed
+`tap` release) goes straight to the PIE viewport that has the key down if focus left PIE. Its reply
+reports `press_handled` (press, tap) or `release_handled` (release) — whether Slate handled the event
+(a tap release lands later and is not reported) — plus `focused_before` (focus on arrival) and
+`focused_after` (focus after press/release; for `tap`, right after press) as
 `{name, class, slate_type}` (where `name`/`class` come from the focused widget or its nearest UMG
 owner) or `null`. The default Escape binding is machine-specific: if StopPlaySession is rebound
 (for example to Shift+Escape), plain Escape is not refused.
