@@ -238,7 +238,7 @@ The removed legacy `nodes`/`connections` update batch is never a fallback.
 | Skill | Description |
 |-------|-------------|
 | `/cortex-build` | Build the Unreal project after modifying C++ source files |
-| `/cortex-editor` | Start, check, reconnect, or restart the Unreal Editor and MCP connection |
+| `/cortex-editor` | Start, check, reconnect, or restart the Unreal Editor and MCP connection; editor/PIE utilities, including trusted Python and CVar diagnostics, go through `editor_cmd` |
 
 ## Project Memory
 
