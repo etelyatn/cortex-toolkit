@@ -1253,7 +1253,23 @@ no save command; use a mutation's `save=true` option, or `core.save_asset` where
 - **Performance captures:** `get_frame_timing` (120 frames in PIE), `capture_gpu`, `csv_profile`, `memory`, `trace_start` / `trace_stop` (design/impl: `Plugins/UnrealCortex/docs/plans/2026-12-18-issue448-perf-captures-{design,impl}.md`)
 - **Blueprint editor:** `focus_node(asset_path, node_id, graph_name?, graph_guid?)` opens the Blueprint editor on a node; `graph_guid` (from `graph.list_graphs`, nested graphs included) selects the graph when several share a name.
 - **Turnaround** (deferred; the router widens its receive window; the native server honours a per-command deferred timeout instead of its 30 s default): `live_coding_compile` (no params; patches only when Live Coding is already running, never starts it; blocks the editor until the patch is built, so transport timeouts must cover the compile — native bound 1800 s, router window 1830 s; new reflected types need a full build), `wait_ready` (`reopen_assets` array — a map path is refused and reported under `failed`; `timeout` (or its alias `timeout_s`, exactly one) seconds >0 and <=3600, default 120, the transport waits it plus a grace; conditions are Asset Registry loaded and no asset compilation pending — Blueprint compiles are synchronous and not observable; returns `ready`, `waited_seconds`, `opened`, `failed`, or `TIMEOUT`)
+- **Trusted Python:** `run_python(code, run_next_tick?)`
+- **Console variables:** `get_cvar(name)`, `set_cvar(name, value)`, `list_cvars(pattern?, limit?)`
 - **Input injection** (requires active PIE): `inject_key`, `inject_mouse`, `inject_input_action`, `inject_input_continuous`, `inject_input_sequence`, `set_pie_cursor`
+
+`run_python` is a high-trust local editor escape hatch: it can mutate assets and files, import content,
+call any editor API and trigger project side effects, so prefer structured Cortex commands.
+`run_next_tick: true` runs the code on the next core ticker tick and needs a deferred callback, so it is
+not available from a no-callback batch; the older `defer` parameter is `INVALID_FIELD`. The reply carries
+`result`, a bounded `output` array and `output_truncated`. A Python exception is `INVALID_OPERATION` with
+the same three under `details`.
+
+`get_cvar` reads a console variable; an unknown name is `SYMBOL_NOT_FOUND`. `set_cvar` sets it with
+`ECVF_SetByConsole` for the running editor, reads it back and replies with `old_value` and `changed`; a
+value that does not read back as requested is `INVALID_OPERATION` with `details.post_set`. `list_cvars`
+matches `pattern` as a substring, sorts by name ignoring case and returns separate `variables` and
+`commands` arrays, capped by `limit` (default 100, 1–500), with `returned_count`, `total_matched` and
+`truncated`.
 
 `inject_mouse` takes required `action: "click" | "move" | "scroll"`, optional numeric
 `x`/`y` (current cursor by default), optional `button: "left" | "right" | "middle"` (default left
