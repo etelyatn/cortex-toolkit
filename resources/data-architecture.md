@@ -168,6 +168,8 @@ Pass either `class_name` (short name) or `class_path` to `create_data_asset`. Th
 
 Use `data_cmd(command="update_string_table")` for bulk StringTable edits. Always run a dry-run first, inspect `operation_results`, then apply with the same ordered operations only after the preview is clean.
 
+StringTable keys are case-sensitive: `set` with another spelling of an existing key adds a second entry, and `replace_all` matches `old_prefix` case-sensitively. Developer notes are kept when an entry is edited, renamed or copied (UE 5.8+).
+
 ```python
 data_cmd(
     command="update_string_table",
