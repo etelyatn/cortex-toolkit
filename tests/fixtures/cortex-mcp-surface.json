@@ -1942,7 +1942,9 @@
       ],
       "capture_screenshot": [
         "output_path",
-        "source"
+        "region",
+        "source",
+        "widget"
       ],
       "capture_editor_panel": [
         "asset_path",
