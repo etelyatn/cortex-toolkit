@@ -1426,8 +1426,11 @@ pinned window.
 
 `execute_console_command` runs in the PIE world while PIE is active, else in the editor world
 (`EDITOR_NOT_READY` only when neither exists). It first preserves world Exec dispatch, then the console
-manager, then the engine Exec (the only handler of `stat`). Handled input is not dispatched again. The
-response reports `world` (`pie`/`editor`) and `route` (`world_exec`/`console`/`engine_exec`). Unknown
+manager. In PIE the first local player takes it next, as the in-game console does, so cheat manager
+(`slomo`), viewport (`viewmode unlit`) and `Exec` functions of the player controller, pawn and HUD
+work. Without a local player (or outside PIE) the engine Exec takes it (`stat`). Handled input is not
+dispatched again. The response reports `world` (`pie`/`editor`) and `route`
+(`world_exec`/`console`/`local_player`/`engine_exec`). Unknown
 input returns `CONSOLE_COMMAND_FAILED`. Success means dispatch was accepted, not that a
 void callback completed without an application error. Verify the command's observable
 effect or callback logs rather than relying only on `status: "ok"`.
