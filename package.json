@@ -1,7 +1,7 @@
 {
   "name": "cortex-toolkit",
   "version": "0.12.95",
-  "description": "[Legacy] AI-powered Unreal Engine development toolkit for UnrealCortex.",
+  "description": "AI-powered Unreal Engine development toolkit for UnrealCortex.",
   "type": "module",
   "exports": {
     ".": "./.opencode/plugins/cortex.js"

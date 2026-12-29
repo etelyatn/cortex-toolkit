@@ -5,14 +5,14 @@
     "email": "etelyatn@gmail.com"
   },
   "metadata": {
-    "description": "[Legacy] AI-powered Unreal Engine development toolkit",
+    "description": "AI-powered Unreal Engine development toolkit",
     "version": "0.12.95"
   },
   "plugins": [
     {
       "name": "cortex-toolkit",
       "source": "./",
-      "description": "[Legacy] Complete toolkit - skills and domain knowledge for AI-powered Unreal Engine development.",
+      "description": "Complete toolkit - skills and domain knowledge for AI-powered Unreal Engine development.",
       "version": "0.12.95",
       "strict": true
     }

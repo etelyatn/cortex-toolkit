@@ -1,6 +1,6 @@
 {
   "name": "cortex-toolkit",
-  "description": "[Legacy] AI-powered Unreal Engine development toolkit. Skills and domain knowledge — powered by UnrealCortex MCP.",
+  "description": "AI-powered Unreal Engine development toolkit. Skills and domain knowledge — powered by UnrealCortex MCP.",
   "version": "0.12.95",
   "author": {
     "name": "Eugene Telyatnik",
