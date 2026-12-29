@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "4ebea22eb19d4fc9b8fc1f11c583ab147fd62ba1",
-    "plugin_ref": "4ebea22eb19d4fc9b8fc1f11c583ab147fd62ba1",
+    "plugin_commit": "88d720e14b9f9b612ba4cbee8d581592a494c20b",
+    "plugin_ref": "main",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -67,6 +67,7 @@
       "list_dirty_packages",
       "undo",
       "shutdown",
+      "run_steps",
       "batch_query"
     ],
     "object": [
@@ -146,6 +147,7 @@
       "describe_node",
       "remove_node",
       "remove_nodes",
+      "move_nodes",
       "split_getter",
       "connect",
       "disconnect",
@@ -693,6 +695,11 @@
       "shutdown": [
         "force"
       ],
+      "run_steps": [
+        "steps",
+        "stop_on_error",
+        "timeout_seconds"
+      ],
       "batch_query": [
         "commands",
         "label",
@@ -1140,6 +1147,12 @@
         "graph_name",
         "keep_node_ids",
         "node_ids",
+        "subgraph_path"
+      ],
+      "move_nodes": [
+        "asset_path",
+        "graph_name",
+        "nodes",
         "subgraph_path"
       ],
       "split_getter": [
@@ -1892,6 +1905,7 @@
     },
     "editor": {
       "start_pie": [
+        "allow_errored_blueprints",
         "disable_blueprint_breakpoints",
         "mode"
       ],
@@ -1900,6 +1914,7 @@
       "resume_pie": [],
       "get_pie_state": [],
       "restart_pie": [
+        "allow_errored_blueprints",
         "disable_blueprint_breakpoints",
         "mode"
       ],
@@ -1921,6 +1936,7 @@
         "y"
       ],
       "set_pie_cursor": [
+        "space",
         "x",
         "y"
       ],
@@ -2549,8 +2565,14 @@
       ],
       "wait_for": [
         "actor",
+        "class",
         "distance",
+        "name",
+        "object_path",
+        "player",
         "property",
+        "since_cursor",
+        "text",
         "timeout",
         "type",
         "value"
@@ -3881,6 +3903,10 @@
       "limit"
     ],
     "core.batch_query": [
+      "cursor",
+      "limit"
+    ],
+    "core.run_steps": [
       "cursor",
       "limit"
     ],
