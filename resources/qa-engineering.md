@@ -44,6 +44,21 @@ For each scenario step:
 
 **Limitation:** `editor_cmd(command="inject_key", ...)` and `editor_cmd(command="inject_input_sequence", ...)` only confirm that Slate handled the event (`press_handled` / `release_handled` / `handled`) — they cannot verify the game reacted. Always follow direct input with a `qa_cmd(command="observe_state")` or `qa_cmd(command="wait_for")` to check the effect.
 
+## Chain Steps in One Call
+
+When the next steps are already known, send them as one `core_cmd(run_steps)` instead of one call per step with shell sleeps between them:
+
+```
+core_cmd(command="run_steps", params={"steps": [
+  {"command": "umg.act", "params": {"action": "click", "ref": "<ref from umg.find_live>"}},
+  {"wait": {"type": "log_contains", "text": "<line the action logs>", "timeout": 10}},
+  {"wait": {"type": "widget_visible", "text": "<expected text>", "timeout": 5}},
+  {"command": "editor.capture_screenshot"}
+]})
+```
+
+The chain stops at the first failed step; read `failed_index` and that entry's `error_code`.
+
 ## Session Recording and Replay (Moved to CortexReplay)
 
 QA no longer records or replays input. The legacy QA `start_recording`, `stop_recording`,
