@@ -107,7 +107,7 @@ Call `level_compose` once with the complete spec. Do not break it into multiple 
 
 1. Check `completed_steps == total_steps`. If true, report success - no further tool calls needed.
 2. If false:
-   - Diff `spawned_actors` in the response against the planned spawn list
+   - Diff `spawned_actors` (object paths of the created actors) against the planned spawn list
    - Call `find_actors` with a label pattern to verify placement if needed
    - **Never** call `get_actor` for every spawned actor - that is O(N) tool calls
 3. If adjustment is needed, construct a minimal fix batch targeting only the gap
@@ -308,7 +308,9 @@ Actors can be identified by:
 2. **Internal name** - fallback
 3. **Full path** - `/Game/Maps/Demo.Demo:PersistentLevel.PointLight_0` (the `object_path` returned by actor replies) - use when label is ambiguous
 
-If a label matches multiple actors, tools return `AmbiguousActor` with a `matches` list. Use the full path.
+If a label or an internal name matches multiple actors, tools return `AmbiguousActor` with a `matches`
+list. Use the full path. Internal names repeat across levels, so prefer `object_path` for follow-up
+calls while sublevels are loaded.
 
 ### Blueprint Naming Convention (`_C` / `_C_N`)
 
