@@ -1,4 +1,11 @@
-# Cortex Toolkit
+# Cortex Toolkit (legacy)
+
+> **Legacy: no longer developed.** Its replacement is the wiki inside the
+> [UnrealCortex](https://github.com/etelyatn/UnrealCortex) plugin: agents read it with
+> `core_cmd(command="capabilities")`, and the pages are in
+> [`docs/wiki/`](https://github.com/etelyatn/UnrealCortex/tree/main/docs/wiki).
+> Do not add the Toolkit to new projects. The text below is kept for existing installs and may
+> not match the current plugin.
 
 AI-powered Unreal Engine development toolkit. Skills and domain knowledge for Claude Code, Codex, Cursor, and OpenCode — powered by UnrealCortex MCP.
 
