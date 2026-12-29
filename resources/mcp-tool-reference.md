@@ -1446,7 +1446,10 @@ Confirm gameplay effects, not only registration.
 viewport), `editor` (the level viewport, scene only) or `pie` (`PIE_NOT_ACTIVE` without PIE). The PIE capture
 reads the PIE viewport window (selected-viewport and new-window PIE alike) through Slate, so UMG is included.
 The response reports `source` and `includes_ui` (`true` for the PIE window), `view`, `pie_active` and
-`camera_available`. Only `camera_provenance=editor_client` has a `camera` pose; game-view
+`camera_available`. To crop, pass `region` (`{x, y, width, height}` in whole viewport pixels, clipped to the
+image) or `widget` (a live ref from `umg.find_live` or `get_live_tree`; PIE only, never falls back to the
+scene-only readback), not both; the reply reports the applied `region` and the cropped `width`/`height`.
+Only `camera_provenance=editor_client` has a `camera` pose; game-view
 pose is unavailable, not guessed. Through `editor_cmd`, the PNG is returned inline by default as an MCP
 image content block after the JSON metadata text (native fields plus `inline_width`, `inline_height`,
 `inline_bytes`, `inline_mime_type`, `inline_downscaled`); the full-resolution file stays at `path`.
