@@ -115,7 +115,7 @@ Follow this workflow:
 
 `level_compose` returns:
 - `success`: true/false
-- `actor_count` + `spawned_actors`: actors created or duplicated
+- `actor_count` + `spawned_actors`: number and object paths of actors created or duplicated
 - `completed_steps` / `total_steps`: batch progress
 - `failed_steps[]`: per-failure with `op_id`, `command`, `error_code`, `error`
 

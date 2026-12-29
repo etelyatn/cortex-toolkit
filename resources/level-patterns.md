@@ -490,7 +490,7 @@ Run to validate after modifying Level MCP tools or C++ command handlers.
 
 ## Common Pitfalls
 
-- **Actor labels are not unique** -- if multiple actors share a label, use the full path from the `AmbiguousActor` error's `matches` array
+- **Actor labels and internal names are not unique** -- internal names repeat across levels; if several actors share a label or name, use the full path from the `AmbiguousActor` error's `matches` array
 - **Grouping fails in World Partition** -- check `get_info().is_world_partition` before calling `group_actors`
 - **Cannot remove Native components** -- only Instance components (added at runtime or via Cortex) can be removed
 - **Region filter format** -- sphere needs `center` + `radius`, box needs `center` + `extent` (half-size)
