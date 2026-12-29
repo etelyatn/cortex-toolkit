@@ -1,7 +1,7 @@
 {
   "provenance": {
-    "plugin_commit": "95c9ceac2f2892255bce89435dcc5efc6b09bcf9",
-    "plugin_ref": "feat/501-run-steps",
+    "plugin_commit": "88d720e14b9f9b612ba4cbee8d581592a494c20b",
+    "plugin_ref": "main",
     "plugin_dirty": false
   },
   "exposed_tools": [
@@ -1936,6 +1936,7 @@
         "y"
       ],
       "set_pie_cursor": [
+        "space",
         "x",
         "y"
       ],
